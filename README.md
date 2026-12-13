@@ -23,7 +23,7 @@ Copy `.env.example` to `.env.local` only if you need to change a setting. The si
 
 ```
 public/                      Files served as-is. Paths start at /, without "public".
-  images/avatar/             afnan-avatar.webp  <- your transparent avatar
+  images/avatar/             afnan-portrait.webp  <- your transparent avatar (head and shoulders)
   images/projects/<slug>/    Screenshots (AUTOVÉRA has 9; AeroTrack and SONORA have none yet)
   images/marquee/            Extra pictures for the scrolling marquee (optional)
   images/textures/ icons/    General visual assets
@@ -66,7 +66,7 @@ Placeholders that still need your input are marked `EDIT ME`. Search the project
 
 ## The avatar
 
-The one official avatar path is `public/images/avatar/afnan-avatar.webp` (a transparent WebP). It is written once, in `src/lib/constants.ts` (`ASSETS.avatar`). Do not keep a second copy elsewhere.
+The one official avatar path is `public/images/avatar/afnan-portrait.webp` (a transparent WebP, 904 x 1208, head and shoulders). The earlier full-body avatar and the original black-background portrait are kept outside the website in `source-assets/avatar/`. If you ever replace the picture, give the new file a new name: the image optimiser remembers pictures by their address and would keep showing the old one for a while. It is written once, in `src/lib/constants.ts` (`ASSETS.avatar`). Do not keep a second copy elsewhere.
 
 It is a flat picture, not a real 3D model. The hero makes it feel alive with a gentle float, mouse-follow tilt and an entrance animation. `AvatarImageView` inside `src/components/avatar/Avatar3D.tsx` is the only part to replace when a real `.glb` model is ready (reserved path: `public/models/avatar/afnan-avatar.glb`).
 

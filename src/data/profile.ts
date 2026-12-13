@@ -32,6 +32,6 @@ export const profile: Profile = {
   avatar: {
     // The path is set once in src/lib/constants.ts (ASSETS.avatar).
     src: ASSETS.avatar,
-    alt: "Stylized 3D cartoon portrait of Afnan: dark wavy hair, a short beard and a black hoodie, arms crossed",
+    alt: "Stylized 3D cartoon portrait of Afnan: dark wavy hair, a short beard, a calm smirk and a black hoodie",
   },
 };

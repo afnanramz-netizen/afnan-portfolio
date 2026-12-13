@@ -105,29 +105,41 @@ body {
 }
 
 /* ---- 4. Hero layout --------------------------------------------------- */
-/* The heading, the avatar and the text share a few measurements, so the
-   avatar always overlaps the heading by the same amount on every screen. */
+/* The heading, the portrait and the text share a few measurements, so the
+   portrait always overlaps the heading by the same amount on every screen.
+   The portrait is a head-and-shoulders picture, 904 x 1208 (keep --avatar-ar
+   in step with ASSETS.avatarWidth / avatarHeight in src/lib/constants.ts).
+   It hangs from the heading: its top edge sits --hero-overlap of the heading
+   above the heading's lower edge, and its bottom melts into the page. */
 .hero {
-  --hero-h: min(max(100svh, 640px), 1200px);
-  --hero-font: min(30vw, 15svh); /* phones: the heading is two lines */
+  --avatar-ar: 0.748; /* picture width / height */
+  /* phones: the heading is two lines and the text sits under the portrait
+     (the hero grows taller than the screen if it needs the room) */
+  --hero-font: min(30vw, 15svh);
   --hero-lines: 2;
-  --hero-top: max(84px, 15svh);
-  --hero-overlap: 0.6; /* how much of the heading's height the avatar covers */
-  --avatar-h: min(
-    calc(
-      var(--hero-h) - var(--hero-top) - var(--hero-font) * 0.92 * var(--hero-lines) +
-        var(--hero-font) * var(--hero-overlap)
-    ),
-    150vw
+  --hero-top: max(84px, 11svh);
+  --hero-overlap: 0.5; /* how much of the heading's height the hair covers */
+  --avatar-w: min(90vw, 480px);
+  --avatar-h: calc(var(--avatar-w) / var(--avatar-ar));
+  --avatar-top: calc(
+    var(--hero-top) + var(--hero-font) * 0.92 * var(--hero-lines) - var(--hero-font) * var(--hero-overlap)
   );
+  --hero-h: max(100svh, 640px, calc(var(--avatar-top) + var(--avatar-h) * 0.7 + 325px));
   height: var(--hero-h);
 }
 
 @media (min-width: 768px) {
   .hero {
+    --hero-h: min(max(100svh, 640px), 1200px);
     --hero-font: min(15.4vw, 31svh); /* one line, as wide as the screen allows */
     --hero-lines: 1;
     --hero-top: max(80px, 11.5svh);
+    --hero-overlap: 0.6;
+    /* as tall as the room under the heading allows, but never wider than 70% of the screen */
+    --avatar-h: min(
+      calc(var(--hero-h) - var(--avatar-top)),
+      calc(min(70vw, 760px) / var(--avatar-ar))
+    );
   }
 }
 
@@ -137,8 +149,10 @@ body {
 }
 
 .hero-avatar {
+  top: var(--avatar-top);
+  bottom: auto;
   height: var(--avatar-h);
-  width: min(100vw, calc(var(--avatar-h) * 2 / 3));
+  width: min(100vw, calc(var(--avatar-h) * var(--avatar-ar)));
 }
 
 /* ---- 5. Project stack layout ------------------------------------------ */

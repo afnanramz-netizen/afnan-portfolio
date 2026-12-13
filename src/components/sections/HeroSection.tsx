@@ -64,13 +64,13 @@ export function HeroSection() {
         </motion.div>
       </div>
 
-      {/* The avatar: centred, bottom-anchored, overlapping the heading */}
+      {/* The portrait: centred, hanging from the heading (its hair overlaps the heading) */}
       <div className="hero-avatar pointer-events-none absolute bottom-0 left-1/2 z-20 -translate-x-1/2">
         <Avatar3D />
       </div>
 
       {/* Supporting text and button */}
-      <div className="absolute inset-x-0 bottom-0 z-30 flex flex-col gap-7 px-5 pb-8 pt-44 sm:px-8 md:flex-row md:items-end md:justify-between md:px-12 md:pb-12 md:pt-0 lg:px-16">
+      <div className="absolute inset-x-0 bottom-0 z-30 flex flex-col gap-7 px-5 pb-8 pt-16 sm:px-8 md:flex-row md:items-end md:justify-between md:px-12 md:pb-12 md:pt-0 lg:px-16">
         {/* keeps the text readable where it sits over the character on phones */}
         <div
           aria-hidden="true"

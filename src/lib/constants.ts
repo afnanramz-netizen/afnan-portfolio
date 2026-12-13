@@ -27,10 +27,10 @@ export const SITE = {
 /** Where files live inside /public. Paths start with "/" and never include "public". */
 export const ASSETS = {
   /** THE canonical avatar path: a transparent WebP. */
-  avatar: "/images/avatar/afnan-avatar.webp",
+  avatar: "/images/avatar/afnan-portrait.webp",
   /** Pixel size of the avatar file (keeps the layout stable while it loads). */
-  avatarWidth: 1024,
-  avatarHeight: 1536,
+  avatarWidth: 904,
+  avatarHeight: 1208,
   /** Reserved name for the future interactive 3D avatar. Nothing loads it yet. */
   avatarModel: "/models/avatar/afnan-avatar.glb",
   resume: "/resume/resume.pdf",
