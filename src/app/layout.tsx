@@ -10,13 +10,26 @@ const manrope = Manrope({
   display: "swap",
 });
 
+const pageTitle = `${profile.brand} | ${profile.title}`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: `${profile.brand} | ${profile.title}`,
+    default: pageTitle,
     template: `%s | ${profile.brand}`,
   },
   description: profile.siteDescription,
+  // The address search engines treat as the real one for this page.
+  alternates: { canonical: "/" },
+  // What WhatsApp, Instagram, LinkedIn and others read to build a link preview.
+  // There is no preview picture yet: add `images` here when you have one.
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: profile.brand,
+    title: pageTitle,
+    description: profile.siteDescription,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

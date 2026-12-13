@@ -9,11 +9,19 @@ import type { NavLink } from "@/types";
 
 export const SITE = {
   /**
-   * Public address of the site, used for link previews. Set
-   * NEXT_PUBLIC_SITE_URL in the hosting provider when deploying
-   * (see .env.example). Falls back to the local address.
+   * Public address of the site, used for link previews and the canonical link.
+   * In order of preference:
+   *   1. NEXT_PUBLIC_SITE_URL, if you set one (use it for a custom domain,
+   *      see .env.example)
+   *   2. the production address Vercel sets automatically
+   *      (VERCEL_PROJECT_PRODUCTION_URL, no setup needed)
+   *   3. the local address, while developing
    */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : "http://localhost:3000"),
 } as const;
 
 /** Where files live inside /public. Paths start with "/" and never include "public". */
