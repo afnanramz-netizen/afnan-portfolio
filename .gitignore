@@ -44,3 +44,6 @@ next-env.d.ts
 
 # local Claude Code preview settings (machine-specific paths, not part of the site)
 /.claude/
+
+# large original pictures kept on this computer only (the site uses the optimised copies in public/)
+/source-assets/

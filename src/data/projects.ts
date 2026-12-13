@@ -32,18 +32,23 @@ function autoveraShot(file: string, alt: string): ImageAsset {
   return { src: projectImage("autovera", file), alt, width: 1600, height: 1000 };
 }
 
+/** 16:10 screenshot of AeroTrack's live site. All are 1600 x 1000. */
+function aerotrackShot(file: string, alt: string): ImageAsset {
+  return { src: projectImage("aerotrack", file), alt, width: 1600, height: 1000 };
+}
+
 export const projects: Project[] = [
   {
     slug: "aerotrack",
     title: "AeroTrack",
     category: "Aviation Technology / Aircraft Tracking",
     description:
-      "A real-time aircraft tracking experience designed to explore flight activity and aircraft information through live aviation data.",
+      "A real-time aircraft tracking experience for exploring live global flight activity: a 3D globe of every tracked aircraft, airport-level traffic lookups and per-flight detail, with aircraft photos and route information pulled from public aviation data.",
     highlights: [
-      "Interactive map with live aircraft",
-      "Flight position, altitude and speed",
-      "OpenSky Network data",
-      "Accounts and saved flights",
+      "Live 3D globe tracking thousands of aircraft worldwide",
+      "Aircraft photo, route and flight instrument detail on click",
+      "Airport lookup with nearby traffic, arrivals and departures",
+      "Accounts with saved flights, watch alerts and proximity alerts",
     ],
     technologies: [
       "Next.js",
@@ -53,8 +58,25 @@ export const projects: Project[] = [
       "Supabase",
       "OpenSky API",
     ],
-    links: {},
-    images: { gallery: [] },
+    status: "live",
+    links: { live: "https://aerotrack-sn7t.onrender.com" },
+    images: {
+      cover: aerotrackShot("home.webp","AeroTrack's live 3D globe showing thousands of tracked aircraft worldwide"),
+      gallery: [
+        aerotrackShot(
+          "aircraft-detail.webp",
+          "AeroTrack flight detail panel showing an aircraft's photo, route and live instrument readouts",
+        ),
+        aerotrackShot(
+          "airports.webp",
+          "AeroTrack Airports page with Frankfurt Airport selected, showing nearby live traffic",
+        ),
+        aerotrackShot(
+          "statistics.webp",
+          "AeroTrack Statistics dashboard with live worldwide traffic counts and charts",
+        ),
+      ],
+    },
     placeholder: "radar",
   },
   {
