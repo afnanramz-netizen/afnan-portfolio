@@ -41,11 +41,14 @@ import {
   PlaneGeometry,
   PMREMGenerator,
   Points,
+  Raycaster,
   Scene,
   ShaderMaterial,
   TorusGeometry,
   TorusKnotGeometry,
+  Vector2,
   Vector3,
+  Vector4,
   type Material,
   type Texture,
   type WebGLRenderer,
@@ -56,6 +59,10 @@ import type { SceneQuality, SceneTier } from "@/lib/scene/quality";
 import {
   BEAM_FRAGMENT,
   BEAM_VERTEX,
+  BURST_FRAGMENT,
+  BURST_VERTEX,
+  HALO_FRAGMENT,
+  HALO_VERTEX,
   PARTICLE_FRAGMENT,
   PARTICLE_VERTEX,
 } from "@/lib/scene/shaders";
@@ -103,7 +110,27 @@ export type World = {
   update(frame: FrameState): void;
   setPixelRatio(ratio: number): void;
   setParticleShare(share: number): void;
-  stats(): { shapes: number; visibleShapes: number; particles: number; section: string };
+  /** Which lit-up-able shape is under a screen position (-1..1 each way), or -1 for none. */
+  pick(ndcX: number, ndcY: number): number;
+  /** Lights a shape up (a click) and sends sparkle out from it. The thin rings pulse a little too. */
+  trigger(index: number, time: number): void;
+  /** Tells the world which shape the pointer is over (-1 for none). */
+  setHover(index: number): void;
+  /** Starts a ring of sparkle through the stars from a screen position at the given scene time. */
+  addWave(ndcX: number, ndcY: number, time: number): void;
+  stats(): {
+    shapes: number;
+    visibleShapes: number;
+    particles: number;
+    section: string;
+    glowing: number;
+    activeWaves: number;
+    burstTime: number;
+    burstA: string;
+    burstB: string;
+  };
+  /** Switches a layer on or off (for measuring what each one costs; development only). */
+  debugToggle(layer: "bursts" | "particles" | "beams" | "shapes", on: boolean): void;
   /** Where each shape is on screen right now (for tests). */
   screenPositions(): Array<{ id: string; visible: boolean; x: number; y: number; size: number }>;
   dispose(): void;
@@ -143,6 +170,7 @@ type LiveMood = {
   accent: Color;
   energy: number;
   glow: number;
+  dustGain: number;
 };
 
 function parseMood(mood: Mood): LiveMood {
@@ -158,6 +186,7 @@ function parseMood(mood: Mood): LiveMood {
     accent: new Color(mood.accent),
     energy: mood.energy,
     glow: mood.glow,
+    dustGain: mood.dustGain,
   };
 }
 
@@ -173,6 +202,7 @@ function copyMood(out: LiveMood, from: LiveMood): void {
   out.accent.copy(from.accent);
   out.energy = from.energy;
   out.glow = from.glow;
+  out.dustGain = from.dustGain;
 }
 
 /** out = out * (1 - t) + to * t */
@@ -188,6 +218,7 @@ function mixMood(out: LiveMood, to: LiveMood, t: number): void {
   out.accent.lerp(to.accent, t);
   out.energy = MathUtils.lerp(out.energy, to.energy, t);
   out.glow = MathUtils.lerp(out.glow, to.glow, t);
+  out.dustGain = MathUtils.lerp(out.dustGain, to.dustGain, t);
 }
 
 // ------------------------------------------------------------- shape list
@@ -229,6 +260,8 @@ const SHAPES: ShapeSpec[] = [
   { id: "halo", anchor: "avatar", fx: 0, fy: 0.3, z: -0.9, size: 0.56, kind: "ring", tier: "low", spin: [0, 0, 0.12], tilt: [1.15, 0.2, 0], bob: 0.05 },
   { id: "halo-outer", anchor: "avatar", fx: 0, fy: 0.3, z: -1.9, size: 0.7, kind: "ring", tier: "medium", spin: [0, 0, -0.07], tilt: [1.3, -0.35, 0.4], bob: 0.06, glow: 0.45 },
   { id: "home-glass", anchor: "home", fx: -0.78, fy: 0.5, z: 0.7, size: 0.5, kind: "glassIco", tier: "low", spin: [0.25, 0.35, 0.1], bob: 0.12 },
+  { id: "home-gem-left", anchor: "home", fx: -0.62, fy: 0.37, z: 0.3, size: 0.55, kind: "glassDodeca", tier: "low", spin: [0.14, 0.22, 0.06], bob: 0.1 },
+  { id: "home-gem-right", anchor: "home", fx: 0.63, fy: 0.4, z: -0.4, size: 0.46, kind: "glassDodeca", tier: "medium", spin: [-0.12, 0.2, 0.05], bob: 0.12 },
   { id: "home-metal", anchor: "home", fx: 0.84, fy: 0.5, z: -0.6, size: 0.36, kind: "metalOct", tier: "low", spin: [0.3, -0.4, 0.15], bob: 0.1 },
   { id: "home-torus", anchor: "home", fx: 0.7, fy: 0.66, z: 1.1, size: 0.4, kind: "glassTorus", tier: "medium", spin: [0.35, 0.2, 0], bob: 0.14 },
   { id: "home-metal-small", anchor: "home", fx: -0.9, fy: 0.27, z: -1.4, size: 0.26, kind: "metalIco", tier: "medium", spin: [-0.3, 0.3, 0.2], bob: 0.1 },
@@ -250,9 +283,28 @@ const SHAPES: ShapeSpec[] = [
   { id: "contact-torus", anchor: "contact", fx: 0.66, fy: 0.2, z: -1, size: 0.38, kind: "glassTorus", tier: "high", spin: [0.3, 0.25, 0], bob: 0.12 },
 ];
 
+type ShapeRole = "glass" | "metal" | "ring";
+type ShapeMaterial = MeshPhysicalMaterial | MeshStandardMaterial | MeshBasicMaterial;
+
 type LiveShape = {
+  index: number;
   spec: ShapeSpec;
+  role: ShapeRole;
+  /** Placed, scaled and bobbed, but never turned (so the glow halo can always face the screen). */
   group: Group;
+  /** Turns inside the group. Holds the mesh and its glowing edges. */
+  spinner: Group;
+  material: ShapeMaterial;
+  edgeMaterial: LineBasicMaterial | null;
+  /** Soft round glow behind the shape, only drawn while it is lit up. */
+  halo: Mesh;
+  haloMaterial: ShaderMaterial;
+  /** Brightness of a thin ring when it is not lit up. */
+  ringBase: number;
+  /** 1 right after a click, fading to 0. */
+  pulse: number;
+  /** Gentle glow while the pointer is over it. */
+  hoverGlow: number;
   /** Page position of the anchor, in CSS pixels. */
   docY: number;
   baseX: number;
@@ -327,7 +379,7 @@ export function createWorld(renderer: WebGLRenderer, quality: SceneQuality): Wor
   );
   const ringBright = track(new MeshBasicMaterial({ color: new Color(1, 1, 1), fog: false }));
   const ringDim = track(new MeshBasicMaterial({ color: new Color(1, 1, 1), fog: false }));
-  const edgeMaterial = track(
+  const edgeLines = track(
     new LineBasicMaterial({ color: new Color(1, 1, 1), transparent: true, opacity: 0.55, fog: false }),
   );
 
@@ -350,66 +402,99 @@ export function createWorld(renderer: WebGLRenderer, quality: SceneQuality): Wor
     return edges;
   };
 
-  // ---- the shapes
+  // ---- the shapes (each has its own materials, so one can light up without the others)
   const allowed = SHAPES.filter((spec) => TIER_RANK[spec.tier] <= TIER_RANK[quality.tier]);
   const random = seededRandom(7);
-  const shapes: LiveShape[] = allowed.map((spec, index) => {
-    const group = new Group();
-    let mesh: Mesh;
-    let withEdges = false;
+  const haloGeometry = track(new PlaneGeometry(2, 2));
+  const white = new Color(1, 1, 1);
+
+  const recipe = (spec: ShapeSpec): { geometry: BufferGeometry; material: ShapeMaterial; role: ShapeRole; edges: boolean } => {
     switch (spec.kind) {
       case "ring":
-        mesh = new Mesh(geo.ring, (spec.glow ?? 1) >= 0.99 ? ringBright : ringDim);
-        break;
+        return {
+          geometry: geo.ring,
+          material: ((spec.glow ?? 1) >= 0.99 ? ringBright : ringDim).clone(),
+          role: "ring",
+          edges: false,
+        };
       case "glassIco":
-        mesh = new Mesh(geo.ico, glassViolet);
-        withEdges = true;
-        break;
+        return { geometry: geo.ico, material: glassViolet.clone(), role: "glass", edges: true };
       case "glassOct":
-        mesh = new Mesh(geo.oct, glassBlue);
-        withEdges = true;
-        break;
+        return { geometry: geo.oct, material: glassBlue.clone(), role: "glass", edges: true };
       case "glassDodeca":
-        mesh = new Mesh(geo.dodeca, glassViolet);
-        withEdges = true;
-        break;
+        return { geometry: geo.dodeca, material: glassViolet.clone(), role: "glass", edges: true };
       case "glassTorus":
-        mesh = new Mesh(geo.torus, glassBlue);
-        break;
+        return { geometry: geo.torus, material: glassBlue.clone(), role: "glass", edges: false };
       case "glassKnot":
-        mesh = new Mesh(geo.knot, glassBlue);
-        break;
+        return { geometry: geo.knot, material: glassBlue.clone(), role: "glass", edges: false };
       case "metalOct":
-        mesh = new Mesh(geo.oct, metal);
-        break;
+        return { geometry: geo.oct, material: metal.clone(), role: "metal", edges: false };
       case "metalIco":
-        mesh = new Mesh(geo.ico, metal);
-        break;
+        return { geometry: geo.ico, material: metal.clone(), role: "metal", edges: false };
     }
-    mesh.renderOrder = spec.kind.startsWith("glass") ? 2 : 1;
+  };
+
+  const shapes: LiveShape[] = allowed.map((spec, index) => {
+    const { geometry, material, role, edges } = recipe(spec);
+    track(material);
+    const group = new Group();
+    const spinner = new Group();
+    const mesh = new Mesh(geometry, material);
+    mesh.renderOrder = role === "glass" ? 2 : 1;
     mesh.frustumCulled = false;
-    group.add(mesh);
-    if (withEdges && quality.edges) {
-      const baseGeometry = mesh.geometry;
-      const lines = new LineSegments(edgesOf(baseGeometry), edgeMaterial);
+    spinner.add(mesh);
+
+    let edgeMaterial: LineBasicMaterial | null = null;
+    if (edges && quality.edges) {
+      edgeMaterial = track(edgeLines.clone());
+      const lines = new LineSegments(edgesOf(geometry), edgeMaterial);
       lines.scale.setScalar(1.002);
       lines.frustumCulled = false;
       lines.renderOrder = 3;
-      group.add(lines);
+      spinner.add(lines);
     }
+    group.add(spinner);
+
+    const haloMaterial = track(
+      new ShaderMaterial({
+        vertexShader: HALO_VERTEX,
+        fragmentShader: HALO_FRAGMENT,
+        uniforms: { uColor: { value: new Color("#a66bff") }, uOpacity: { value: 0 } },
+        transparent: true,
+        depthWrite: false,
+        blending: AdditiveBlending,
+      }),
+    );
+    const halo = new Mesh(haloGeometry, haloMaterial);
+    halo.position.z = -0.3;
+    halo.renderOrder = 1;
+    halo.frustumCulled = false;
+    halo.visible = false;
+    group.add(halo);
+
     group.visible = false;
     scene.add(group);
     const tilt = spec.tilt ?? [random() * 3, random() * 3, random() * 3];
     return {
+      index,
       spec,
+      role,
       group,
+      spinner,
+      material,
+      edgeMaterial,
+      halo,
+      haloMaterial,
+      ringBase: (spec.glow ?? 1) >= 0.99 ? 1.7 : 0.7,
+      pulse: 0,
+      hoverGlow: 0,
       docY: 0,
       baseX: 0,
       baseY: 0,
       baseSize: spec.size,
       angles: [tilt[0], tilt[1], tilt[2]],
       phase: random() * Math.PI * 2,
-      introDelay: 0.5 + index * 0.12,
+      introDelay: 0.15 + index * 0.07,
     };
   });
 
@@ -445,6 +530,10 @@ export function createWorld(renderer: WebGLRenderer, quality: SceneQuality): Wor
         uDist: { value: CAMERA_DIST },
         uPx: { value: 1 },
         uIntro: { value: 0 },
+        uGain: { value: 1 },
+        uAspect: { value: 1.6 },
+        uWaveA: { value: new Vector4(0, 0, 0, 0) },
+        uWaveB: { value: new Vector4(0, 0, 0, 0) },
         uColorA: { value: new Color("#c9a8ff") },
         uColorB: { value: new Color("#8bb4ff") },
       },
@@ -457,6 +546,44 @@ export function createWorld(renderer: WebGLRenderer, quality: SceneQuality): Wor
   particles.frustumCulled = false;
   particles.renderOrder = 0;
   scene.add(particles);
+
+  // ---- sparks that fly out when something is clicked (two click slots, 56 sparks each)
+  const SPARKS = 56;
+  const burstGeometry = track(new BufferGeometry());
+  {
+    const data = new Float32Array(SPARKS * 2 * 4);
+    const positions = new Float32Array(SPARKS * 2 * 3); // unused by the shader, but a position attribute is required
+    for (let i = 0; i < SPARKS * 2; i++) {
+      data[i * 4] = random() * Math.PI * 2; // direction
+      data[i * 4 + 1] = 0.14 + Math.pow(random(), 1.3) * 0.6; // speed
+      data[i * 4 + 2] = 7 + Math.pow(random(), 1.5) * 15; // size in px
+      data[i * 4 + 3] = i < SPARKS ? 0 : 1; // click slot
+    }
+    burstGeometry.setAttribute("position", new BufferAttribute(positions, 3));
+    burstGeometry.setAttribute("aBurst", new BufferAttribute(data, 4));
+  }
+  const burstMaterial = track(
+    new ShaderMaterial({
+      vertexShader: BURST_VERTEX,
+      fragmentShader: BURST_FRAGMENT,
+      uniforms: {
+        uTime: { value: 0 },
+        uPx: { value: 1 },
+        uAspect: { value: 1.6 },
+        uBurstA: { value: new Vector4(0, 0, 0, 0) },
+        uBurstB: { value: new Vector4(0, 0, 0, 0) },
+        uColor: { value: new Color("#c9a8ff") },
+      },
+      transparent: true,
+      depthWrite: false,
+      depthTest: false,
+      blending: AdditiveBlending,
+    }),
+  );
+  const bursts = new Points(burstGeometry, burstMaterial);
+  bursts.frustumCulled = false;
+  bursts.renderOrder = 10;
+  scene.add(bursts);
 
   // ---- light beams behind the portrait
   const beamGeometry = track(new PlaneGeometry(1, 1));
@@ -499,6 +626,11 @@ export function createWorld(renderer: WebGLRenderer, quality: SceneQuality): Wor
   let narrow = 1;
   let currentSection: SectionKey = "home";
   let visibleShapes = 0;
+  let glowing = 0;
+  let hoveredIndex = -1;
+  let waveSlot = 0;
+  const raycaster = new Raycaster();
+  const pointer = new Vector2();
   const world: World = {
     scene,
     camera,
@@ -507,17 +639,73 @@ export function createWorld(renderer: WebGLRenderer, quality: SceneQuality): Wor
     update,
     setPixelRatio(ratio) {
       particleMaterial.uniforms.uPx.value = ratio;
+      burstMaterial.uniforms.uPx.value = ratio;
     },
     setParticleShare(share) {
       particleGeometry.setDrawRange(0, Math.max(0, Math.floor(maxParticles * share)));
     },
+    pick(ndcX, ndcY) {
+      pointer.set(ndcX, ndcY);
+      raycaster.setFromCamera(pointer, camera);
+      let best = -1;
+      let bestDistance = Infinity;
+      for (const shape of shapes) {
+        // thin rings are decoration only; the solid shapes are the ones you can light up
+        if (shape.role === "ring" || !shape.group.visible) continue;
+        // a generous target: a little bigger than the shape, and never tiny
+        const radius = Math.max(shape.group.scale.x * 1.3, 0.2);
+        if (raycaster.ray.distanceSqToPoint(shape.group.position) > radius * radius) continue;
+        const distance = raycaster.ray.origin.distanceToSquared(shape.group.position);
+        if (distance < bestDistance) {
+          best = shape.index;
+          bestDistance = distance;
+        }
+      }
+      return best;
+    },
+    trigger(index, time) {
+      const target = shapes[index];
+      if (!target) return;
+      target.pulse = 1;
+      // the sparkle starts at the shape itself, wherever the click landed on it
+      const centre = new Vector3().copy(target.group.position).project(camera);
+      world.addWave(centre.x, centre.y, time);
+      // the thin rings answer with a softer pulse of their own
+      for (const shape of shapes) if (shape.role === "ring") shape.pulse = Math.max(shape.pulse, 0.5);
+    },
+    setHover(index) {
+      hoveredIndex = index;
+    },
+    addWave(ndcX, ndcY, time) {
+      const uniform = waveSlot === 0 ? particleMaterial.uniforms.uWaveA : particleMaterial.uniforms.uWaveB;
+      (uniform.value as Vector4).set(ndcX, ndcY, time, 1);
+      const burst = waveSlot === 0 ? burstMaterial.uniforms.uBurstA : burstMaterial.uniforms.uBurstB;
+      (burst.value as Vector4).set(ndcX, ndcY, time, 1);
+      waveSlot = 1 - waveSlot;
+    },
     stats() {
+      const now = particleMaterial.uniforms.uTime.value as number;
+      const active = [particleMaterial.uniforms.uWaveA, particleMaterial.uniforms.uWaveB].filter((u) => {
+        const wave = u.value as Vector4;
+        return wave.w > 0.5 && now - wave.z < 2.6;
+      }).length;
       return {
         shapes: shapes.length,
         visibleShapes,
         particles: particleGeometry.drawRange.count === Infinity ? maxParticles : particleGeometry.drawRange.count,
         section: currentSection,
+        glowing,
+        activeWaves: active,
+        burstTime: Math.round((burstMaterial.uniforms.uTime.value as number) * 100) / 100,
+        burstA: (burstMaterial.uniforms.uBurstA.value as Vector4).toArray().map((n: number) => Math.round(n * 100) / 100).join(","),
+        burstB: (burstMaterial.uniforms.uBurstB.value as Vector4).toArray().map((n: number) => Math.round(n * 100) / 100).join(","),
       };
+    },
+    debugToggle(layer, on) {
+      if (layer === "bursts") bursts.visible = on;
+      else if (layer === "particles") particles.visible = on;
+      else if (layer === "beams") for (const beam of beams) beam.mesh.userData.off = !on;
+      else for (const shape of shapes) shape.group.userData.off = !on;
     },
     screenPositions() {
       const out: Array<{ id: string; visible: boolean; x: number; y: number; size: number }> = [];
@@ -551,6 +739,8 @@ export function createWorld(renderer: WebGLRenderer, quality: SceneQuality): Wor
     camera.updateProjectionMatrix();
     narrow = MathUtils.clamp(width / 1100, 0.45, 1);
     particleMaterial.uniforms.uHalfW.value = width / 2 / ppu;
+    particleMaterial.uniforms.uAspect.value = width / height;
+    burstMaterial.uniforms.uAspect.value = width / height;
 
     for (const shape of shapes) {
       const { spec } = shape;
@@ -648,60 +838,93 @@ export function createWorld(renderer: WebGLRenderer, quality: SceneQuality): Wor
     background.copy(mood.bg);
     scene.fog?.color.copy(mood.bg);
 
-    // glowing parts take the accent colour (above 1 so the glow pass picks them up)
-    ringBright.color.copy(mood.accent).multiplyScalar(1.7 + hover * 0.5);
-    ringDim.color.copy(mood.accent).multiplyScalar(0.7);
-    edgeMaterial.color.copy(mood.accent).multiplyScalar(1.2);
-    edgeMaterial.opacity = 0.25 + 0.4 * energy;
-    glassViolet.opacity = 0.3 + 0.18 * energy;
-    glassBlue.opacity = 0.3 + 0.18 * energy;
-
     // ---- shapes
     visibleShapes = 0;
+    glowing = 0;
     const speed = 1 + hover * 0.7;
+    const fade = Math.exp(-dt * 1.3);
+    const accent = mood.accent;
     for (const shape of shapes) {
-      const { spec, group } = shape;
+      const { spec, group, spinner } = shape;
+
+      // lit up by a click (fades out) or gently by the pointer being over it
+      shape.pulse = shape.pulse < 0.01 ? 0 : shape.pulse * fade;
+      const hoverTarget = shape.index === hoveredIndex ? 0.35 : 0;
+      shape.hoverGlow += (hoverTarget - shape.hoverGlow) * (1 - Math.exp(-dt * 8));
+      const lit = Math.max(shape.pulse, shape.hoverGlow);
+
       // appear as they near the screen, shrink away as they leave it
       const distancePx = Math.abs(shape.docY - centerY);
       const near = 1 - smoothstep(height * 0.5, height * 1.05, distancePx);
-      const opening = smoothstep(0, 1, MathUtils.clamp((time - shape.introDelay) / 1.4, 0, 1));
-      const scale = shape.baseSize * near * opening;
-      if (scale < 0.003) {
+      const opening = smoothstep(0, 1, MathUtils.clamp((time - shape.introDelay) / 1.0, 0, 1));
+      const scale = shape.baseSize * near * opening * (1 + lit * 0.16);
+      if (scale < 0.003 || group.userData.off) {
         group.visible = false;
         continue;
       }
       group.visible = true;
       visibleShapes++;
+      if (lit > 0.05) glowing++;
       group.scale.setScalar(scale);
       group.position.set(
         shape.baseX + Math.sin(time * 0.4 + shape.phase) * spec.bob * 0.6,
         shape.baseY + Math.sin(time * 0.55 + shape.phase * 1.3) * spec.bob,
         spec.z,
       );
-      shape.angles[0] += spec.spin[0] * dt * speed;
-      shape.angles[1] += spec.spin[1] * dt * speed;
-      shape.angles[2] += spec.spin[2] * dt * speed;
+      shape.angles[0] += spec.spin[0] * dt * speed * (1 + lit * 2);
+      shape.angles[1] += spec.spin[1] * dt * speed * (1 + lit * 2);
+      shape.angles[2] += spec.spin[2] * dt * speed * (1 + lit * 2);
       // shapes in front lean more towards the pointer than the ones far behind
       const lean = 0.1 + Math.max(0, spec.z) * 0.06;
-      group.rotation.set(
+      spinner.rotation.set(
         shape.angles[0] + pointerY * lean,
         shape.angles[1] + pointerX * lean,
         shape.angles[2],
       );
+
+      // colour and glow (values above 1 are picked up by the glow pass)
+      if (shape.role === "ring") {
+        const material = shape.material as MeshBasicMaterial;
+        const base = shape.ringBase + (shape.ringBase > 1 ? hover * 0.5 : 0);
+        material.color.copy(accent).multiplyScalar(base + lit * 2.4);
+      } else if (shape.role === "glass") {
+        const material = shape.material as MeshPhysicalMaterial;
+        material.opacity = Math.min(1, 0.3 + 0.18 * energy + lit * 0.3);
+        material.emissive.copy(accent);
+        material.emissiveIntensity = lit * 3.2;
+      } else {
+        const material = shape.material as MeshStandardMaterial;
+        material.emissive.copy(accent);
+        material.emissiveIntensity = lit * 1.6;
+      }
+      if (shape.edgeMaterial) {
+        shape.edgeMaterial.color.copy(accent).multiplyScalar(1.2 + lit * 3);
+        shape.edgeMaterial.opacity = Math.min(1, 0.25 + 0.4 * energy + lit * 0.5);
+      }
+      const haloOn = shape.role !== "ring" && lit > 0.02;
+      shape.halo.visible = haloOn;
+      if (haloOn) {
+        shape.haloMaterial.uniforms.uOpacity.value = lit * 0.9;
+        (shape.haloMaterial.uniforms.uColor.value as Color).copy(accent).lerp(white, 0.35);
+        shape.halo.scale.setScalar(2.3 + lit * 1.1);
+      }
     }
 
     // ---- dust and beams
     const uniforms = particleMaterial.uniforms;
     uniforms.uTime.value = time;
     uniforms.uCamY.value = camY;
-    uniforms.uIntro.value = smoothstep(0.2, 1, intro);
+    uniforms.uIntro.value = smoothstep(0, 0.45, intro);
+    uniforms.uGain.value = mood.dustGain;
+    burstMaterial.uniforms.uTime.value = time;
+    (burstMaterial.uniforms.uColor.value as Color).copy(mood.accent).lerp(white, 0.4);
     (uniforms.uColorA.value as Color).copy(mood.dustA);
     (uniforms.uColorB.value as Color).copy(mood.dustB);
 
     const heroFade = 1 - smoothstep(height * 0.25, height * 0.95, scrollY);
     for (const beam of beams) {
       const strength = heroFade * beam.spec.strength * smoothstep(0.1, 1, intro);
-      beam.mesh.visible = strength > 0.01;
+      beam.mesh.visible = strength > 0.01 && !beam.mesh.userData.off;
       const beamUniforms = beam.material.uniforms;
       beamUniforms.uTime.value = time;
       beamUniforms.uIntensity.value = strength * 0.55;

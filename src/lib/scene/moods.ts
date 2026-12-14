@@ -33,12 +33,14 @@ export type Mood = {
   energy: number;
   /** Multiplier for the glow (bloom) strength. */
   glow: number;
+  /** How bright the floating stars are (1 = normal). */
+  dustGain: number;
 };
 
 export const MOODS: Record<SectionKey, Mood> = {
   // Opening screen: warm key light on the character, violet and electric-blue rims.
   home: {
-    bg: "#08080d",
+    bg: "#080818",
     key: "#fff0e6",
     keyIntensity: 2.3,
     rimLeft: "#8d4dff",
@@ -49,6 +51,7 @@ export const MOODS: Record<SectionKey, Mood> = {
     accent: "#a66bff",
     energy: 1,
     glow: 1,
+    dustGain: 1.55,
   },
   // About: cooler and calmer, indigo and blue.
   about: {
@@ -63,6 +66,7 @@ export const MOODS: Record<SectionKey, Mood> = {
     accent: "#6f8cff",
     energy: 0.8,
     glow: 0.85,
+    dustGain: 1,
   },
   // Skills: deep violet with a cyan edge, crisp and crystalline.
   skills: {
@@ -77,6 +81,7 @@ export const MOODS: Record<SectionKey, Mood> = {
     accent: "#58d6ff",
     energy: 0.9,
     glow: 0.95,
+    dustGain: 1,
   },
   // Projects: dim and neutral, so the screenshots are the star.
   projects: {
@@ -91,6 +96,7 @@ export const MOODS: Record<SectionKey, Mood> = {
     accent: "#8a63e8",
     energy: 0.45,
     glow: 0.5,
+    dustGain: 0.7,
   },
   // Contact: the light rises, warm violet and blue converge.
   contact: {
@@ -105,5 +111,6 @@ export const MOODS: Record<SectionKey, Mood> = {
     accent: "#c08bff",
     energy: 1.1,
     glow: 1.15,
+    dustGain: 1.15,
   },
 };

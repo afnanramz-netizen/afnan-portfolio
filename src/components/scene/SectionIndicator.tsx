@@ -47,7 +47,9 @@ export function SectionIndicator() {
                 <ScrollLink
                   to={SECTION_IDS[key]}
                   aria-label={`Go to ${LABELS[key]}`}
-                  className="group flex items-center justify-end gap-3 py-2 pl-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight"
+                  // Only the dot itself reacts to the mouse: the name next to it is invisible until you
+                  // hover or focus, and must never swallow clicks meant for the page behind it.
+                  className="group pointer-events-none flex items-center justify-end gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight"
                 >
                   <span
                     className={cn(
@@ -61,15 +63,17 @@ export function SectionIndicator() {
                     <span className="mr-2 text-accent">{String(index + 1).padStart(2, "0")}</span>
                     {LABELS[key]}
                   </span>
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "block rounded-full transition-all duration-500",
-                      isActive
-                        ? "size-2.5 bg-brand shadow-[0_0_14px_rgb(166_107_255/0.9)]"
-                        : "size-1.5 bg-white/30 group-hover:bg-white/70",
-                    )}
-                  />
+                  <span className="pointer-events-auto grid size-7 place-items-center">
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "block rounded-full transition-all duration-500",
+                        isActive
+                          ? "size-2.5 bg-brand shadow-[0_0_14px_rgb(166_107_255/0.9)]"
+                          : "size-1.5 bg-white/30 group-hover:bg-white/70",
+                      )}
+                    />
+                  </span>
                 </ScrollLink>
               </li>
             );

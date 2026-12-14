@@ -44,6 +44,7 @@ export function CinematicBackdrop() {
     const begin = async () => {
       if (!quality) return;
       started = true;
+      performance.mark("scene-start");
       try {
         const { startScene } = await import("@/lib/scene/runtime");
         if (cancelled) return;
@@ -64,17 +65,30 @@ export function CinematicBackdrop() {
       }
     };
 
-    // wait for the page to finish loading, then for the browser to be idle
-    const whenIdle = () => {
-      // (Safari has no requestIdleCallback, so it falls back to a short timer)
-      if (typeof window.requestIdleCallback === "function") {
-        idleId = window.requestIdleCallback(() => void begin(), { timeout: 2500 });
-      } else {
-        timerId = window.setTimeout(() => void begin(), 700);
-      }
+    // Start as soon as the page has painted (two frames), then at the next quiet moment (at most
+    // 300 ms later). The page itself never waits for any of this.
+    let scheduled = false;
+    let frameId = 0;
+    let fallbackId = 0;
+    const startSoon = () => {
+      if (scheduled || cancelled) return;
+      scheduled = true;
+      frameId = requestAnimationFrame(() => {
+        frameId = requestAnimationFrame(() => {
+          if (typeof window.requestIdleCallback === "function") {
+            idleId = window.requestIdleCallback(() => void begin(), { timeout: 300 });
+          } else {
+            timerId = window.setTimeout(() => void begin(), 100);
+          }
+        });
+      });
     };
-    if (document.readyState === "complete") whenIdle();
-    else window.addEventListener("load", whenIdle, { once: true });
+    if (document.readyState === "complete") {
+      startSoon();
+    } else {
+      window.addEventListener("load", startSoon, { once: true });
+      fallbackId = window.setTimeout(startSoon, 1200); // slow pictures never hold the background back
+    }
 
     // Turning a tablet, or resizing the window, can move the visitor into a
     // different quality tier: restart the scene with the settings that fit.
@@ -95,7 +109,9 @@ export function CinematicBackdrop() {
       cancelled = true;
       window.clearTimeout(resizeTimer);
       window.removeEventListener("resize", onResize);
-      window.removeEventListener("load", whenIdle);
+      window.removeEventListener("load", startSoon);
+      cancelAnimationFrame(frameId);
+      window.clearTimeout(fallbackId);
       if (idleId) window.cancelIdleCallback(idleId);
       window.clearTimeout(timerId);
       handle?.dispose();

@@ -48,6 +48,10 @@ export type SceneDebug = {
   advance(seconds: number): void;
   /** Average real cost of one frame in ms (waits for the graphics card to finish each frame). */
   benchmark(frames?: number): number;
+  /** Turns one layer of the scene on or off, to measure what it costs. */
+  toggle(layer: "bursts" | "particles" | "beams" | "shapes", on: boolean): void;
+  /** Reads the colour (red, green, blue, alpha) of the drawn picture at some screen positions (CSS pixels). */
+  probe(points: Array<[number, number]>): number[][];
   /** Steps the quality down one level, like the performance watchdog does. */
   lower(): void;
   /** Changes the render resolution (device pixel ratio). */
@@ -105,13 +109,17 @@ export function startScene(
   if (quality.grade) {
     const target = new WebGLRenderTarget(2, 2, {
       type: HalfFloatType,
-      samples: quality.tier === "high" ? 4 : 2,
+      samples: 2,
     });
     composer = new EffectComposer(renderer, target);
     composer.setPixelRatio(dpr);
     composer.addPass(new RenderPass(world.scene, world.camera));
     if (quality.bloom) {
       bloom = new UnrealBloomPass(new Vector2(256, 256), BLOOM_STRENGTH, 0.7, 0.82);
+      // A glow is soft by nature, so it is worked out at half the size of the picture (a quarter of
+      // the pixels): visually the same, and it saves a good part of the frame time.
+      const fullSize = bloom.setSize.bind(bloom);
+      bloom.setSize = (w: number, h: number) => fullSize(Math.round(w / 2), Math.round(h / 2));
       composer.addPass(bloom);
     }
     composer.addPass(new ShaderPass(GRADE_SHADER));
@@ -161,15 +169,42 @@ export function startScene(
   let pointerY = 0;
   let hoverTarget = 0;
   let hover = 0;
+  // the pointer in client pixels (null when there is no mouse over the page), used to find the shape under it
+  let pointerClient: { x: number; y: number } | null = null;
+  let hoveredShape = -1;
   const onPointerMove = (event: PointerEvent) => {
     if (event.pointerType === "touch") return;
     pointerTargetX = (event.clientX / window.innerWidth) * 2 - 1;
     pointerTargetY = (event.clientY / window.innerHeight) * 2 - 1;
+    pointerClient = { x: event.clientX, y: event.clientY };
   };
   const onPointerLeave = () => {
     pointerTargetX = 0;
     pointerTargetY = 0;
     hoverTarget = 0;
+    pointerClient = null;
+  };
+  /**
+   * Screen position inside the 3D layer, as -1..1 in both directions. The layer is fixed
+   * to the top-left corner of the window, so the measured size is all that is needed
+   * (asking the browser for the layer's box on every frame would be wasteful).
+   */
+  const toNdc = (clientX: number, clientY: number): [number, number] => [
+    (clientX / width) * 2 - 1,
+    -((clientY / height) * 2 - 1),
+  ];
+  // A click (or tap) anywhere sends a ring of sparkle through the stars, and lights up a
+  // shape if one was clicked. Buttons, links and form fields are left alone, and so is
+  // selecting text.
+  const onClick = (event: MouseEvent) => {
+    if (disposed || !width) return;
+    const target = event.target as Element | null;
+    if (target?.closest?.("a, button, input, textarea, select, summary, label, [role='button'], [data-no-sparkle]")) return;
+    if (window.getSelection()?.toString()) return;
+    const [x, y] = toNdc(event.clientX, event.clientY);
+    const hit = world.pick(x, y);
+    if (hit >= 0) world.trigger(hit, time);
+    else world.addWave(x, y, time);
   };
   // anything marked data-scene-hover makes the lighting respond a little
   const onPointerOver = (event: PointerEvent) => {
@@ -177,6 +212,7 @@ export function startScene(
     hoverTarget = (event.target as Element | null)?.closest?.("[data-scene-hover]") ? 1 : 0;
   };
   window.addEventListener("pointermove", onPointerMove, { passive: true });
+  window.addEventListener("click", onClick);
   document.addEventListener("pointerover", onPointerOver, { passive: true });
   document.documentElement.addEventListener("mouseleave", onPointerLeave);
   window.addEventListener("blur", onPointerLeave);
@@ -229,8 +265,19 @@ export function startScene(
     pointerX += (pointerTargetX - pointerX) * (1 - Math.exp(-5 * dt));
     pointerY += (pointerTargetY - pointerY) * (1 - Math.exp(-5 * dt));
     hover += (hoverTarget - hover) * (1 - Math.exp(-6 * dt));
-    const introLinear = Math.min(time / 2.8, 1);
+    const introLinear = Math.min(time / 1.6, 1);
     const intro = 1 - Math.pow(1 - introLinear, 3);
+
+    // the shape under the mouse gets a gentle glow, and the pointer turns into a hand over it
+    // (checked every third frame: plenty for a hover, and cheaper)
+    if (frames % 3 === 0) {
+      const under = pointerClient ? world.pick(...toNdc(pointerClient.x, pointerClient.y)) : -1;
+      if (under !== hoveredShape) {
+        hoveredShape = under;
+        world.setHover(under);
+        document.body.style.cursor = under >= 0 ? "pointer" : "";
+      }
+    }
 
     renderer.info.reset();
     world.update({ time, dt, scrollY, pointerX, pointerY, hover, intro });
@@ -240,6 +287,7 @@ export function startScene(
 
     if (!ready && frames >= 3) {
       ready = true;
+      performance.mark("scene-ready");
       hooks.onReady();
     }
     // Only judge frames the visitor can actually see: a tab or window that is in the
@@ -288,7 +336,19 @@ export function startScene(
         }
         return Math.round(((performance.now() - start) / frames) * 100) / 100;
       },
+      probe: (points) => {
+        tick({ delta: 1000 / 60 });
+        renderer.setRenderTarget(null); // read what is on the screen, not an off-screen buffer
+        const gl = renderer.getContext();
+        const scale = canvas.width / width;
+        return points.map(([x, y]) => {
+          const pixel = new Uint8Array(4);
+          gl.readPixels(Math.round(x * scale), Math.round(canvas.height - y * scale), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+          return Array.from(pixel);
+        });
+      },
       lower: () => stepDown(99),
+      toggle: (layer, on) => world.debugToggle(layer, on),
       setDpr: (value) => {
         dpr = value;
         applyPixelRatio();
@@ -303,6 +363,7 @@ export function startScene(
         bloom: Boolean(bloom),
         pixelRatio: dpr,
         frames,
+        hoveredShape,
         pointerX: Math.round(pointerX * 100) / 100,
         pointerY: Math.round(pointerY * 100) / 100,
         hover: Math.round(hover * 100) / 100,
@@ -327,6 +388,8 @@ export function startScene(
     pageObserver.disconnect();
     window.removeEventListener("load", queueMeasure);
     window.removeEventListener("pointermove", onPointerMove);
+    window.removeEventListener("click", onClick);
+    document.body.style.cursor = "";
     document.removeEventListener("pointerover", onPointerOver);
     document.documentElement.removeEventListener("mouseleave", onPointerLeave);
     window.removeEventListener("blur", onPointerLeave);
