@@ -1,6 +1,8 @@
 import { FadeIn } from "@/components/animations/FadeIn";
 import { MagneticButton } from "@/components/animations/MagneticButton";
 import { Button } from "@/components/ui/Button";
+import { SectionBackdrop } from "@/components/scene/SectionBackdrop";
+import { SectionStage } from "@/components/scene/SectionStage";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { contactEmail, socialLinks } from "@/data/social-links";
 import { SECTION_IDS } from "@/lib/constants";
@@ -15,12 +17,13 @@ export function ContactSection() {
       id={SECTION_IDS.contact}
       className="relative isolate overflow-hidden px-5 py-32 sm:px-8 md:px-12 md:py-48 lg:px-16"
     >
+      <SectionBackdrop variant="wash" tone="violet" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[60%] w-[min(90vw,64rem)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/20 blur-[150px]"
       />
 
-      <div className="mx-auto flex max-w-[1500px] flex-col items-center text-center">
+      <SectionStage className="mx-auto flex max-w-[1500px] flex-col items-center text-center">
         <SectionHeading eyebrow="Contact" align="center">
           Let’s build something.
         </SectionHeading>
@@ -74,7 +77,7 @@ export function ContactSection() {
             </ul>
           )}
         </FadeIn>
-      </div>
+      </SectionStage>
     </section>
   );
 }

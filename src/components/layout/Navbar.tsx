@@ -3,6 +3,7 @@
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useState } from "react";
 import { profile } from "@/data/profile";
+import { useActiveSection } from "@/hooks/useActiveSection";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { DURATION, EASE, HERO_TIMELINE } from "@/lib/animations";
 import { NAV_LINKS, SECTION_IDS } from "@/lib/constants";
@@ -16,6 +17,7 @@ import { cn } from "@/lib/utils";
  */
 export function Navbar() {
   const reducedMotion = useReducedMotion();
+  const active = useActiveSection();
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
   useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 24));
@@ -51,17 +53,29 @@ export function Navbar() {
             {profile.brand}
           </ScrollLink>
           <ul className="flex items-center gap-3 sm:gap-8 md:gap-12">
-            {NAV_LINKS.map((link) => (
-              <li key={link.id}>
-                <ScrollLink
-                  to={link.id}
-                  className="group relative block py-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-secondary transition-colors duration-300 hover:text-foreground focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight sm:text-xs sm:tracking-[0.22em]"
-                >
-                  {link.label}
-                  <span className="absolute inset-x-0 bottom-0.5 h-px origin-left scale-x-0 bg-brand transition-transform duration-500 group-hover:scale-x-100 group-focus-visible:scale-x-100" />
-                </ScrollLink>
-              </li>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const isActive = active === link.id;
+              return (
+                <li key={link.id}>
+                  <ScrollLink
+                    to={link.id}
+                    aria-current={isActive ? "location" : undefined}
+                    className={cn(
+                      "group relative block py-2 text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors duration-300 hover:text-foreground focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight sm:text-xs sm:tracking-[0.22em]",
+                      isActive ? "text-foreground" : "text-secondary",
+                    )}
+                  >
+                    {link.label}
+                    <span
+                      className={cn(
+                        "absolute inset-x-0 bottom-0.5 h-px origin-left bg-brand transition-transform duration-500 group-hover:scale-x-100 group-focus-visible:scale-x-100",
+                        isActive ? "scale-x-100" : "scale-x-0",
+                      )}
+                    />
+                  </ScrollLink>
+                </li>
+              );
+            })}
           </ul>
         </nav>
       </motion.header>

@@ -1,0 +1,81 @@
+"use client";
+
+import { motion, useScroll, useSpring } from "motion/react";
+import { ScrollLink } from "@/components/ui/ScrollLink";
+import { useActiveSection } from "@/hooks/useActiveSection";
+import { SECTION_IDS } from "@/lib/constants";
+import { SECTION_ORDER, type SectionKey } from "@/lib/scene/moods";
+import { cn } from "@/lib/utils";
+
+const LABELS: Record<SectionKey, string> = {
+  home: "Home",
+  about: "About",
+  skills: "Skills",
+  projects: "Projects",
+  contact: "Contact",
+};
+
+/**
+ * "You are here": a thin progress line across the top of the screen, and on
+ * large screens a column of dots down the right edge. The dot of the current
+ * section is lit. Names show on hover, and the current one also shows by
+ * itself on very wide screens (below that it would sit on top of the page's
+ * text; the navbar underline still names the current section). Every dot
+ * glides to its section.
+ */
+export function SectionIndicator() {
+  const active = useActiveSection();
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 28, mass: 0.4 });
+
+  return (
+    <>
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleX: progress }}
+        className="pointer-events-none fixed inset-x-0 top-0 z-[55] h-[2px] origin-left bg-brand"
+      />
+      <nav
+        aria-label="Page sections"
+        className="fixed right-3 top-1/2 z-40 hidden -translate-y-1/2 lg:block xl:right-5"
+      >
+        <ul className="flex flex-col items-end gap-1">
+          {SECTION_ORDER.map((key, index) => {
+            const isActive = key === active;
+            return (
+              <li key={key}>
+                <ScrollLink
+                  to={SECTION_IDS[key]}
+                  aria-label={`Go to ${LABELS[key]}`}
+                  className="group flex items-center justify-end gap-3 py-2 pl-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight"
+                >
+                  <span
+                    className={cn(
+                      "text-[10px] font-semibold uppercase tracking-[0.22em] transition-[opacity,transform,color] duration-500",
+                      "group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:opacity-100",
+                      isActive
+                        ? "translate-x-0 text-foreground opacity-0 min-[1700px]:opacity-100"
+                        : "translate-x-1 text-secondary opacity-0",
+                    )}
+                  >
+                    <span className="mr-2 text-accent">{String(index + 1).padStart(2, "0")}</span>
+                    {LABELS[key]}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "block rounded-full transition-all duration-500",
+                      isActive
+                        ? "size-2.5 bg-brand shadow-[0_0_14px_rgb(166_107_255/0.9)]"
+                        : "size-1.5 bg-white/30 group-hover:bg-white/70",
+                    )}
+                  />
+                </ScrollLink>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </>
+  );
+}

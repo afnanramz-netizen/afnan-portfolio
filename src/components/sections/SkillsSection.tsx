@@ -1,4 +1,6 @@
 import { FadeIn } from "@/components/animations/FadeIn";
+import { SectionBackdrop } from "@/components/scene/SectionBackdrop";
+import { SectionStage } from "@/components/scene/SectionStage";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { skillCategories } from "@/data/skills";
 import { SECTION_IDS } from "@/lib/constants";
@@ -12,22 +14,26 @@ export function SkillsSection() {
   return (
     <section
       id={SECTION_IDS.skills}
-      className="relative isolate overflow-hidden rounded-t-[2rem] border-t border-line bg-surface px-5 py-28 sm:px-8 md:rounded-t-[3rem] md:px-12 md:py-40 lg:px-16"
+      className="relative isolate overflow-hidden px-5 py-28 sm:px-8 md:px-12 md:py-40 lg:px-16"
     >
+      {/* the solid panel of this section, revealed through an opening circle */}
+      <SectionBackdrop variant="surface" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-40 top-0 -z-10 size-[36rem] rounded-full bg-accent/10 blur-[140px]"
       />
-      <div className="mx-auto max-w-[1500px]">
-        <SectionHeading eyebrow="Skills & capabilities">What I work with</SectionHeading>
+      <SectionStage className="mx-auto max-w-[1500px]">
+        <SectionHeading eyebrow="Skills & capabilities" tone="silver">
+          What I work with
+        </SectionHeading>
 
         <ul className="mt-16 border-t border-line md:mt-24">
           {skillCategories.map((category, index) => (
             <li key={category.id} className="border-b border-line">
-              <article className="group grid gap-6 py-10 transition-colors duration-500 hover:bg-white/[0.015] md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-12 md:px-4 md:py-14">
+              <article data-scene-hover className="group grid gap-6 py-10 transition-colors duration-500 hover:bg-white/[0.015] md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-12 md:px-4 md:py-14">
                 <FadeIn delay={0.05}>
                   <header className="flex items-baseline gap-5 md:gap-8">
-                    <span className="text-gradient text-5xl font-extrabold leading-none tracking-[-0.05em] md:text-7xl">
+                    <span className="text-silver text-5xl font-extrabold leading-none tracking-[-0.05em] md:text-7xl">
                       {padNumber(index + 1)}
                     </span>
                     <h3 className="text-base font-bold uppercase tracking-[0.14em] text-foreground md:text-xl">
@@ -55,7 +61,7 @@ export function SkillsSection() {
             </li>
           ))}
         </ul>
-      </div>
+      </SectionStage>
     </section>
   );
 }

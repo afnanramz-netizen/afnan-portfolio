@@ -4,7 +4,8 @@
   GLOBAL STYLES. Every colour, font and shared effect is defined once here,
   so the look of the whole site can be changed from this one file.
   Sections: 1. Design tokens  2. Base  3. Shared effects  4. Hero layout
-            5. Project stack layout  6. Animations  7. Smooth scroll  8. Accessibility
+            5. Project stack layout  6. Animations  6b. Cinematic background layers
+            7. Smooth scroll  8. Accessibility
 */
 
 /* ---- 1. Design tokens ------------------------------------------------- */
@@ -65,6 +66,16 @@ body {
 /* Text filled with the brand gradient. */
 @utility text-gradient {
   background-image: var(--gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Text filled with a cool silver: pearl at the top, ice blue, then steel blue.
+   A quiet, premium alternative to the purple brand gradient. */
+@utility text-silver {
+  background-image: linear-gradient(165deg, #f7f5ff 0%, #d3daf0 42%, #8d9cc6 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -207,6 +218,79 @@ body {
     transform: scale(2.6);
     opacity: 0;
   }
+}
+
+/* ---- 6b. Cinematic background layers ----------------------------------- */
+/* A fixed layer behind the whole page (the page itself sits above it, z-index 10).
+   Back to front: the 3D scene, a colour wash that follows the section you are in,
+   and a vignette. The wash and the vignette are pure CSS, so they work even where
+   3D is switched off. */
+@property --wash-a {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: rgb(141 77 255 / 0.14);
+}
+@property --wash-b {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: rgb(59 130 255 / 0.1);
+}
+
+.scene-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  height: 100lvh;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.scene-host {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.8s ease;
+}
+.scene-layer[data-scene="ready"] .scene-host {
+  opacity: 1;
+}
+
+.scene-wash {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 45% at 16% 6%, var(--wash-a), transparent 72%),
+    radial-gradient(55% 45% at 86% 94%, var(--wash-b), transparent 72%);
+  transition:
+    --wash-a 1.6s ease,
+    --wash-b 1.6s ease;
+}
+html[data-section="about"] .scene-wash {
+  --wash-a: rgb(95 109 255 / 0.13);
+  --wash-b: rgb(52 163 255 / 0.1);
+}
+html[data-section="skills"] .scene-wash {
+  --wash-a: rgb(163 92 255 / 0.13);
+  --wash-b: rgb(39 211 255 / 0.1);
+}
+html[data-section="projects"] .scene-wash {
+  --wash-a: rgb(123 82 216 / 0.07);
+  --wash-b: rgb(59 111 214 / 0.06);
+}
+html[data-section="contact"] .scene-wash {
+  --wash-a: rgb(182 107 255 / 0.15);
+  --wash-b: rgb(79 128 255 / 0.12);
+}
+
+.scene-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 95% at 50% 45%, transparent 55%, rgb(0 0 0 / 0.34) 100%);
+  transition: opacity 1.8s ease;
+}
+/* the 3D scene draws its own vignette, so this one steps aside once it is running */
+.scene-layer[data-scene="ready"] .scene-vignette {
+  opacity: 0;
 }
 
 /* ---- 7. Smooth scroll (rules required by the Lenis library) ----------- */

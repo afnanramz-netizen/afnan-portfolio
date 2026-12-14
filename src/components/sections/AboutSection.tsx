@@ -6,6 +6,8 @@ import {
   DecorSphere,
   Floating,
 } from "@/components/decor/DecorObjects";
+import { SectionBackdrop } from "@/components/scene/SectionBackdrop";
+import { SectionStage } from "@/components/scene/SectionStage";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { profile } from "@/data/profile";
 import { SECTION_IDS } from "@/lib/constants";
@@ -20,6 +22,7 @@ export function AboutSection() {
       id={SECTION_IDS.about}
       className="relative isolate overflow-hidden px-5 py-28 sm:px-8 md:px-12 md:py-44 lg:px-16"
     >
+      <SectionBackdrop variant="wash" tone="blue" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[70%] w-[min(90vw,70rem)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-deep/15 blur-[140px]"
@@ -39,7 +42,7 @@ export function AboutSection() {
         <DecorCursor />
       </Floating>
 
-      <div className="relative mx-auto max-w-4xl">
+      <SectionStage className="relative mx-auto max-w-4xl">
         <SectionHeading eyebrow="The story so far" align="center">
           About me
         </SectionHeading>
@@ -47,7 +50,7 @@ export function AboutSection() {
           paragraphs={profile.story}
           className="mt-14 text-center text-[clamp(1.15rem,2.1vw,1.85rem)] font-medium leading-[1.5] tracking-tight text-foreground md:mt-20"
         />
-      </div>
+      </SectionStage>
     </section>
   );
 }

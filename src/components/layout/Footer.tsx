@@ -15,7 +15,7 @@ export function Footer() {
   );
 
   return (
-    <footer className="relative overflow-hidden border-t border-line px-5 pb-10 pt-16 sm:px-8 md:px-12 md:pt-24 lg:px-16">
+    <footer className="relative z-10 overflow-hidden border-t border-line px-5 pb-10 pt-16 sm:px-8 md:px-12 md:pt-24 lg:px-16">
       <p
         aria-hidden="true"
         className="pointer-events-none select-none text-center text-[clamp(5rem,27vw,30rem)] font-extrabold uppercase leading-[0.8] tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_rgb(255_255_255/0.09)]"

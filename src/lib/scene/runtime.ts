@@ -1,0 +1,344 @@
+/**
+ * Starts, runs and cleans up the cinematic 3D background.
+ *
+ * Loaded only through a dynamic import after the page has finished loading
+ * (see src/components/scene/CinematicBackdrop.tsx).
+ *
+ * ONE LOOP: the scene does not run its own requestAnimationFrame loop. It
+ * hooks into the frame loop that `motion` (already used by the whole site)
+ * runs, so there is a single place where animation is scheduled.
+ *
+ * It looks after: the renderer and glow/colour-grade pipeline, scroll and
+ * pointer input, re-measuring the page when it changes size, pausing when the
+ * tab is hidden, stepping the quality down if the device cannot keep up, and
+ * releasing every GPU resource and event listener when it stops.
+ */
+
+import { cancelFrame, frame } from "motion/react";
+import {
+  HalfFloatType,
+  NeutralToneMapping,
+  Vector2,
+  WebGLRenderer,
+  WebGLRenderTarget,
+} from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { measureAvatar, measureBands } from "@/lib/scene/bands";
+import type { SceneQuality } from "@/lib/scene/quality";
+import { GRADE_SHADER } from "@/lib/scene/shaders";
+import { createWorld, VISIBLE_HEIGHT } from "@/lib/scene/world";
+
+export type SceneHooks = {
+  /** Called once, after the first 3D frames have been drawn. */
+  onReady(): void;
+  /** Called when the 3D background cannot (or can no longer) run. The page keeps working without it. */
+  onFail(reason: string): void;
+};
+
+export type SceneHandle = { dispose(): void };
+
+/** Numbers the browser tests read (development builds only). */
+export type SceneDebug = {
+  stats(): Record<string, number | string | boolean>;
+  /** Runs the scene forward by this many seconds of animation, drawing every step. */
+  advance(seconds: number): void;
+  /** Average real cost of one frame in ms (waits for the graphics card to finish each frame). */
+  benchmark(frames?: number): number;
+  /** Steps the quality down one level, like the performance watchdog does. */
+  lower(): void;
+  /** Changes the render resolution (device pixel ratio). */
+  setDpr(value: number): void;
+  shapes(): ReturnType<ReturnType<typeof createWorld>["screenPositions"]>;
+};
+
+const BLOOM_STRENGTH = 0.5;
+/** Average frame time (ms) above which the scene steps down a quality level. */
+const STEP_DOWN_MS = 30;
+/**
+ * Average frame time above which, if the lowest level still cannot keep up,
+ * the 3D background switches itself off. (The animation loop never reports a
+ * frame longer than 40 ms, so this means "nearly every frame is that slow".)
+ */
+const GIVE_UP_MS = 38;
+
+export function startScene(
+  host: HTMLElement,
+  initial: SceneQuality,
+  hooks: SceneHooks,
+): SceneHandle | null {
+  const quality = { ...initial };
+  let renderer: WebGLRenderer;
+  try {
+    renderer = new WebGLRenderer({
+      antialias: !quality.grade, // with the glow pipeline, anti-aliasing is done inside it
+      alpha: false,
+      stencil: false,
+      powerPreference: "high-performance",
+    });
+  } catch {
+    hooks.onFail("WebGL is not available on this device");
+    return null;
+  }
+
+  let disposed = false;
+  let dpr = Math.min(window.devicePixelRatio || 1, quality.maxDpr);
+  renderer.setPixelRatio(dpr);
+  renderer.info.autoReset = false; // count draw calls over the whole frame (every pass), not just the last pass
+  renderer.toneMapping = NeutralToneMapping;
+  renderer.toneMappingExposure = 1;
+  const canvas = renderer.domElement;
+  canvas.className = "block size-full";
+  canvas.setAttribute("aria-hidden", "true");
+  host.appendChild(canvas);
+
+  const world = createWorld(renderer, quality);
+  world.setPixelRatio(dpr);
+  world.setParticleShare(1);
+
+  // ---- post-processing: render -> glow -> colour grade -> output
+  let composer: EffectComposer | null = null;
+  let bloom: UnrealBloomPass | null = null;
+  if (quality.grade) {
+    const target = new WebGLRenderTarget(2, 2, {
+      type: HalfFloatType,
+      samples: quality.tier === "high" ? 4 : 2,
+    });
+    composer = new EffectComposer(renderer, target);
+    composer.setPixelRatio(dpr);
+    composer.addPass(new RenderPass(world.scene, world.camera));
+    if (quality.bloom) {
+      bloom = new UnrealBloomPass(new Vector2(256, 256), BLOOM_STRENGTH, 0.7, 0.82);
+      composer.addPass(bloom);
+    }
+    composer.addPass(new ShaderPass(GRADE_SHADER));
+    composer.addPass(new OutputPass());
+  }
+
+  // ---- measuring
+  let width = 0;
+  let height = 0;
+  const measure = () => {
+    if (disposed) return;
+    width = host.clientWidth;
+    height = host.clientHeight;
+    if (!width || !height) return;
+    renderer.setSize(width, height, false);
+    composer?.setSize(width, height);
+    world.layout({
+      width,
+      height,
+      ppu: height / VISIBLE_HEIGHT,
+      bands: measureBands(),
+      avatar: measureAvatar(),
+    });
+  };
+  let measureQueued = 0;
+  const queueMeasure = () => {
+    if (measureQueued || disposed) return;
+    measureQueued = requestAnimationFrame(() => {
+      measureQueued = 0;
+      measure();
+    });
+  };
+  const hostObserver = new ResizeObserver(queueMeasure);
+  hostObserver.observe(host);
+  // the page itself changes height as pictures and fonts load
+  const pageObserver = new ResizeObserver(queueMeasure);
+  pageObserver.observe(document.body);
+  window.addEventListener("load", queueMeasure);
+  void document.fonts?.ready.then(queueMeasure);
+  measure();
+
+  // ---- input: scroll is read directly, the pointer and hover are listened for
+  let scrollY = window.scrollY;
+  let pointerTargetX = 0;
+  let pointerTargetY = 0;
+  let pointerX = 0;
+  let pointerY = 0;
+  let hoverTarget = 0;
+  let hover = 0;
+  const onPointerMove = (event: PointerEvent) => {
+    if (event.pointerType === "touch") return;
+    pointerTargetX = (event.clientX / window.innerWidth) * 2 - 1;
+    pointerTargetY = (event.clientY / window.innerHeight) * 2 - 1;
+  };
+  const onPointerLeave = () => {
+    pointerTargetX = 0;
+    pointerTargetY = 0;
+    hoverTarget = 0;
+  };
+  // anything marked data-scene-hover makes the lighting respond a little
+  const onPointerOver = (event: PointerEvent) => {
+    if (event.pointerType === "touch") return;
+    hoverTarget = (event.target as Element | null)?.closest?.("[data-scene-hover]") ? 1 : 0;
+  };
+  window.addEventListener("pointermove", onPointerMove, { passive: true });
+  document.addEventListener("pointerover", onPointerOver, { passive: true });
+  document.documentElement.addEventListener("mouseleave", onPointerLeave);
+  window.addEventListener("blur", onPointerLeave);
+
+  // ---- quality watchdog: if the device cannot keep up, do less (never stutter)
+  let averageMs = 16;
+  let sampled = 0;
+  let level = 0;
+  const stepDown = (slowestAverage: number) => {
+    if (level >= 2 && slowestAverage < GIVE_UP_MS) return; // slow, but still usable at the lowest level
+    level += 1;
+    if (level === 1) {
+      if (bloom && composer) {
+        composer.removePass(bloom);
+        bloom.dispose();
+        bloom = null;
+      }
+      dpr = Math.min(dpr, 1);
+    } else if (level === 2) {
+      world.setParticleShare(0.4);
+      dpr = Math.min(dpr, 0.85);
+    } else {
+      console.info("[scene] this device is too slow for the 3D background, using the plain background instead");
+      stop();
+      hooks.onFail("The device is too slow for the 3D background");
+      return;
+    }
+    applyPixelRatio();
+    console.info(`[scene] slow frames detected, 3D quality lowered to level ${level}`);
+  };
+  function applyPixelRatio() {
+    renderer.setPixelRatio(dpr);
+    composer?.setPixelRatio(dpr);
+    world.setPixelRatio(dpr);
+    measure();
+  }
+
+  // ---- the frame loop (shared with motion)
+  let time = 0;
+  let frames = 0;
+  let running = false;
+  let ready = false;
+  const tick = (data: { delta: number }) => {
+    if (disposed || !width) return;
+    const dt = Math.min(Math.max(data.delta / 1000, 0), 0.05);
+    time += dt;
+    frames += 1;
+
+    scrollY += (window.scrollY - scrollY) * (1 - Math.exp(-12 * dt));
+    pointerX += (pointerTargetX - pointerX) * (1 - Math.exp(-5 * dt));
+    pointerY += (pointerTargetY - pointerY) * (1 - Math.exp(-5 * dt));
+    hover += (hoverTarget - hover) * (1 - Math.exp(-6 * dt));
+    const introLinear = Math.min(time / 2.8, 1);
+    const intro = 1 - Math.pow(1 - introLinear, 3);
+
+    renderer.info.reset();
+    world.update({ time, dt, scrollY, pointerX, pointerY, hover, intro });
+    if (bloom) bloom.strength = BLOOM_STRENGTH * world.glow;
+    if (composer) composer.render(dt);
+    else renderer.render(world.scene, world.camera);
+
+    if (!ready && frames >= 3) {
+      ready = true;
+      hooks.onReady();
+    }
+    // Only judge frames the visitor can actually see: a tab or window that is in the
+    // background is throttled by the browser, which says nothing about the device.
+    if (time > 3.5 && document.hasFocus() && !document.hidden) {
+      averageMs = averageMs * 0.96 + dt * 1000 * 0.04;
+      sampled += 1;
+      if (sampled >= 150 && averageMs > STEP_DOWN_MS) {
+        const measured = averageMs;
+        sampled = 0;
+        averageMs = 16;
+        stepDown(measured);
+      }
+    }
+  };
+  const start = () => {
+    if (running || disposed) return;
+    running = true;
+    frame.update(tick, true);
+  };
+  const stop = () => {
+    running = false;
+    cancelFrame(tick);
+  };
+  const onVisibility = () => (document.hidden ? stop() : start());
+  document.addEventListener("visibilitychange", onVisibility);
+
+  const onContextLost = (event: Event) => {
+    event.preventDefault();
+    stop();
+    hooks.onFail("The graphics context was lost");
+  };
+  canvas.addEventListener("webglcontextlost", onContextLost);
+
+  start();
+
+  if (process.env.NODE_ENV !== "production") {
+    (window as unknown as { __scene?: SceneDebug }).__scene = {
+      benchmark: (frames = 30) => {
+        const gl = renderer.getContext();
+        const pixel = new Uint8Array(4);
+        const start = performance.now();
+        for (let i = 0; i < frames; i++) {
+          tick({ delta: 1000 / 60 });
+          gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel); // waits for the GPU
+        }
+        return Math.round(((performance.now() - start) / frames) * 100) / 100;
+      },
+      lower: () => stepDown(99),
+      setDpr: (value) => {
+        dpr = value;
+        applyPixelRatio();
+      },
+      shapes: () => world.screenPositions(),
+      advance: (seconds) => {
+        for (let i = 0; i < Math.round(seconds * 60); i++) tick({ delta: 1000 / 60 });
+      },
+      stats: () => ({
+        tier: quality.tier,
+        level,
+        bloom: Boolean(bloom),
+        pixelRatio: dpr,
+        frames,
+        pointerX: Math.round(pointerX * 100) / 100,
+        pointerY: Math.round(pointerY * 100) / 100,
+        hover: Math.round(hover * 100) / 100,
+        averageFrameMs: Math.round(averageMs * 10) / 10,
+        drawCalls: renderer.info.render.calls,
+        triangles: renderer.info.render.triangles,
+        geometries: renderer.info.memory.geometries,
+        textures: renderer.info.memory.textures,
+        ...world.stats(),
+        canvasWidth: canvas.width,
+        canvasHeight: canvas.height,
+      }),
+    };
+  }
+
+  function teardown() {
+    if (disposed) return;
+    disposed = true;
+    stop();
+    cancelAnimationFrame(measureQueued);
+    hostObserver.disconnect();
+    pageObserver.disconnect();
+    window.removeEventListener("load", queueMeasure);
+    window.removeEventListener("pointermove", onPointerMove);
+    document.removeEventListener("pointerover", onPointerOver);
+    document.documentElement.removeEventListener("mouseleave", onPointerLeave);
+    window.removeEventListener("blur", onPointerLeave);
+    document.removeEventListener("visibilitychange", onVisibility);
+    canvas.removeEventListener("webglcontextlost", onContextLost);
+    world.dispose();
+    composer?.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+    canvas.remove();
+    delete (window as unknown as { __scene?: SceneDebug }).__scene;
+  }
+
+  return { dispose: teardown };
+}

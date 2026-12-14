@@ -95,6 +95,7 @@ export function Button({
           scrollToSection(scrollTo);
         }}
         className={classes}
+        data-scene-hover
       >
         {content}
       </a>
@@ -104,6 +105,7 @@ export function Button({
   return (
     <a
       href={href}
+      data-scene-hover
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className={classes}
     >

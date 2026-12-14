@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useSpring, useTransform } from "motion/react";
+import { motion, useScroll, useSpring, useTransform } from "motion/react";
+import { useRef } from "react";
 import { Avatar3D } from "@/components/avatar/Avatar3D";
 import { MagneticButton } from "@/components/animations/MagneticButton";
 import { Button } from "@/components/ui/Button";
@@ -17,11 +18,23 @@ import { SECTION_IDS } from "@/lib/constants";
  */
 export function HeroSection() {
   const reducedMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
   const { x } = useMousePosition();
   const smoothX = useSpring(x, POINTER_SPRING);
   // The heading drifts the opposite way to the avatar, which adds depth.
   const headingX = useTransform(smoothX, [-1, 1], [12, -12]);
   const glowX = useTransform(smoothX, [-1, 1], [-26, 26]);
+
+  // As the visitor scrolls away, the opening screen recedes in layers: the
+  // heading lags behind, the portrait shrinks and dims, and the text melts away.
+  const { scrollYProgress: leaving } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+  const headingY = useTransform(leaving, [0, 1], [0, 120]);
+  const avatarScale = useTransform(leaving, [0, 1], [1, 0.9]);
+  const avatarOpacity = useTransform(leaving, [0.35, 1], [1, 0.1]);
+  const textOpacity = useTransform(leaving, [0, 0.55], [1, 0]);
 
   const rise = (delay: number) => ({
     initial: reducedMotion ? (false as const) : { opacity: 0, y: 24 },
@@ -31,6 +44,7 @@ export function HeroSection() {
 
   return (
     <section
+      ref={sectionRef}
       id={SECTION_IDS.home}
       aria-label="Introduction"
       className="hero relative isolate w-full overflow-hidden"
@@ -48,7 +62,7 @@ export function HeroSection() {
       {/* Oversized heading */}
       <div className="hero-heading absolute inset-x-0 z-10 flex justify-center px-3">
         <motion.div
-          style={reducedMotion ? undefined : { x: headingX }}
+          style={reducedMotion ? undefined : { x: headingX, y: headingY }}
           className="overflow-hidden pb-[0.1em]"
         >
           <motion.h1
@@ -65,12 +79,21 @@ export function HeroSection() {
       </div>
 
       {/* The portrait: centred, hanging from the heading (its hair overlaps the heading) */}
-      <div className="hero-avatar pointer-events-none absolute bottom-0 left-1/2 z-20 -translate-x-1/2">
+      <motion.div
+        style={
+          reducedMotion
+            ? undefined
+            : { scale: avatarScale, opacity: avatarOpacity, transformOrigin: "50% 25%" }
+        }
+        className="hero-avatar pointer-events-none absolute bottom-0 left-1/2 z-20 -translate-x-1/2"
+      >
         <Avatar3D />
-      </div>
+      </motion.div>
 
       {/* Supporting text and button */}
-      <div className="absolute inset-x-0 bottom-0 z-30 flex flex-col gap-7 px-5 pb-8 pt-16 sm:px-8 md:flex-row md:items-end md:justify-between md:px-12 md:pb-12 md:pt-0 lg:px-16">
+      <motion.div
+        style={reducedMotion ? undefined : { opacity: textOpacity }}
+        className="absolute inset-x-0 bottom-0 z-30 flex flex-col gap-7 px-5 pb-8 pt-16 sm:px-8 md:flex-row md:items-end md:justify-between md:px-12 md:pb-12 md:pt-0 lg:px-16">
         {/* keeps the text readable where it sits over the character on phones */}
         <div
           aria-hidden="true"
@@ -100,7 +123,7 @@ export function HeroSection() {
             </Button>
           </MagneticButton>
         </motion.div>
-      </div>
+      </motion.div>
     </section>
   );
 }

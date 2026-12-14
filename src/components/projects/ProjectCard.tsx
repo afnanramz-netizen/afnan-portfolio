@@ -42,6 +42,7 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
   return (
     <article
       aria-labelledby={`project-${project.slug}`}
+      data-scene-hover
       className="group stack-card relative isolate flex w-full flex-col gap-8 overflow-hidden rounded-[1.75rem] border border-line bg-elevated p-6 shadow-[0_50px_100px_-40px_rgb(0_0_0/0.9)] transition-colors duration-500 hover:border-white/20 sm:p-8 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:rounded-[2.25rem] lg:p-12"
     >
       {/* Background treatment: two soft lights and a faint sheen */}
@@ -56,7 +57,7 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
         <div className="flex items-start justify-between gap-4">
           <span
             aria-hidden="true"
-            className="text-gradient text-[clamp(4rem,7vw,7.5rem)] font-extrabold leading-[0.85] tracking-[-0.06em]"
+            className="text-silver text-[clamp(4rem,7vw,7.5rem)] font-extrabold leading-[0.85] tracking-[-0.06em]"
           >
             {padNumber(index + 1)}
           </span>

@@ -12,6 +12,8 @@ type SectionHeadingProps = {
   eyebrow?: string;
   children: ReactNode;
   align?: "left" | "center";
+  /** Colour of the big heading: the purple brand gradient (default) or a cool silver. */
+  tone?: "brand" | "silver";
   className?: string;
 };
 
@@ -23,6 +25,7 @@ export function SectionHeading({
   eyebrow,
   children,
   align = "left",
+  tone = "brand",
   className,
 }: SectionHeadingProps) {
   const reducedMotion = useReducedMotion();
@@ -51,7 +54,10 @@ export function SectionHeading({
           initial={reducedMotion ? false : { y: "110%" }}
           animate={{ y: revealed || reducedMotion ? 0 : "110%" }}
           transition={{ duration: DURATION.slow, ease: EASE.out }}
-          className="text-gradient w-fit text-[clamp(2.6rem,8vw,8.5rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.045em] [word-spacing:0.14em]"
+          className={cn(
+            tone === "silver" ? "text-silver" : "text-gradient",
+            "w-fit text-[clamp(2.6rem,8vw,8.5rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.045em] [word-spacing:0.14em]",
+          )}
         >
           {children}
         </motion.h2>
