@@ -53,6 +53,8 @@ export type ProjectPlaceholder = "radar" | "waveform" | "showroom";
 
 /** Attribution that a licence (such as Creative Commons) requires. */
 export type ProjectCredit = {
+  /** What kind of work it is, shown before its name: "Textures", "Photograph"… Defaults to "3D model". */
+  kind?: string;
   /** Name of the work, e.g. "Lamborghini huracan". */
   work: string;
   author: string;

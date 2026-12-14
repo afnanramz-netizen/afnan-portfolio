@@ -37,6 +37,11 @@ function aerotrackShot(file: string, alt: string): ImageAsset {
   return { src: projectImage("aerotrack", file), alt, width: 1600, height: 1000 };
 }
 
+/** 16:10 crop of a frame from the ORBIT film. All are 1600 x 1000. */
+function orbitShot(file: string, alt: string): ImageAsset {
+  return { src: projectImage("orbit", file), alt, width: 1600, height: 1000 };
+}
+
 export const projects: Project[] = [
   {
     slug: "aerotrack",
@@ -152,6 +157,65 @@ export const projects: Project[] = [
           "https://sketchfab.com/3d-models/lamborghini-huracan-dc5d8c922ada44cc87d4bd4f7d147929",
         license: "CC BY 4.0",
         licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+        modified: true,
+      },
+    ],
+  },
+  {
+    slug: "orbit",
+    title: "ORBIT",
+    category: "Space Exploration / UI/UX Motion Film",
+    description:
+      "A 90-second cinematic film that designs a premium space-exploration product: a home screen, solar system explorer, planet pages, missions, satellite tracking and a discoveries editorial, set among photographic 3D worlds with an original score. The missions, satellite positions and counters in the film are illustrative and labelled as such.",
+    highlights: [
+      "Eight designed screens across 5,400 frames at 60 fps, with seven custom transitions",
+      "Photographic Earth, Mars, Jupiter and Saturn lit by one Sun, including Saturn's ring shadows",
+      "A glass-panel interface system with expanded display type and an editorial serif",
+      "Original soundtrack synthesised in code and cut to the timeline",
+    ],
+    technologies: ["Remotion", "React", "TypeScript", "Three.js", "GSAP", "GLSL", "FFmpeg"],
+    status: "live",
+    links: {
+      live: "https://afnanramz-netizen.github.io/ORBIT/",
+      repo: "https://github.com/afnanramz-netizen/ORBIT",
+    },
+    images: {
+      cover: orbitShot(
+        "home.webp",
+        "ORBIT home screen: a photographic Earth behind a glass interface with exploration stats, a featured discovery, an upcoming mission and featured planets",
+      ),
+      gallery: [
+        orbitShot("opening-earth.webp", "ORBIT opening: the tagline 'Explore Beyond what you know' over a photographic Earth with a sunrise on the limb"),
+        orbitShot("solar-system.webp", "ORBIT solar system explorer: the Sun and eight planets on drawn orbits with a planet index and a distance ruler"),
+        orbitShot("solar-system-saturn.webp", "ORBIT solar system explorer with Saturn selected: targeting reticle and a panel of facts"),
+        orbitShot("planet-earth.webp", "ORBIT planet page for Earth with key facts and an atmosphere composition chart"),
+        orbitShot("planet-mars.webp", "ORBIT planet page for Mars with key facts and a surface temperature range"),
+        orbitShot("planet-saturn.webp", "ORBIT planet page for Saturn with its rings casting a shadow on the globe, key facts and a ring-structure diagram"),
+        orbitShot("planet-jupiter.webp", "ORBIT planet page for Jupiter with key facts and a surface gravity comparison"),
+        orbitShot("missions.webp", "ORBIT missions screen: a 3D spacecraft with callouts, mission cards, a launch countdown and a mission profile (illustrative mission)"),
+        orbitShot("satellite-tracking.webp", "ORBIT satellite tracking over a night-side Earth with orbit paths, a coverage footprint, telemetry and a ground-track map (simulated)"),
+        orbitShot("discoveries-pillars.webp", "ORBIT discoveries: an editorial spread with a Hubble image of the Pillars of Creation, facts and a thumbnail rail"),
+      ],
+    },
+    placeholder: "radar",
+    // Required by the licences of the imagery that appears in the film's pictures.
+    credits: [
+      {
+        kind: "Textures",
+        work: "Earth, Mars, Jupiter, Saturn and Neptune maps",
+        author: "Solar System Scope",
+        sourceUrl: "https://www.solarsystemscope.com/textures/",
+        license: "CC BY 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+        modified: true,
+      },
+      {
+        kind: "Photograph",
+        work: "Andromeda Galaxy (with h-alpha)",
+        author: "Adam Evans",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Andromeda_Galaxy_(with_h-alpha).jpg",
+        license: "CC BY 2.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
         modified: true,
       },
     ],

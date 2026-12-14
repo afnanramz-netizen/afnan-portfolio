@@ -58,7 +58,7 @@ export function Footer() {
         </p>
         {credits.map(({ project, credit }) => (
           <p key={`${project}-${credit.work}`}>
-            {project} image credits: 3D model “{credit.work}” by {credit.author} (
+            {project} image credits: {credit.kind ?? "3D model"} “{credit.work}” by {credit.author} (
             <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-white/20 underline-offset-2 hover:text-secondary">
               {credit.license}
             </a>
