@@ -166,14 +166,14 @@ export const projects: Project[] = [
     title: "ORBIT",
     category: "Space Exploration / UI/UX Motion Film",
     description:
-      "A 90-second cinematic film that designs a premium space-exploration product: a home screen, solar system explorer, planet pages, missions, satellite tracking and a discoveries editorial, set among photographic 3D worlds with an original score. The missions, satellite positions and counters in the film are illustrative and labelled as such. Built with Remotion, React, TypeScript, Three.js, GSAP, GLSL, FFmpeg and Node.js.",
+      "A 90-second film that designs a premium space-exploration product: home, solar system, planets, missions, tracking and discoveries, with photographic 3D worlds and an original score. Missions and data shown are illustrative. Built with Remotion, React, TypeScript, Three.js, GSAP, GLSL, FFmpeg and Node.js.",
     highlights: [
       "Eight designed screens across 5,400 frames at 60 fps, with seven custom transitions",
       "Photographic Earth, Mars, Jupiter and Saturn lit by one Sun, including Saturn's ring shadows",
       "A glass-panel interface system with expanded display type and an editorial serif",
       "Original soundtrack synthesised in code and cut to the timeline",
     ],
-    technologies: ["Remotion", "React", "TypeScript", "Three.js", "GSAP", "GLSL", "FFmpeg", "Node.js"],
+    technologies: ["Remotion", "React", "TypeScript", "Three.js", "GSAP", "GLSL", "FFmpeg"],
     status: "live",
     links: {
       live: "https://afnanramz-netizen.github.io/ORBIT/",
