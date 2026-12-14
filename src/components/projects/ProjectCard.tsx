@@ -18,7 +18,7 @@ const GLOWS = [
 function CreditLine({ credit }: { credit: ProjectCredit }) {
   return (
     <p className="text-[11px] leading-relaxed text-muted">
-      3D model “{credit.work}” by {credit.author} ·{" "}
+      {credit.kind ?? "3D model"} “{credit.work}” by {credit.author} ·{" "}
       <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-white/20 underline-offset-2 hover:text-secondary">
         source
       </a>{" "}

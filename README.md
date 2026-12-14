@@ -1,6 +1,6 @@
 # AFNAN: personal portfolio
 
-A premium, dark, cinematic 3D-style personal portfolio for Afnan Ramz, showcasing AeroTrack, AUTOVÉRA and SONORA.
+A premium, dark, cinematic 3D-style personal portfolio for Afnan Ramz, showcasing AeroTrack, AUTOVÉRA, ORBIT and SONORA.
 
 > **Status: Phase 1 (the website) built.** Nav, Hero, project marquee, About, Skills, Selected Projects (sticky stacking cards), Contact and Footer all work. Contact shows your email and GitHub link (added with your approval). **Still to come:** real screenshots for AeroTrack and SONORA, and a real 3D avatar model.
 
@@ -24,7 +24,7 @@ Copy `.env.example` to `.env.local` only if you need to change a setting. The si
 ```
 public/                      Files served as-is. Paths start at /, without "public".
   images/avatar/             afnan-portrait.webp  <- your transparent avatar (head and shoulders)
-  images/projects/<slug>/    Screenshots (AUTOVÉRA has 9; AeroTrack and SONORA have none yet)
+  images/projects/<slug>/    Screenshots (AUTOVÉRA has 9, ORBIT has 11; AeroTrack and SONORA have none yet)
   images/marquee/            Extra pictures for the scrolling marquee (optional)
   images/textures/ icons/    General visual assets
   models/avatar/             Future interactive 3D avatar (.glb)
@@ -42,7 +42,7 @@ src/
     ui/                      Button, ScrollLink, SectionHeading
   data/                      YOUR CONTENT: edit these files, not the components
     profile.ts               Name, title, introduction, story, avatar text
-    projects.ts              The three projects and the marquee pictures
+    projects.ts              The four projects and the marquee pictures
     skills.ts                Skill categories
     social-links.ts          Contact email and social profile links (empty for now)
   hooks/                     useMousePosition, useReducedMotion, useMediaQuery
