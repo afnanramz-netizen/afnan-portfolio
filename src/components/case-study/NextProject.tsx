@@ -1,0 +1,87 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ViewTransition } from "react";
+import { ProjectPlaceholder } from "@/components/projects/ProjectPlaceholder";
+import { getNeighbours, projectPath } from "@/lib/projects";
+import { padNumber } from "@/lib/utils";
+import { projects } from "@/data/projects";
+
+/**
+ * The end of a case study: a large link to the next project (its picture
+ * grows into the next page's hero), plain links to the previous project and
+ * back to the project list. The list wraps around, so the last project leads
+ * to the first.
+ */
+export function NextProject({ current }: { current: string }) {
+  const { previous, next } = getNeighbours(current);
+  const nextIndex = projects.findIndex((project) => project.slug === next.slug);
+  const cover = next.images.cover;
+
+  return (
+    <nav aria-label="More projects" className="py-16 md:py-24">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-secondary">Keep exploring</p>
+
+      <Link
+        href={projectPath(next.slug)}
+        transitionTypes={["nav-forward"]}
+        className="group relative mt-6 grid overflow-hidden rounded-[1.75rem] border border-line bg-elevated/70 transition-[border-color] duration-500 hover:border-white/25 md:grid-cols-12 lg:rounded-[2.25rem]"
+      >
+        <div className="flex flex-col justify-between gap-12 p-7 sm:p-10 md:col-span-6 lg:p-14">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary">
+            Next project · {padNumber(nextIndex + 1)} / {padNumber(projects.length)}
+          </p>
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">{next.category}</p>
+            <p className="mt-3 text-[clamp(2.4rem,5vw,4.5rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.045em]">
+              {next.title}
+            </p>
+            <span className="mt-8 inline-flex items-center gap-3 text-[12px] font-bold uppercase tracking-[0.16em]">
+              View Case Study
+              <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-brand text-[#0b0714] transition-transform duration-300 group-hover:translate-x-1">
+                <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 8h10M9 4l4 4-4 4" />
+                </svg>
+              </span>
+            </span>
+          </div>
+        </div>
+        <ViewTransition name={`cover-${next.slug}`} share="morph" default="none">
+          <div className="skeleton relative aspect-[16/10] overflow-hidden md:col-span-6 md:aspect-auto md:min-h-[22rem]">
+            {cover ? (
+              <Image
+                src={cover.src}
+                alt=""
+                width={cover.width}
+                height={cover.height}
+                sizes="(min-width: 768px) 46vw, 92vw"
+                className="size-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.04]"
+              />
+            ) : (
+              <ProjectPlaceholder kind={next.placeholder} title={next.title} />
+            )}
+          </div>
+        </ViewTransition>
+      </Link>
+
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-6">
+        <Link
+          href={projectPath(previous.slug)}
+          transitionTypes={["nav-back"]}
+          className="group inline-flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-secondary transition-colors hover:text-foreground"
+        >
+          <svg viewBox="0 0 16 16" className="size-4 transition-transform duration-300 group-hover:-translate-x-1" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M13 8H3M7 4L3 8l4 4" />
+          </svg>
+          Previous: {previous.title}
+        </Link>
+        <Link
+          href="/#projects"
+          transitionTypes={["nav-back"]}
+          className="glass inline-flex h-12 items-center rounded-full px-7 text-[12px] font-bold uppercase tracking-[0.16em] transition-colors hover:bg-white/[0.1]"
+        >
+          Back to Projects
+        </Link>
+      </div>
+    </nav>
+  );
+}

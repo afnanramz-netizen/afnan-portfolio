@@ -1,6 +1,7 @@
 /**
  * YOUR PROJECTS. The only place project information is written.
- * ProjectCard, ProjectStack and the marquee all read from here.
+ * The showcase cards, the case-study pages and the marquee all read from here
+ * (the long case-study text lives in src/data/case-studies.ts).
  * Order in this list = order on the site.
  *
  * HOW TO ADD A SCREENSHOT
@@ -46,9 +47,9 @@ export const projects: Project[] = [
   {
     slug: "aerotrack",
     title: "AeroTrack",
-    category: "Aviation Technology / Aircraft Tracking",
+    category: "Aviation Technology / Flight Tracking",
     description:
-      "A real-time aircraft tracking experience for exploring live global flight activity: a 3D globe of every tracked aircraft, airport-level traffic lookups and per-flight detail, with aircraft photos and route information pulled from public aviation data.",
+      "A flight-tracking platform designed to bring aviation information, aircraft movements and flight insights into one interactive experience.",
     highlights: [
       "Live 3D globe tracking thousands of aircraft worldwide",
       "Aircraft photo, route and flight instrument detail on click",
@@ -87,9 +88,9 @@ export const projects: Project[] = [
   {
     slug: "autovera",
     title: "AUTOVÉRA",
-    category: "Luxury Automotive Marketplace",
+    category: "Luxury Automotive Marketplace / E-commerce",
     description:
-      "A premium automotive marketplace designed around luxury vehicles, cinematic presentation, and interactive 3D car experiences. All vehicles, prices and specifications are demo content.",
+      "A luxury automotive marketplace combining premium vehicle discovery, immersive presentation and modern digital commerce. All vehicles, prices and specifications are demo content.",
     highlights: [
       "Demo listings with search, filters and sorting",
       "Real-time 3D explorer and configurator",
@@ -162,11 +163,37 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: "sonora",
+    title: "SONORA",
+    category: "Music Technology / Social Listening",
+    description:
+      "A collaborative music platform where people can create listening rooms, share music, connect with friends and build playlists together. Still in development.",
+    highlights: [
+      "Accounts and profiles, seen working live",
+      "Listening rooms with a shared queue (Spotify and YouTube)",
+      "Voice chat and screen sharing, seen working in a two-person test",
+      "Playlists, messaging, achievements and a social feed (built, not yet used by a second real person)",
+    ],
+    technologies: [
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase",
+      "Motion",
+      "Three.js",
+      "WebRTC",
+    ],
+    status: "in-development",
+    links: {},
+    images: { gallery: [] },
+    placeholder: "waveform",
+  },
+  {
     slug: "orbit",
     title: "ORBIT",
-    category: "Space Exploration / UI/UX Motion Film",
+    category: "Space Exploration / UI/UX Design / Motion Design",
     description:
-      "A 90-second film that designs a premium space-exploration product: home, solar system, planets, missions, tracking and discoveries, with photographic 3D worlds and an original score. Missions and data shown are illustrative. Built with Remotion, React, TypeScript, Three.js, GSAP, GLSL, FFmpeg and Node.js.",
+      "A premium space-exploration UI/UX and motion-design concept that explores how futuristic interfaces can communicate space missions, planetary discoveries and astronomical information through cinematic storytelling. A 90-second film, not an application.",
     highlights: [
       "Eight designed screens across 5,400 frames at 60 fps, with seven custom transitions",
       "Photographic Earth, Mars, Jupiter and Saturn lit by one Sun, including Saturn's ring shadows",
@@ -177,6 +204,7 @@ export const projects: Project[] = [
     status: "live",
     links: {
       live: "https://afnanramz-netizen.github.io/ORBIT/",
+      liveLabel: "Watch the film",
       repo: "https://github.com/afnanramz-netizen/ORBIT",
     },
     images: {
@@ -219,31 +247,6 @@ export const projects: Project[] = [
         modified: true,
       },
     ],
-  },
-  {
-    slug: "sonora",
-    title: "SONORA",
-    category: "Music Discovery / Social Listening",
-    description:
-      "A music discovery and listening platform concept focused on finding songs, organizing playlists, and creating a connected listening experience. Still in development.",
-    highlights: [
-      "Music search across Spotify and YouTube",
-      "Library with liked songs and playlists",
-      "Player bar and queue",
-      "Accounts and profiles with Supabase",
-    ],
-    technologies: [
-      "Next.js",
-      "TypeScript",
-      "Tailwind CSS",
-      "Supabase",
-      "Motion",
-      "Three.js",
-    ],
-    status: "in-development",
-    links: {},
-    images: { gallery: [] },
-    placeholder: "waveform",
   },
 ];
 

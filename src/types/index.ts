@@ -46,6 +46,8 @@ export type ProjectLinks = {
   live?: string;
   /** Public code repository. Leave out if the repository is private. */
   repo?: string;
+  /** Wording of the button for `live`, when "Visit live site" is not right (e.g. "Watch the film"). */
+  liveLabel?: string;
 };
 
 /** Which abstract artwork to show while a project has no real screenshot. */

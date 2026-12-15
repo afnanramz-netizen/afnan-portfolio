@@ -24,30 +24,34 @@ Copy `.env.example` to `.env.local` only if you need to change a setting. The si
 ```
 public/                      Files served as-is. Paths start at /, without "public".
   images/avatar/             afnan-portrait.webp  <- your transparent avatar (head and shoulders)
-  images/projects/<slug>/    Screenshots (AUTOVÉRA has 9, ORBIT has 11; AeroTrack and SONORA have none yet)
+  images/projects/<slug>/    Screenshots (AeroTrack 4, AUTOVÉRA 9, ORBIT 14 + 3 design boards + film poster; SONORA none yet)
   images/marquee/            Extra pictures for the scrolling marquee (optional)
   images/textures/ icons/    General visual assets
   models/avatar/             Future interactive 3D avatar (.glb)
   fonts/                     Custom font files, if you add any
   resume/                    resume.pdf
 src/
-  app/                       The page: layout.tsx, page.tsx, globals.css (colours, fonts, effects)
+  app/                       The home page (page.tsx), layout.tsx, globals.css (colours, fonts, effects)
+    projects/[slug]/         The four case-study pages: /projects/aerotrack, /autovera, /sonora, /orbit
+    sitemap.ts robots.ts     What search engines are told about the site
   components/                The building blocks, by purpose
     layout/                  Navbar, Footer
     sections/                Hero, ProjectMarquee, About, Skills, Projects, Contact
     avatar/                  Avatar3D (image today; the one place a 3D model plugs in later)
-    projects/                ProjectCard, ProjectStack (sticky stack), ProjectVisual, ProjectPlaceholder
+    projects/                ProjectShowcase + ShowcaseCard (the tilt cards on the home page), ProjectPlaceholder
+    case-study/              The case-study pages: hero, sections, gallery, film player, next project, atmospheres
     animations/              SmoothScroll, FadeIn, MagneticButton, AnimatedText (scroll text reveal)
     decor/                   DecorObjects (sphere, chrome ring, glass shape, cursor in About)
     ui/                      Button, ScrollLink, SectionHeading
   data/                      YOUR CONTENT: edit these files, not the components
     profile.ts               Name, title, introduction, story, avatar text
-    projects.ts              The four projects and the marquee pictures
+    projects.ts              The four projects (card text, links, screenshots) and the marquee pictures
+    case-studies.ts          The long story of each project, for its case-study page
     skills.ts                Skill categories
     social-links.ts          Contact email and social profile links (empty for now)
   hooks/                     useMousePosition, useReducedMotion, useMediaQuery
   lib/                       constants.ts (all asset paths), animations.ts, smooth-scroll.ts, utils.ts
-  types/index.ts             The shape of the data in src/data/
+  types/                     index.ts and case-study.ts: the shape of the data in src/data/
 ```
 
 ## Updating your information
@@ -55,7 +59,8 @@ src/
 | To change | Edit |
 | --- | --- |
 | Name, title, introduction, story | `src/data/profile.ts` |
-| Project text, technologies, links, screenshots | `src/data/projects.ts` |
+| Project card text, technologies, links, screenshots | `src/data/projects.ts` |
+| Case-study pages (overview, role, approach, features, outcomes, ORBIT's film) | `src/data/case-studies.ts` |
 | Skills | `src/data/skills.ts` |
 | Email and social links | `src/data/social-links.ts` |
 | Avatar, resume or model **file paths** | `src/lib/constants.ts` |
@@ -77,6 +82,15 @@ It is a flat picture, not a real 3D model. The hero makes it feel alive with a g
 3. The marquee and the project card pick them up automatically. A project with no pictures shows a clearly labelled "Preview coming soon" placeholder, never a fake screenshot.
 
 AUTOVÉRA's pictures show a 3D model licensed CC BY 4.0, so its credit line must stay visible next to them (it is shown on the project card and in the footer, from `credits` in `src/data/projects.ts`).
+
+## Case studies
+
+Each project has a page at `/projects/<slug>`, opened from its card. The words come from `src/data/case-studies.ts` and were written from each project's own README and documents.
+
+- **Nothing is invented.** A feature is marked **Checked live** (seen working), **Built** (written and tested on a developer machine, not yet used by a second real person) or **Planned** (not built). Keep it that way when you edit.
+- **ORBIT is a film, not an app.** It has its own page layout and a video player. The film is played from its GitHub Pages copy (`links.live` and `video.src`); nothing downloads until you press play.
+- **SONORA has no screenshots yet.** Its gallery shows a labelled empty state. Add real pictures to `public/images/projects/sonora/` and to its `images` in `src/data/projects.ts` and the gallery appears by itself.
+- **Roles.** The "My role" text says the code was written with an AI coding assistant. It is in `src/data/case-studies.ts` (`AI_ROLE_NOTE`): read it and change it if it is not how you want to say it.
 
 ## Rules this project follows
 

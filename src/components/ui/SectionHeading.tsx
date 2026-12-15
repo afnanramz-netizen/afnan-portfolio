@@ -14,6 +14,8 @@ type SectionHeadingProps = {
   align?: "left" | "center";
   /** Colour of the big heading: the purple brand gradient (default) or a cool silver. */
   tone?: "brand" | "silver";
+  /** Id for the heading itself, so a section can name itself with aria-labelledby. */
+  headingId?: string;
   className?: string;
 };
 
@@ -26,6 +28,7 @@ export function SectionHeading({
   children,
   align = "left",
   tone = "brand",
+  headingId,
   className,
 }: SectionHeadingProps) {
   const reducedMotion = useReducedMotion();
@@ -51,6 +54,7 @@ export function SectionHeading({
           wrapper's clip, where the browser would count it as not visible. */}
       <div ref={wrapperRef} className="overflow-hidden pb-[0.1em]">
         <motion.h2
+          id={headingId}
           initial={reducedMotion ? false : { y: "110%" }}
           animate={{ y: revealed || reducedMotion ? 0 : "110%" }}
           transition={{ duration: DURATION.slow, ease: EASE.out }}
