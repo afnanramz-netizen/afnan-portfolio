@@ -26,6 +26,27 @@
 
   --line: rgb(255 255 255 / 0.1); /* glass border */
 
+  /* Effects built from the colours above, written once so no component types its own. */
+  --accent-soft: rgb(166 107 255 / 0.4); /* highlighted (selected) text */
+  --glow-accent: rgb(166 107 255 / 0.9); /* glow on the active section dot */
+  --glow-highlight: rgb(212 181 255 / 0.7); /* glow on the small "contact" dots */
+  --shadow-deep: rgb(0 0 0 / 0.9); /* big soft shadow under cards */
+  --sheen: rgb(255 255 255 / 0.06); /* faint corner light on cards */
+  --stroke-faint: rgb(255 255 255 / 0.09); /* outline of the big footer word */
+  --vignette: rgb(0 0 0 / 0.34); /* darkened screen edges */
+  --placeholder-top: #1c1530; /* "preview coming soon" backdrop, light end */
+  --placeholder-bottom: #0b0a12; /* "preview coming soon" backdrop, dark end */
+
+  /* Soft colour washes behind each section (a = top left, b = bottom right) */
+  --wash-about-a: rgb(95 109 255 / 0.13);
+  --wash-about-b: rgb(52 163 255 / 0.1);
+  --wash-skills-a: rgb(163 92 255 / 0.13);
+  --wash-skills-b: rgb(39 211 255 / 0.1);
+  --wash-projects-a: rgb(123 82 216 / 0.07);
+  --wash-projects-b: rgb(59 111 214 / 0.06);
+  --wash-contact-a: rgb(182 107 255 / 0.15);
+  --wash-contact-b: rgb(79 128 255 / 0.12);
+
   --gradient-brand: linear-gradient(120deg, #e2c8ff 0%, #a66bff 48%, #713bce 100%);
 }
 
@@ -58,7 +79,7 @@ body {
 }
 
 ::selection {
-  background: rgb(166 107 255 / 0.4);
+  background: var(--accent-soft);
   color: var(--foreground);
 }
 
@@ -266,26 +287,26 @@ body {
     --wash-b 1.6s ease;
 }
 html[data-section="about"] .scene-wash {
-  --wash-a: rgb(95 109 255 / 0.13);
-  --wash-b: rgb(52 163 255 / 0.1);
+  --wash-a: var(--wash-about-a);
+  --wash-b: var(--wash-about-b);
 }
 html[data-section="skills"] .scene-wash {
-  --wash-a: rgb(163 92 255 / 0.13);
-  --wash-b: rgb(39 211 255 / 0.1);
+  --wash-a: var(--wash-skills-a);
+  --wash-b: var(--wash-skills-b);
 }
 html[data-section="projects"] .scene-wash {
-  --wash-a: rgb(123 82 216 / 0.07);
-  --wash-b: rgb(59 111 214 / 0.06);
+  --wash-a: var(--wash-projects-a);
+  --wash-b: var(--wash-projects-b);
 }
 html[data-section="contact"] .scene-wash {
-  --wash-a: rgb(182 107 255 / 0.15);
-  --wash-b: rgb(79 128 255 / 0.12);
+  --wash-a: var(--wash-contact-a);
+  --wash-b: var(--wash-contact-b);
 }
 
 .scene-vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(120% 95% at 50% 45%, transparent 55%, rgb(0 0 0 / 0.34) 100%);
+  background: radial-gradient(120% 95% at 50% 45%, transparent 55%, var(--vignette) 100%);
   transition: opacity 1.8s ease;
 }
 /* the 3D scene draws its own vignette, so this one steps aside once it is running */
@@ -312,6 +333,16 @@ html.lenis body {
 }
 
 /* ---- 8. Accessibility ------------------------------------------------- */
+/* Keyboard focus: a clear ring on every link and button. It sits in the base
+   layer, so the ring the Button, navbar and section dots draw for themselves
+   (utility classes) still wins where they have one. */
+@layer base {
+  :where(a, button, [role="button"], summary, input, textarea, select):focus-visible {
+    outline: 2px solid var(--highlight);
+    outline-offset: 4px;
+  }
+}
+
 /* Visitors who asked their device for less motion get (almost) no animation. */
 @media (prefers-reduced-motion: reduce) {
   *,

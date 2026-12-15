@@ -49,7 +49,7 @@ export function SkillsSection() {
                         <span className="group/skill inline-flex items-center gap-3 text-xl font-light text-secondary transition-[color,transform] duration-300 hover:translate-x-1 hover:text-foreground md:text-[1.7rem]">
                           <span
                             aria-hidden="true"
-                            className="size-1.5 scale-50 rounded-full bg-brand opacity-40 transition-all duration-300 group-hover/skill:scale-100 group-hover/skill:opacity-100"
+                            className="size-1.5 scale-50 rounded-full bg-brand opacity-40 transition-[transform,opacity] duration-300 group-hover/skill:scale-100 group-hover/skill:opacity-100"
                           />
                           {skill}
                         </span>

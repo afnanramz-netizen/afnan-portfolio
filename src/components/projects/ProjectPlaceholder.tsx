@@ -36,7 +36,7 @@ function RadarArt() {
         ].map((position, index) => (
           <span
             key={index}
-            className="absolute size-1.5 rounded-full bg-highlight shadow-[0_0_14px_3px_rgb(212_181_255/0.7)]"
+            className="absolute size-1.5 rounded-full bg-highlight shadow-[0_0_14px_3px_var(--glow-highlight)]"
             style={position}
           />
         ))}
@@ -105,7 +105,7 @@ export function ProjectPlaceholder({ kind, title, className }: ProjectPlaceholde
       role="img"
       aria-label={`${title}: preview coming soon`}
       className={cn(
-        "relative size-full overflow-hidden bg-[radial-gradient(ellipse_at_30%_20%,#1c1530,#0b0a12_70%)]",
+        "relative size-full overflow-hidden bg-[radial-gradient(ellipse_at_30%_20%,var(--placeholder-top),var(--placeholder-bottom)_70%)]",
         className,
       )}
     >

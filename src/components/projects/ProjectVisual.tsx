@@ -20,7 +20,7 @@ export function ProjectVisual({
   return (
     <div
       className={cn(
-        "relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_40px_90px_-40px_rgb(0_0_0/0.9)]",
+        "relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_40px_90px_-40px_var(--shadow-deep)]",
         className,
       )}
     >

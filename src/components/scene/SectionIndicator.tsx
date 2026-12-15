@@ -67,10 +67,11 @@ export function SectionIndicator() {
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "block rounded-full transition-all duration-500",
+                        // One fixed size that scales, so the dot never animates its width or height.
+                        "block size-2.5 rounded-full transition-[transform,background-color,box-shadow] duration-500",
                         isActive
-                          ? "size-2.5 bg-brand shadow-[0_0_14px_rgb(166_107_255/0.9)]"
-                          : "size-1.5 bg-white/30 group-hover:bg-white/70",
+                          ? "scale-100 bg-brand shadow-[0_0_14px_var(--glow-accent)]"
+                          : "scale-[0.6] bg-white/30 group-hover:bg-white/70",
                       )}
                     />
                   </span>

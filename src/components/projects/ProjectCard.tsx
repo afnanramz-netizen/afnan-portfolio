@@ -43,13 +43,13 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
     <article
       aria-labelledby={`project-${project.slug}`}
       data-scene-hover
-      className="group stack-card relative isolate flex w-full flex-col gap-8 overflow-hidden rounded-[1.75rem] border border-line bg-elevated p-6 shadow-[0_50px_100px_-40px_rgb(0_0_0/0.9)] transition-colors duration-500 hover:border-white/20 sm:p-8 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:rounded-[2.25rem] lg:p-12"
+      className="group stack-card relative isolate flex w-full flex-col gap-8 overflow-hidden rounded-[1.75rem] border border-line bg-elevated p-6 shadow-[0_50px_100px_-40px_var(--shadow-deep)] transition-colors duration-500 hover:border-white/20 sm:p-8 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:rounded-[2.25rem] lg:p-12"
     >
       {/* Background treatment: two soft lights and a faint sheen */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
         <div className={cn("absolute size-96 rounded-full bg-accent/20 blur-[110px]", glowA)} />
         <div className={cn("absolute size-[28rem] rounded-full bg-accent-deep/25 blur-[130px]", glowB)} />
-        <div className="absolute inset-0 bg-[linear-gradient(135deg,rgb(255_255_255/0.06),transparent_38%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(135deg,var(--sheen),transparent_38%)]" />
       </div>
 
       {/* Left: number, category, title, description, technologies, button */}
