@@ -3,7 +3,7 @@
 import { motion, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef } from "react";
 import { Avatar3D } from "@/components/avatar/Avatar3D";
-import { MagneticButton } from "@/components/animations/MagneticButton";
+import { ScrollHint } from "@/components/motion/ScrollHint";
 import { Button } from "@/components/ui/Button";
 import { profile } from "@/data/profile";
 import { useMousePosition } from "@/hooks/useMousePosition";
@@ -58,6 +58,8 @@ export function HeroSection() {
         <div className="absolute bottom-[6%] left-1/2 h-[72%] w-[min(95vw,78svh)] -translate-x-1/2 rounded-full bg-accent/30 blur-[130px]" />
         <div className="absolute bottom-[-8%] left-1/2 h-[46%] w-[min(120vw,110svh)] -translate-x-1/2 rounded-full bg-accent-deep/40 blur-[150px]" />
       </motion.div>
+
+      <ScrollHint />
 
       {/* Oversized heading */}
       <div className="hero-heading absolute inset-x-0 z-10 flex justify-center px-3">
@@ -117,11 +119,9 @@ export function HeroSection() {
         </motion.div>
 
         <motion.div {...rise(HERO_TIMELINE.button)} className="md:pb-1">
-          <MagneticButton>
-            <Button scrollTo={SECTION_IDS.contact} size="lg">
-              Contact Me
-            </Button>
-          </MagneticButton>
+          <Button scrollTo={SECTION_IDS.contact} size="lg">
+            Contact Me
+          </Button>
         </motion.div>
       </motion.div>
     </section>

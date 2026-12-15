@@ -12,6 +12,8 @@ type ScrollLinkProps = {
   className?: string;
   "aria-label"?: string;
   "aria-current"?: "location" | "page" | undefined;
+  /** Called when the link is used (for example to close a menu). */
+  onNavigate?: () => void;
 };
 
 /**
@@ -27,6 +29,7 @@ export function ScrollLink({
   className,
   "aria-label": ariaLabel,
   "aria-current": ariaCurrent,
+  onNavigate,
 }: ScrollLinkProps) {
   const pathname = usePathname();
 
@@ -37,6 +40,7 @@ export function ScrollLink({
         aria-label={ariaLabel}
         aria-current={ariaCurrent}
         transitionTypes={["nav-back"]}
+        onClick={onNavigate}
         className={className}
       >
         {children}
@@ -51,6 +55,7 @@ export function ScrollLink({
       aria-current={ariaCurrent}
       onClick={(event) => {
         event.preventDefault();
+        onNavigate?.();
         scrollToSection(to);
       }}
       className={className}

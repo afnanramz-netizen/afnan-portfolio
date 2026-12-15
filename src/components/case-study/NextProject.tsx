@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
+import { MagneticButton } from "@/components/animations/MagneticButton";
 import { ProjectPlaceholder } from "@/components/projects/ProjectPlaceholder";
 import { getNeighbours, projectPath } from "@/lib/projects";
 import { padNumber } from "@/lib/utils";
@@ -24,6 +25,8 @@ export function NextProject({ current }: { current: string }) {
       <Link
         href={projectPath(next.slug)}
         transitionTypes={["nav-forward"]}
+        data-cursor="label"
+        data-cursor-label="EXPLORE"
         className="group relative mt-6 grid overflow-hidden rounded-[1.75rem] border border-line bg-elevated/70 transition-[border-color] duration-500 hover:border-white/25 md:grid-cols-12 lg:rounded-[2.25rem]"
       >
         <div className="flex flex-col justify-between gap-12 p-7 sm:p-10 md:col-span-6 lg:p-14">
@@ -74,13 +77,15 @@ export function NextProject({ current }: { current: string }) {
           </svg>
           Previous: {previous.title}
         </Link>
-        <Link
-          href="/#projects"
-          transitionTypes={["nav-back"]}
-          className="glass inline-flex h-12 items-center rounded-full px-7 text-[12px] font-bold uppercase tracking-[0.16em] transition-colors hover:bg-white/[0.1]"
-        >
-          Back to Projects
-        </Link>
+        <MagneticButton strength={0.3} max={8}>
+          <Link
+            href="/#projects"
+            transitionTypes={["nav-back"]}
+            className="glass inline-flex h-12 items-center rounded-full px-7 text-[12px] font-bold uppercase tracking-[0.16em] transition-[background-color,border-color,transform] duration-300 hover:border-copper/60 hover:bg-white/[0.1] active:scale-[0.97]"
+          >
+            Back to Projects
+          </Link>
+        </MagneticButton>
       </div>
     </nav>
   );

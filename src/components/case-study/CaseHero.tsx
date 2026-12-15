@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, ViewTransition } from "react";
 import { ProjectPlaceholder } from "@/components/projects/ProjectPlaceholder";
+import { MagneticButton } from "@/components/animations/MagneticButton";
 import { Button } from "@/components/ui/Button";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { DURATION, EASE } from "@/lib/animations";
@@ -57,16 +58,18 @@ export function CaseHero({
       <div className="mx-auto grid max-w-[1500px] items-center gap-12 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-5">
           <motion.div {...rise(0)}>
+            <MagneticButton strength={0.25} max={6}>
             <Link
               href="/#projects"
               transitionTypes={["nav-back"]}
-              className="group inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary transition-colors hover:text-foreground"
+              className="group inline-flex items-center gap-3 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary transition-colors hover:text-foreground"
             >
               <svg viewBox="0 0 16 16" className="size-4 transition-transform duration-300 group-hover:-translate-x-1" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M13 8H3M7 4L3 8l4 4" />
               </svg>
               Back to Projects
             </Link>
+            </MagneticButton>
           </motion.div>
 
           <motion.p {...rise(0.08)} className="mt-10 text-[11px] font-semibold uppercase leading-relaxed tracking-[0.22em]" style={{ color: "var(--cs-accent)" }}>
@@ -93,12 +96,12 @@ export function CaseHero({
 
           <motion.div {...rise(0.38)} className="mt-10 flex flex-wrap items-center gap-4">
             {live && (
-              <Button href={live} external>
+              <Button href={live} external cursorLabel="OPEN">
                 {project.links.liveLabel ?? "Visit live site"}
               </Button>
             )}
             {repo && (
-              <Button href={repo} external variant="ghost">
+              <Button href={repo} external variant="ghost" cursorLabel="OPEN">
                 Source code
               </Button>
             )}

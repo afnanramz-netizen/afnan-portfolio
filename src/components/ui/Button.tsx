@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { MagneticButton } from "@/components/animations/MagneticButton";
 import { scrollToSection } from "@/lib/smooth-scroll";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +17,10 @@ type ButtonProps = {
   external?: boolean;
   /** Shows the button switched off (for example when a link does not exist yet). */
   disabled?: boolean;
+  /** Pulls gently towards the pointer as it approaches. On by default. */
+  magnetic?: boolean;
+  /** A word shown in the custom cursor over this button, e.g. "OPEN". */
+  cursorLabel?: string;
   className?: string;
 };
 
@@ -61,13 +66,15 @@ export function Button({
   href,
   external,
   disabled,
+  magnetic = true,
+  cursorLabel,
   className,
 }: ButtonProps) {
   const classes = cn(
     base,
     sizes[size],
     disabled ? disabledStyles : variants[variant],
-    !disabled && "hover:-translate-y-0.5 active:translate-y-0",
+    !disabled && "hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97]",
     className,
   );
 
@@ -78,6 +85,9 @@ export function Button({
     </>
   );
 
+  const cursorProps = cursorLabel ? { "data-cursor": "label", "data-cursor-label": cursorLabel } : {};
+  const wrap = (node: ReactNode) => (magnetic ? <MagneticButton>{node}</MagneticButton> : node);
+
   if (disabled || (!scrollTo && !href)) {
     return (
       <button type="button" disabled aria-disabled="true" className={classes}>
@@ -87,7 +97,7 @@ export function Button({
   }
 
   if (scrollTo) {
-    return (
+    return wrap(
       <a
         href={`#${scrollTo}`}
         onClick={(event) => {
@@ -96,20 +106,22 @@ export function Button({
         }}
         className={classes}
         data-scene-hover
+        {...cursorProps}
       >
         {content}
-      </a>
+      </a>,
     );
   }
 
-  return (
+  return wrap(
     <a
       href={href}
       data-scene-hover
+      {...cursorProps}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       className={classes}
     >
       {content}
-    </a>
+    </a>,
   );
 }

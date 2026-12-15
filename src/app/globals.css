@@ -47,6 +47,11 @@
   --wash-contact-a: rgb(182 107 255 / 0.15);
   --wash-contact-b: rgb(79 128 255 / 0.12);
 
+  /* Copper: a small extra accent for the cursor, card borders and link underlines only. */
+  --copper: #c98a5e;
+  --copper-soft: rgb(201 138 94 / 0.16);
+  --copper-line: rgb(201 138 94 / 0.5);
+
   --gradient-brand: linear-gradient(120deg, #e2c8ff 0%, #a66bff 48%, #713bce 100%);
 }
 
@@ -62,6 +67,7 @@
   --color-accent-deep: var(--accent-deep);
   --color-highlight: var(--highlight);
   --color-line: var(--line);
+  --color-copper: var(--copper);
   --font-sans: var(--font-manrope);
 }
 
@@ -306,6 +312,40 @@ html[data-section="contact"] .scene-wash {
   mix-blend-mode: normal;
 }
 
+/* The whole page: the old one steps back and fades, the new one rises in with a soft reveal. */
+::view-transition-old(root) {
+  animation: 260ms cubic-bezier(0.4, 0, 1, 1) both vt-page-out;
+}
+::view-transition-new(root) {
+  animation: 720ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both vt-page-in;
+}
+@keyframes vt-page-out {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+    transform: scale(0.985);
+  }
+}
+@keyframes vt-page-in {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 12% 0);
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 ::view-transition-group(.morph) {
   animation-duration: 650ms;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
@@ -374,9 +414,14 @@ html[data-section="contact"] .scene-wash {
   pointer-events: none;
   background-color: var(--cs-ground);
 }
-.atmo > * {
+.atmo > *,
+.atmo-shift > * {
   position: absolute;
   inset: 0;
+}
+/* the background layers sit in a taller box so they can slide without showing an edge */
+.atmo > .atmo-shift {
+  inset: -130px 0;
 }
 .atmo-wash {
   background:
@@ -501,6 +546,57 @@ html[data-section="contact"] .scene-wash {
   }
 }
 
+/* Picture reveal: a curtain drops away and the picture settles, tied to scroll.
+   Only where scroll-linked animation is supported; elsewhere the picture shows. */
+.reveal-mask {
+  position: relative;
+  overflow: hidden;
+}
+.reveal-mask::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--surface);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+@supports (animation-timeline: view()) {
+  .reveal-mask::after {
+    animation: reveal-curtain linear both;
+    animation-timeline: view();
+    animation-range: entry 5% entry 80%;
+  }
+  .reveal-mask > .reveal-inner {
+    animation: reveal-settle linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 100%;
+  }
+}
+@keyframes reveal-curtain {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0);
+  }
+}
+@keyframes reveal-settle {
+  from {
+    transform: scale(1.16);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-mask::after,
+  .reveal-mask > .reveal-inner {
+    animation: none;
+  }
+}
+
 /* A calm placeholder behind images and video while they load. */
 .skeleton {
   background:
@@ -515,6 +611,106 @@ html[data-section="contact"] .scene-wash {
   to {
     background-position: -120% 0, 0 0;
   }
+}
+
+/* ---- 6e. Custom cursor ---------------------------------------------------- */
+/* Only exists for a mouse. The real cursor is hidden only while it runs. */
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+.cursor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.cursor-layer[data-visible="false"] {
+  opacity: 0;
+}
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--foreground);
+  transition:
+    opacity 0.2s ease,
+    scale 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease;
+}
+.cursor-ring {
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+}
+.cursor-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.32);
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+}
+.cursor-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+  color: var(--foreground);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.cursor-layer[data-kind="link"] .cursor-ring::before {
+  transform: scale(1.55);
+  border-color: var(--copper);
+  background: var(--copper-soft);
+}
+.cursor-layer[data-kind="link"] .cursor-dot {
+  background: var(--copper);
+  scale: 0.8;
+}
+.cursor-layer[data-kind="label"] .cursor-ring::before,
+.cursor-layer[data-kind="drag"] .cursor-ring::before {
+  transform: scale(3.1);
+  border-color: var(--copper);
+  background: color-mix(in srgb, var(--copper) 18%, rgb(12 9 18 / 0.72));
+}
+.cursor-layer[data-kind="label"] .cursor-dot,
+.cursor-layer[data-kind="drag"] .cursor-dot {
+  opacity: 0;
+  scale: 0;
+}
+.cursor-layer[data-kind="label"] .cursor-label,
+.cursor-layer[data-kind="drag"] .cursor-label {
+  opacity: 1;
+  transition-delay: 0.08s;
+}
+.cursor-layer[data-pressed="true"] .cursor-ring::before {
+  transform: scale(0.8);
+}
+.cursor-layer[data-pressed="true"][data-kind="link"] .cursor-ring::before {
+  transform: scale(1.3);
+}
+.cursor-layer[data-pressed="true"][data-kind="label"] .cursor-ring::before,
+.cursor-layer[data-pressed="true"][data-kind="drag"] .cursor-ring::before {
+  transform: scale(2.8);
 }
 
 /* ---- 7. Smooth scroll (rules required by the Lenis library) ----------- */

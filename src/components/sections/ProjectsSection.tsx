@@ -1,4 +1,4 @@
-import { FadeIn } from "@/components/animations/FadeIn";
+import { WordReveal } from "@/components/motion/WordReveal";
 import { ProjectShowcase } from "@/components/projects/ProjectShowcase";
 import { SectionBackdrop } from "@/components/scene/SectionBackdrop";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -22,12 +22,11 @@ export function ProjectsSection() {
         <SectionHeading eyebrow="Selected work" headingId="projects-heading">
           Projects &amp; Case Studies
         </SectionHeading>
-        <FadeIn>
-          <p className="mt-8 max-w-2xl text-lg font-light leading-relaxed text-secondary md:text-xl">
-            A collection of digital experiences, creative experiments and interactive products combining
-            engineering, technology and design.
-          </p>
-        </FadeIn>
+        <WordReveal
+          as="p"
+          text="A collection of digital experiences, creative experiments and interactive products combining engineering, technology and design."
+          className="mt-8 block max-w-2xl text-lg font-light leading-relaxed text-secondary md:text-xl"
+        />
         <div className="mt-14 md:mt-24">
           <ProjectShowcase projects={projects} />
         </div>

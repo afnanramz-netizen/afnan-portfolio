@@ -1,4 +1,4 @@
-import { FadeIn } from "@/components/animations/FadeIn";
+import { DepthReveal } from "@/components/motion/DepthReveal";
 import { ShowcaseCard, type ShowcaseLayout } from "@/components/projects/ShowcaseCard";
 import type { Project } from "@/types";
 
@@ -26,9 +26,9 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
         const layout = LAYOUTS[index % LAYOUTS.length];
         return (
           <li key={project.slug} className={layout.placement}>
-            <FadeIn className="h-full" delay={(index % 2) * 0.08}>
+            <DepthReveal className="h-full">
               <ShowcaseCard project={project} index={index} layout={layout} />
-            </FadeIn>
+            </DepthReveal>
           </li>
         );
       })}

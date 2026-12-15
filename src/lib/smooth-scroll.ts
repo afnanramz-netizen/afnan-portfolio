@@ -31,3 +31,24 @@ export function scrollToSection(id: string): void {
   }
   history.replaceState(null, "", `#${id}`);
 }
+
+/** Stops page scrolling while a full-screen menu is open. */
+export function pauseSmoothScroll(): void {
+  engine?.stop();
+  document.documentElement.style.overflow = "hidden";
+}
+
+export function resumeSmoothScroll(): void {
+  engine?.start();
+  document.documentElement.style.overflow = "";
+}
+
+/** Glides back to the very top of whatever page this is. */
+export function scrollToTop(): void {
+  if (engine) {
+    engine.scrollTo(0, { duration: 1.4, easing: (t: number) => 1 - Math.pow(1 - t, 4) });
+  } else {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  }
+}

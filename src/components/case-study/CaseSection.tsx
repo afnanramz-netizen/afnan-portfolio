@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { FadeIn } from "@/components/animations/FadeIn";
+import { SectionRule } from "@/components/motion/SectionRule";
+import { WordReveal } from "@/components/motion/WordReveal";
 import { cn } from "@/lib/utils";
 
 /**
@@ -26,21 +28,22 @@ export function CaseSection({
       id={id}
       aria-labelledby={`${id}-title`}
       data-case-section
-      className={cn("scroll-mt-28 py-16 md:py-24", className)}
+      className={cn("relative scroll-mt-28 py-16 md:py-24", className)}
     >
+      <SectionRule className="absolute inset-x-0 top-0" />
       <FadeIn>
         <p className="flex items-center gap-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-secondary">
           <span style={{ color: "var(--cs-accent)" }}>{number}</span>
           <span aria-hidden="true" className="h-px w-10 bg-white/20" />
           {label}
         </p>
-        <h2
-          id={`${id}-title`}
-          className="mt-5 max-w-3xl text-[clamp(1.9rem,3.6vw,3.2rem)] font-bold leading-[1.05] tracking-[-0.03em] text-foreground"
-        >
-          {title}
-        </h2>
       </FadeIn>
+      <WordReveal
+        as="h2"
+        id={`${id}-title`}
+        text={title}
+        className="mt-5 block max-w-3xl text-[clamp(1.9rem,3.6vw,3.2rem)] font-bold leading-[1.05] tracking-[-0.03em] text-foreground"
+      />
       <div className="mt-10 md:mt-14">{children}</div>
     </section>
   );

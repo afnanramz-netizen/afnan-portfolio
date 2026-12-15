@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { AtmosphereShift } from "@/components/case-study/AtmosphereShift";
 import type { AtmosphereKind } from "@/types/case-study";
 
 /**
@@ -23,6 +24,7 @@ const BARS = Array.from({ length: 56 }, (_, i) => ({
 export function ProjectAtmosphere({ kind }: { kind: AtmosphereKind }) {
   return (
     <div aria-hidden="true" className={`atmo atmo-${kind}`}>
+      <AtmosphereShift>
       {kind === "aviation" && <div className="atmo-sky" />}
       {kind === "space" && <div className="atmo-nebula" />}
       <div className="atmo-wash" />
@@ -71,6 +73,7 @@ export function ProjectAtmosphere({ kind }: { kind: AtmosphereKind }) {
       )}
 
       <div className="atmo-fade" />
+      </AtmosphereShift>
     </div>
   );
 }

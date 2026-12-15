@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
+import { CustomCursor } from "@/components/animations/CustomCursor";
+import { BackToTop } from "@/components/motion/BackToTop";
 import { profile } from "@/data/profile";
 import { SITE } from "@/lib/constants";
 import "./globals.css";
@@ -35,7 +37,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${manrope.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col font-sans">{children}</body>
+      <body className="min-h-full flex flex-col font-sans">
+        {children}
+        <BackToTop />
+        <CustomCursor />
+      </body>
     </html>
   );
 }

@@ -2,19 +2,24 @@
 
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { MagneticButton } from "@/components/animations/MagneticButton";
+import { MobileMenu } from "@/components/layout/MobileMenu";
+import { ScrollLink } from "@/components/ui/ScrollLink";
 import { profile } from "@/data/profile";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { DURATION, EASE, HERO_TIMELINE } from "@/lib/animations";
 import { NAV_LINKS, SECTION_IDS } from "@/lib/constants";
-import { ScrollLink } from "@/components/ui/ScrollLink";
 import { cn } from "@/lib/utils";
 
 /**
- * The fixed top bar: logo on the left, four links on the right. Transparent
- * with a faint blur at the top of the page, a little more solid once you have
- * scrolled. Every link glides to its section.
+ * The fixed top bar. Behaviour:
+ *  - transparent at the top of the page, a little more solid once you scroll;
+ *  - slides away while you scroll down and returns the moment you scroll up
+ *    (or when something in it takes keyboard focus);
+ *  - a copper underline glides from link to link as you move through sections;
+ *  - on phones the links collapse into a Menu button that opens a full-screen menu.
  */
 export function Navbar() {
   const reducedMotion = useReducedMotion();
@@ -24,7 +29,23 @@ export function Navbar() {
   const onProjectPage = pathname.startsWith("/projects");
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
-  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 24));
+  const [hidden, setHidden] = useState(false);
+  // The menu is open "for" the page it was opened on, so a new page always starts with it closed.
+  const [openFor, setOpenFor] = useState<string | null>(null);
+  const menuOpen = openFor === pathname;
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  useMotionValueEvent(scrollY, "change", (y) => {
+    setScrolled(y > 24);
+    const delta = y - (scrollY.getPrevious() ?? y);
+    if (y < 160 || delta < -6) setHidden(false);
+    else if (delta > 6) setHidden(true);
+  });
+
+  const closeMenu = useCallback(() => setOpenFor(null), []);
+
+  const currentId = onProjectPage ? "projects" : active;
+  const slideAway = hidden && !menuOpen && !reducedMotion;
 
   return (
     <>
@@ -36,53 +57,93 @@ export function Navbar() {
       </a>
       <motion.header
         initial={reducedMotion ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: DURATION.base, delay: HERO_TIMELINE.nav, ease: EASE.out }}
+        animate={{ opacity: 1, y: slideAway ? "-105%" : 0 }}
+        transition={{ duration: DURATION.base * 0.7, delay: hidden ? 0 : HERO_TIMELINE.nav, ease: EASE.out }}
+        onFocusCapture={() => setHidden(false)}
         className={cn(
           "site-header fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md transition-[background-color,border-color] duration-500",
-          scrolled
-            ? "border-line bg-background/65"
-            : "border-transparent bg-background/0",
+          scrolled || menuOpen ? "border-line bg-background/65" : "border-transparent bg-background/0",
         )}
       >
         <nav
           aria-label="Main"
           className="mx-auto flex h-[4.5rem] max-w-[1800px] items-center justify-between gap-3 px-4 sm:px-8 md:px-12 lg:px-16"
         >
-          <ScrollLink
-            to={SECTION_IDS.home}
-            aria-label={`${profile.brand}, back to the top`}
-            className="text-base font-extrabold tracking-[0.14em] text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight sm:text-lg sm:tracking-[0.2em]"
-          >
-            {profile.brand}
-          </ScrollLink>
-          <ul className="flex items-center gap-3 sm:gap-8 md:gap-12">
+          <MagneticButton strength={0.2} max={5}>
+            <ScrollLink
+              to={SECTION_IDS.home}
+              aria-label={`${profile.brand}, back to the top`}
+              className="block text-base font-extrabold tracking-[0.14em] text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight sm:text-lg sm:tracking-[0.2em]"
+            >
+              {profile.brand}
+            </ScrollLink>
+          </MagneticButton>
+
+          <ul className="hidden items-center gap-8 md:flex md:gap-12">
             {NAV_LINKS.map((link) => {
-              const isActive = onProjectPage ? link.id === "projects" : active === link.id;
+              const isActive = currentId === link.id;
               return (
                 <li key={link.id}>
-                  <ScrollLink
-                    to={link.id}
-                    aria-current={isActive ? (onProjectPage ? "page" : "location") : undefined}
-                    className={cn(
-                      "group relative block py-2 text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors duration-300 hover:text-foreground focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight sm:text-xs sm:tracking-[0.22em]",
-                      isActive ? "text-foreground" : "text-secondary",
-                    )}
-                  >
-                    {link.label}
-                    <span
+                  <MagneticButton strength={0.22} max={6}>
+                    <ScrollLink
+                      to={link.id}
+                      aria-current={isActive ? (onProjectPage ? "page" : "location") : undefined}
                       className={cn(
-                        "absolute inset-x-0 bottom-0.5 h-px origin-left bg-brand transition-transform duration-500 group-hover:scale-x-100 group-focus-visible:scale-x-100",
-                        isActive ? "scale-x-100" : "scale-x-0",
+                        "group relative block py-2 text-xs font-semibold uppercase tracking-[0.22em] transition-colors duration-300 hover:text-foreground focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight",
+                        isActive ? "text-foreground" : "text-secondary",
                       )}
-                    />
-                  </ScrollLink>
+                    >
+                      <span className="inline-block transition-transform duration-300 group-hover:-translate-y-px">
+                        {link.label}
+                      </span>
+                      {/* a thin copper line grows under a link you point at ... */}
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0.5 h-px origin-left scale-x-0 bg-copper/70 transition-transform duration-500 group-hover:scale-x-100 group-focus-visible:scale-x-100"
+                      />
+                      {/* ... and one line glides to wherever you are */}
+                      {isActive && (
+                        <motion.span
+                          aria-hidden="true"
+                          layoutId="nav-current"
+                          transition={{ duration: reducedMotion ? 0 : 0.55, ease: EASE.out }}
+                          className="absolute inset-x-0 bottom-0.5 h-px bg-copper"
+                        />
+                      )}
+                    </ScrollLink>
+                  </MagneticButton>
                 </li>
               );
             })}
           </ul>
+
+          <button
+            ref={menuButton}
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setOpenFor(menuOpen ? null : pathname)}
+            className="group -mr-2 flex h-11 items-center gap-3 rounded-full px-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight md:hidden"
+          >
+            <span>{menuOpen ? "Close" : "Menu"}</span>
+            <span aria-hidden="true" className="relative block h-3 w-6">
+              <span
+                className={cn(
+                  "absolute left-0 h-px w-6 bg-current transition-[transform,top] duration-500 ease-out",
+                  menuOpen ? "top-1.5 rotate-45" : "top-0",
+                )}
+              />
+              <span
+                className={cn(
+                  "absolute left-0 h-px bg-current transition-[transform,top,width] duration-500 ease-out",
+                  menuOpen ? "top-1.5 w-6 -rotate-45" : "top-3 w-4",
+                )}
+              />
+            </span>
+          </button>
         </nav>
       </motion.header>
+      <MobileMenu open={menuOpen} onClose={closeMenu} activeId={currentId} returnFocusTo={menuButton} />
     </>
   );
 }

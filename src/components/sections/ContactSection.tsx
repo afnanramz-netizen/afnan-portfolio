@@ -1,5 +1,7 @@
 import { FadeIn } from "@/components/animations/FadeIn";
 import { MagneticButton } from "@/components/animations/MagneticButton";
+import { CopyEmail } from "@/components/motion/CopyEmail";
+import { WordReveal } from "@/components/motion/WordReveal";
 import { Button } from "@/components/ui/Button";
 import { SectionBackdrop } from "@/components/scene/SectionBackdrop";
 import { SectionStage } from "@/components/scene/SectionStage";
@@ -28,26 +30,29 @@ export function ContactSection() {
           Let’s build something.
         </SectionHeading>
 
-        <FadeIn delay={0.15}>
-          <p className="mt-8 max-w-xl text-lg font-light leading-relaxed text-secondary md:mt-10 md:text-xl">
-            Have an idea, a project, or an interesting challenge? I’d love to hear about it.
-          </p>
-        </FadeIn>
+        <WordReveal
+          as="p"
+          delay={0.15}
+          text="Have an idea, a project, or an interesting challenge? I’d love to hear about it."
+          className="mt-8 block max-w-xl text-lg font-light leading-relaxed text-secondary md:mt-10 md:text-xl"
+        />
 
         <FadeIn delay={0.3} className="mt-12 flex flex-col items-center gap-8 md:mt-14">
           {contactEmail ? (
             <>
-              <MagneticButton>
-                <Button href={`mailto:${contactEmail}`} size="lg">
-                  Contact Me
-                </Button>
-              </MagneticButton>
-              <a
-                href={`mailto:${contactEmail}`}
-                className="text-xl font-light text-foreground underline decoration-accent/50 underline-offset-8 transition-colors hover:decoration-accent md:text-3xl"
-              >
-                {contactEmail}
-              </a>
+              <Button href={`mailto:${contactEmail}`} size="lg">
+                Contact Me
+              </Button>
+              <div className="flex flex-col items-center gap-5">
+                <a
+                  id="contact-email"
+                  href={`mailto:${contactEmail}`}
+                  className="text-xl font-light text-foreground underline decoration-[var(--copper-line)] underline-offset-8 transition-colors hover:decoration-copper md:text-3xl"
+                >
+                  {contactEmail}
+                </a>
+                <CopyEmail email={contactEmail} />
+              </div>
             </>
           ) : (
             <>
@@ -64,14 +69,22 @@ export function ContactSection() {
             <ul className="flex flex-wrap justify-center gap-3" aria-label="Social profiles">
               {socialLinks.map((link) => (
                 <li key={link.url}>
-                  <a
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="glass inline-flex h-11 items-center rounded-full px-6 text-xs font-bold uppercase tracking-[0.18em] text-secondary transition-colors hover:border-white/30 hover:text-foreground"
-                  >
-                    {link.label}
-                  </a>
+                  <MagneticButton strength={0.3} max={8}>
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-cursor="label"
+                      data-cursor-label="OPEN"
+                      className="group/social glass inline-flex h-11 items-center gap-3 rounded-full px-6 text-xs font-bold uppercase tracking-[0.18em] text-secondary transition-[color,border-color,transform] duration-300 hover:border-copper/60 hover:text-foreground active:scale-[0.97]"
+                    >
+                      {link.label}
+                      <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3 transition-transform duration-300 ease-out group-hover/social:-translate-y-0.5 group-hover/social:translate-x-0.5 group-hover/social:rotate-12 group-hover/social:text-copper" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M4.5 11.5l7-7M5.5 4.5h6v6" />
+                      </svg>
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </MagneticButton>
                 </li>
               ))}
             </ul>

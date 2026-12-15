@@ -1,50 +1,29 @@
 "use client";
 
-import { motion, useMotionValue, useSpring } from "motion/react";
-import { useRef, type PointerEvent, type ReactNode } from "react";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { motion } from "motion/react";
+import { useRef, type ReactNode } from "react";
+import { useMagnet } from "@/hooks/useMagnet";
 import { cn } from "@/lib/utils";
 
 type MagneticButtonProps = {
   children: ReactNode;
   /** How far it follows the cursor: 0 = not at all, 1 = exactly. */
   strength?: number;
+  /** Largest pull in pixels. */
+  max?: number;
   className?: string;
 };
 
-/** Wraps a button so it gently pulls towards the cursor, then settles back. */
-export function MagneticButton({
-  children,
-  strength = 0.28,
-  className,
-}: MagneticButtonProps) {
-  const reducedMotion = useReducedMotion();
+/**
+ * Wraps a button or link so it is gently pulled towards the cursor as it
+ * approaches, then springs back. All the maths is in useMagnet().
+ */
+export function MagneticButton({ children, strength = 0.3, max = 14, className }: MagneticButtonProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const springX = useSpring(x, { stiffness: 220, damping: 16, mass: 0.4 });
-  const springY = useSpring(y, { stiffness: 220, damping: 16, mass: 0.4 });
-
-  function handleMove(event: PointerEvent<HTMLDivElement>) {
-    if (reducedMotion || event.pointerType === "touch" || !ref.current) return;
-    const box = ref.current.getBoundingClientRect();
-    x.set((event.clientX - (box.left + box.width / 2)) * strength);
-    y.set((event.clientY - (box.top + box.height / 2)) * strength);
-  }
-
-  function handleLeave() {
-    x.set(0);
-    y.set(0);
-  }
+  const { x, y } = useMagnet(ref, { strength, max });
 
   return (
-    <motion.div
-      ref={ref}
-      style={{ x: springX, y: springY }}
-      onPointerMove={handleMove}
-      onPointerLeave={handleLeave}
-      className={cn("inline-block", className)}
-    >
+    <motion.div ref={ref} style={{ x, y }} className={cn("inline-block", className)}>
       {children}
     </motion.div>
   );

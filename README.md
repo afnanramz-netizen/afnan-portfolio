@@ -92,6 +92,14 @@ Each project has a page at `/projects/<slug>`, opened from its card. The words c
 - **SONORA has no screenshots yet.** Its gallery shows a labelled empty state. Add real pictures to `public/images/projects/sonora/` and to its `images` in `src/data/projects.ts` and the gallery appears by itself.
 - **Roles.** The "My role" text says the code was written with an AI coding assistant. It is in `src/data/case-studies.ts` (`AI_ROLE_NOTE`): read it and change it if it is not how you want to say it.
 
+## Interaction system (Phase 5)
+
+- **Cursor:** `components/animations/CustomCursor.tsx`, only for a mouse, off for touch and "reduce motion", switchable in the footer. Put `data-cursor="label" data-cursor-label="OPEN"` (or `data-cursor="drag"`) on any element to give it a label.
+- **Magnetic pull:** `hooks/useMagnet.ts`; `Button` is magnetic by default (`magnetic={false}` turns it off) and `MagneticButton` wraps anything else. One shared pointer tracker (`lib/pointer.ts`) serves the cursor and every magnet.
+- **Copper** (`--copper`, `text-copper`, `bg-copper`) is a small extra accent: cursor, card borders, link underlines, section lines. It is not used for headings or the 3D scene.
+- **Scroll and reveals:** `components/motion/` (word reveal, picture reveal, depth reveal, section rule, scroll hint, back to top, copy email, cursor switch).
+- **Navigation:** `components/layout/Navbar.tsx` hides while scrolling down, shows on scroll up, glides a line between sections, and opens `MobileMenu.tsx` below 768 px.
+
 ## Rules this project follows
 
 - **One source of truth.** Project, profile, skill and contact text is written only in `src/data/`. Components receive it as props and never contain their own copy.

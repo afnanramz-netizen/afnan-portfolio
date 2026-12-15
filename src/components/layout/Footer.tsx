@@ -1,3 +1,5 @@
+import { MagneticButton } from "@/components/animations/MagneticButton";
+import { CursorToggle } from "@/components/motion/CursorToggle";
 import { Button } from "@/components/ui/Button";
 import { ScrollLink } from "@/components/ui/ScrollLink";
 import { profile } from "@/data/profile";
@@ -35,14 +37,22 @@ export function Footer() {
             ))}
             {socialLinks.map((link) => (
               <li key={link.url}>
-                <a
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="transition-colors hover:text-foreground"
-                >
-                  {link.label}
-                </a>
+                <MagneticButton strength={0.25} max={6}>
+                  <a
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor="label"
+                    data-cursor-label="OPEN"
+                    className="group/social inline-flex items-center gap-2 transition-colors hover:text-foreground"
+                  >
+                    {link.label}
+                    <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3 transition-transform duration-300 ease-out group-hover/social:-translate-y-0.5 group-hover/social:translate-x-0.5 group-hover/social:text-copper" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M4.5 11.5l7-7M5.5 4.5h6v6" />
+                    </svg>
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </MagneticButton>
               </li>
             ))}
           </ul>
@@ -53,9 +63,12 @@ export function Footer() {
       </div>
 
       <div className="relative mx-auto mt-12 flex max-w-[1500px] flex-col gap-3 border-t border-line pt-6 text-[11px] leading-relaxed text-muted">
-        <p>
-          © {COPYRIGHT_YEAR} {profile.name}. Designed and built by {profile.brand}.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+          <p>
+            © {COPYRIGHT_YEAR} {profile.name}. Designed and built by {profile.brand}.
+          </p>
+          <CursorToggle />
+        </div>
         {credits.map(({ project, credit }) => (
           <p key={`${project}-${credit.work}`}>
             {project} image credits: {credit.kind ?? "3D model"} “{credit.work}” by {credit.author} (

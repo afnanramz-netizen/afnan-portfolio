@@ -2,7 +2,8 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { RevealMask } from "@/components/motion/RevealMask";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
 import type { ImageAsset } from "@/types";
@@ -20,6 +21,9 @@ export function Gallery({ shots, label = "Project gallery" }: { shots: GallerySh
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const stripRef = useRef<HTMLUListElement>(null);
+  const drag = useRef({ down: false, startX: 0, startScroll: 0, moved: false });
+  const [overflowing, setOverflowing] = useState(false);
   const total = shots.length;
 
   const go = useCallback((step: number) => setIndex((current) => (current + step + total) % total), [total]);
@@ -36,6 +40,30 @@ export function Gallery({ shots, label = "Project gallery" }: { shots: GallerySh
     };
   }, [open]);
 
+  // the strip can be dragged with a mouse, but only when it is wider than the screen
+  useEffect(() => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    const observer = new ResizeObserver(() => setOverflowing(strip.scrollWidth > strip.clientWidth + 1));
+    observer.observe(strip);
+    return () => observer.disconnect();
+  }, [total]);
+
+  function onStripDown(event: ReactPointerEvent<HTMLUListElement>) {
+    if (event.pointerType !== "mouse" || !stripRef.current) return;
+    drag.current = { down: true, startX: event.clientX, startScroll: stripRef.current.scrollLeft, moved: false };
+  }
+  function onStripMove(event: ReactPointerEvent<HTMLUListElement>) {
+    const state = drag.current;
+    if (!state.down || !stripRef.current) return;
+    const dx = event.clientX - state.startX;
+    if (Math.abs(dx) > 4) state.moved = true;
+    stripRef.current.scrollLeft = state.startScroll - dx;
+  }
+  function onStripUp() {
+    drag.current.down = false;
+  }
+
   function onKeyDown(event: KeyboardEvent) {
     if (event.key === "ArrowRight") {
       event.preventDefault();
@@ -51,6 +79,7 @@ export function Gallery({ shots, label = "Project gallery" }: { shots: GallerySh
   return (
     <div role="group" aria-roledescription="carousel" aria-label={label} onKeyDown={onKeyDown}>
       <figure>
+        <RevealMask className="rounded-[1.5rem]">
         <div className="skeleton relative aspect-[16/10] overflow-hidden rounded-[1.5rem] border border-line">
           <AnimatePresence initial={false} mode="popLayout">
             <motion.div
@@ -78,6 +107,8 @@ export function Gallery({ shots, label = "Project gallery" }: { shots: GallerySh
             type="button"
             onClick={() => setOpen(true)}
             aria-label={`Open picture ${index + 1} of ${total} full screen`}
+            data-cursor="label"
+            data-cursor-label="OPEN"
             className="absolute inset-0 z-[1] cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-[-6px]"
           />
 
@@ -88,6 +119,7 @@ export function Gallery({ shots, label = "Project gallery" }: { shots: GallerySh
             </>
           )}
         </div>
+        </RevealMask>
         <figcaption className="mt-4 flex items-start justify-between gap-6 text-[14px] leading-relaxed text-secondary">
           <span aria-live="polite">{shot.caption}</span>
           <span className="shrink-0 font-semibold tabular-nums text-muted">
@@ -97,7 +129,24 @@ export function Gallery({ shots, label = "Project gallery" }: { shots: GallerySh
       </figure>
 
       {total > 1 && (
-        <ul className="mt-6 flex gap-3 overflow-x-auto pb-2" aria-label="Choose a picture">
+        <ul
+          ref={stripRef}
+          onPointerDown={onStripDown}
+          onPointerMove={onStripMove}
+          onPointerUp={onStripUp}
+          onPointerLeave={onStripUp}
+          onClickCapture={(event) => {
+            // a drag must not count as a click on the picture under the pointer
+            if (drag.current.moved) {
+              event.preventDefault();
+              event.stopPropagation();
+              drag.current.moved = false;
+            }
+          }}
+          {...(overflowing ? { "data-cursor": "drag" } : {})}
+          className="mt-6 flex gap-3 overflow-x-auto pb-2"
+          aria-label="Choose a picture"
+        >
           {shots.map((item, i) => (
             <li key={item.image.src} className="shrink-0">
               <button

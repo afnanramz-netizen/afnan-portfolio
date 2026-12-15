@@ -40,7 +40,7 @@ export function SoftwareCaseStudyView({ project, study }: { project: Project; st
       <CaseHero project={project} study={study} position={getPosition(project.slug)} jumpTo={{ id: "features", label: "Jump to the features" }} />
 
       <div className="px-5 sm:px-8 md:px-12 lg:px-16">
-        <div className="mx-auto max-w-[1500px] divide-y divide-white/[0.07]">
+        <div className="mx-auto max-w-[1500px]">
           <CaseSection id="overview" number="01" label="Overview" title="What it is">
             <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
               <div className="space-y-6 text-lg font-light leading-relaxed text-secondary lg:col-span-7 md:text-xl">

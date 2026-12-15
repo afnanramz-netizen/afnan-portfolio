@@ -6,6 +6,7 @@ import { CaseSection, GlassPanel } from "@/components/case-study/CaseSection";
 import { Gallery, type GalleryShot } from "@/components/case-study/Gallery";
 import { NextProject } from "@/components/case-study/NextProject";
 import { OrbitFilmPlayer } from "@/components/case-study/OrbitFilmPlayer";
+import { RevealMask } from "@/components/motion/RevealMask";
 import { getPosition } from "@/lib/projects";
 import { padNumber } from "@/lib/utils";
 import type { Project } from "@/types";
@@ -55,7 +56,7 @@ export function FilmCaseStudyView({ project, study }: { project: Project; study:
             </p>
           </FadeIn>
 
-          <div className="divide-y divide-white/[0.07]">
+          <div>
             <CaseSection id="concept" number="01" label="Concept and vision" title="Interface design, filmed">
               <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
                 <div className="space-y-6 text-lg font-light leading-relaxed text-secondary md:text-xl lg:col-span-7">
@@ -147,14 +148,16 @@ export function FilmCaseStudyView({ project, study }: { project: Project; study:
                   <li key={board.title}>
                     <figure>
                       <div className="skeleton overflow-hidden rounded-[1.5rem] border border-line">
-                        <Image
-                          src={board.image.src}
-                          alt={board.image.alt}
-                          width={board.image.width}
-                          height={board.image.height}
-                          sizes="(min-width: 1536px) 1400px, 92vw"
-                          className="h-auto w-full"
-                        />
+                        <RevealMask>
+                          <Image
+                            src={board.image.src}
+                            alt={board.image.alt}
+                            width={board.image.width}
+                            height={board.image.height}
+                            sizes="(min-width: 1536px) 1400px, 92vw"
+                            className="h-auto w-full"
+                          />
+                        </RevealMask>
                       </div>
                       <figcaption className="mt-5 max-w-2xl">
                         <p className="text-lg font-bold tracking-tight text-foreground">{board.title}</p>

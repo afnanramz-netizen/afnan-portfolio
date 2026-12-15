@@ -45,7 +45,14 @@ export function SectionHeading({
     >
       {eyebrow && (
         <FadeIn>
-          <p className="text-xs font-semibold uppercase tracking-[0.32em] text-accent">
+          <p className="flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.32em] text-accent">
+            <motion.span
+              aria-hidden="true"
+              initial={reducedMotion ? false : { scaleX: 0 }}
+              animate={{ scaleX: revealed || reducedMotion ? 1 : 0 }}
+              transition={{ duration: 0.9, delay: 0.25, ease: EASE.out }}
+              className="h-px w-10 origin-left bg-copper"
+            />
             {eyebrow}
           </p>
         </FadeIn>
