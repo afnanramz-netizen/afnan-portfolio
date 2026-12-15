@@ -2,7 +2,7 @@
 
 A premium, dark, cinematic 3D-style personal portfolio for Afnan Ramz, showcasing AeroTrack, AUTOVÉRA, ORBIT and SONORA.
 
-> **Status: Phase 1 (the website) built.** Nav, Hero, project marquee, About, Skills, Selected Projects (sticky stacking cards), Contact and Footer all work. Contact shows your email and GitHub link (added with your approval). **Still to come:** real screenshots for AeroTrack and SONORA, and a real 3D avatar model.
+> **Status: Phase 6 (professional optimization) built and approved; waiting for your OK to push.** Phases 1-5 are live. See `docs/DEVELOPMENT_PROGRESS.md` for what was measured and what was not, and `docs/DEPLOYMENT.md` for the manual steps to move to your own domain.
 
 Built with Next.js 16 (App Router), React 19, TypeScript (strict) and Tailwind CSS v4. Two extra libraries: `motion` (animations) and `lenis` (smooth scrolling).
 
@@ -33,7 +33,9 @@ public/                      Files served as-is. Paths start at /, without "publ
 src/
   app/                       The home page (page.tsx), layout.tsx, globals.css (colours, fonts, effects)
     projects/[slug]/         The four case-study pages: /projects/aerotrack, /autovera, /sonora, /orbit
-    sitemap.ts robots.ts     What search engines are told about the site
+    sitemap.ts robots.ts     What search engines are told about the site (robots.ts blocks everything outside production)
+    opengraph-image.tsx      The share pictures for link previews (home and each case study), plus icon.tsx, apple-icon.tsx, manifest.ts
+    not-found.tsx error.tsx  The 404 page and the error pages
   components/                The building blocks, by purpose
     layout/                  Navbar, Footer
     sections/                Hero, ProjectMarquee, About, Skills, Projects, Contact
@@ -99,6 +101,13 @@ Each project has a page at `/projects/<slug>`, opened from its card. The words c
 - **Copper** (`--copper`, `text-copper`, `bg-copper`) is a small extra accent: cursor, card borders, link underlines, section lines. It is not used for headings or the 3D scene.
 - **Scroll and reveals:** `components/motion/` (word reveal, picture reveal, depth reveal, section rule, scroll hint, back to top, copy email, cursor switch).
 - **Navigation:** `components/layout/Navbar.tsx` hides while scrolling down, shows on scroll up, glides a line between sections, and opens `MobileMenu.tsx` below 768 px.
+
+## Search, sharing and security (Phase 6)
+
+- **Titles, descriptions, share pictures and structured data** are built from `src/data/` and `src/lib/seo.ts`; nothing is typed twice. The home page and every case study have their own.
+- **Only the real production site can be indexed.** Preview deployments and local copies send `noindex` (see `SITE.indexable` in `src/lib/constants.ts`). `.env.example` explains `NEXT_PUBLIC_SITE_URL` and `ALLOW_INDEXING`.
+- **Security headers and the Content-Security-Policy** live in `next.config.ts`. If you ever add a third-party service (analytics, a form provider, a font host), its address must be added there or the browser will block it.
+- **Quality checks:** `npm run lint`, `npm run typecheck`, `npm run build`. Lighthouse and the browser tests used for Phase 6 are described in `docs/DEVELOPMENT_PROGRESS.md`.
 
 ## Rules this project follows
 

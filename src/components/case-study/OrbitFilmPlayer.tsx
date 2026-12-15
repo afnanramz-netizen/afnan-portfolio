@@ -57,7 +57,7 @@ export function OrbitFilmPlayer({ video }: { video: FilmCaseStudy["video"] }) {
           <button
             type="button"
             onClick={() => play(0)}
-            aria-label="Play the ORBIT film"
+            aria-label="Play the film: ORBIT"
             data-cursor="label"
             data-cursor-label="PLAY"
             className="group absolute inset-0 grid place-items-center focus-visible:outline-2 focus-visible:outline-offset-[-6px]"

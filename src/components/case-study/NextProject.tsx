@@ -70,7 +70,7 @@ export function NextProject({ current }: { current: string }) {
         <Link
           href={projectPath(previous.slug)}
           transitionTypes={["nav-back"]}
-          className="group inline-flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-secondary transition-colors hover:text-foreground"
+          className="group inline-flex min-h-8 items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-secondary transition-colors hover:text-foreground"
         >
           <svg viewBox="0 0 16 16" className="size-4 transition-transform duration-300 group-hover:-translate-x-1" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M13 8H3M7 4L3 8l4 4" />

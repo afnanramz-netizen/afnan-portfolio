@@ -1,4 +1,5 @@
 import { DepthReveal } from "@/components/motion/DepthReveal";
+import { getCaseStudy } from "@/data/case-studies";
 import { ShowcaseCard, type ShowcaseLayout } from "@/components/projects/ShowcaseCard";
 import type { Project } from "@/types";
 
@@ -24,10 +25,11 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
     <ul className="grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-20">
       {projects.map((project, index) => {
         const layout = LAYOUTS[index % LAYOUTS.length];
+        const theme = getCaseStudy(project.slug)?.theme;
         return (
           <li key={project.slug} className={layout.placement}>
             <DepthReveal className="h-full">
-              <ShowcaseCard project={project} index={index} layout={layout} />
+              <ShowcaseCard project={project} index={index} layout={layout} accent={theme?.accent} glow={theme?.glow} />
             </DepthReveal>
           </li>
         );

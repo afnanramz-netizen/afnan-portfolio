@@ -69,6 +69,25 @@ const STEP_DOWN_MS = 30;
  */
 const GIVE_UP_MS = 38;
 
+/** Graphics drawn by the processor instead of a graphics chip: far too slow for a live 3D scene. */
+const SOFTWARE_RENDERER = /swiftshader|llvmpipe|softpipe|software|microsoft basic render|apple software/i;
+
+function isSoftwareRendered(renderer: WebGLRenderer): boolean {
+  try {
+    const gl = renderer.getContext();
+    // Firefox and Safari tell the truth here. Chrome hides it behind a generic name, so only then ask the
+    // debug extension (which Firefox is retiring, so never call it when it is not needed).
+    let name = String(gl.getParameter(gl.RENDERER));
+    if (/^(webkit webgl|mozilla|)$/i.test(name.trim())) {
+      const info = gl.getExtension("WEBGL_debug_renderer_info");
+      if (info) name = String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
+    }
+    return SOFTWARE_RENDERER.test(name);
+  } catch {
+    return false;
+  }
+}
+
 export function startScene(
   host: HTMLElement,
   initial: SceneQuality,
@@ -82,9 +101,16 @@ export function startScene(
       alpha: false,
       stencil: false,
       powerPreference: "high-performance",
+      // Ask the browser to refuse a slow, software-drawn context instead of freezing the page with it.
+      failIfMajorPerformanceCaveat: true,
     });
   } catch {
-    hooks.onFail("WebGL is not available on this device");
+    hooks.onFail("WebGL is not available on this device (or only in slow software mode)");
+    return null;
+  }
+  if (isSoftwareRendered(renderer)) {
+    renderer.dispose();
+    hooks.onFail("the graphics are drawn by software, which is too slow for the 3D background");
     return null;
   }
 
@@ -322,7 +348,19 @@ export function startScene(
   };
   canvas.addEventListener("webglcontextlost", onContextLost);
 
-  start();
+  // Compile the shaders without freezing the page (in parallel where the browser can), then begin.
+  // The timer is only a safety net: the scene never waits more than 2.5 s for this.
+  const begin = () => {
+    window.clearTimeout(compileGuard);
+    start();
+  };
+  const compileGuard = window.setTimeout(begin, 2500);
+  if (renderer.extensions.has("KHR_parallel_shader_compile")) {
+    renderer.compileAsync(world.scene, world.camera).then(begin, begin);
+  } else {
+    // Firefox and some others cannot compile in parallel: just start, the first frames compile as they draw.
+    begin();
+  }
 
   if (process.env.NODE_ENV !== "production") {
     (window as unknown as { __scene?: SceneDebug }).__scene = {

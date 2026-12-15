@@ -19,7 +19,7 @@ export function ScrollHint() {
       style={{ opacity }}
       className="pointer-events-none absolute left-5 top-[56%] z-30 hidden -translate-y-1/2 flex-col items-center gap-5 md:flex lg:left-8"
     >
-      <span className="[writing-mode:vertical-rl] rotate-180 text-[10px] font-semibold uppercase tracking-[0.3em] text-secondary">
+      <span className="[writing-mode:vertical-rl] rotate-180 text-[11px] font-semibold uppercase tracking-[0.3em] text-secondary">
         Scroll
       </span>
       <span className="relative block h-16 w-px overflow-hidden bg-white/15">

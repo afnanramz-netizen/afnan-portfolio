@@ -95,7 +95,7 @@ function MarqueeTile({ tile, decorative }: { tile: Tile; decorative: boolean }) 
         <ProjectPlaceholder kind={tile.project.placeholder} title={tile.project.title} />
       )}
       {label && (
-        <span className="glass absolute left-3 top-3 rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-foreground">
+        <span className="glass absolute left-3 top-3 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-foreground">
           {label}
         </span>
       )}

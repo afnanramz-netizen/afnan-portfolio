@@ -76,6 +76,7 @@ export function HeroSection() {
             Hi, I’m{" "}
             <br className="md:hidden" />
             {profile.brand}
+            <span className="sr-only">: {profile.name}, {profile.title.toLowerCase()}</span>
           </motion.h1>
         </motion.div>
       </div>
@@ -103,7 +104,7 @@ export function HeroSection() {
         />
 
         <motion.div {...rise(HERO_TIMELINE.supporting)} className="max-w-[22rem] md:max-w-[17rem] xl:max-w-[21rem]">
-          <p className="glass mb-5 inline-flex items-center gap-3 rounded-full px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-secondary">
+          <p className="glass mb-5 inline-flex items-center gap-3 rounded-full px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary">
             <span className="relative flex size-2" aria-hidden="true">
               <span className="absolute inline-flex size-full animate-[status-ping_2.4s_ease-out_infinite] rounded-full bg-accent" />
               <span className="relative inline-flex size-2 rounded-full bg-highlight" />

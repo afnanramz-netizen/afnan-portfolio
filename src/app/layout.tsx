@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
 import { CustomCursor } from "@/components/animations/CustomCursor";
 import { BackToTop } from "@/components/motion/BackToTop";
@@ -12,26 +12,59 @@ const manrope = Manrope({
   display: "swap",
 });
 
-const pageTitle = `${profile.brand} | ${profile.title}`;
+const pageTitle = `${SITE.name} | Software Engineer & Creative Developer`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
     default: pageTitle,
-    template: `%s | ${profile.brand}`,
+    template: `%s | ${SITE.name}`,
   },
   description: profile.siteDescription,
+  applicationName: `${SITE.name}: portfolio`,
+  authors: [{ name: SITE.name, url: SITE.url }],
+  creator: SITE.name,
+  keywords: [
+    SITE.name,
+    "software engineer",
+    "creative developer",
+    "UI/UX",
+    "3D web experiences",
+    "portfolio",
+    "Next.js",
+    "React",
+    "TypeScript",
+    "Three.js",
+  ],
   // The address search engines treat as the real one for this page.
   alternates: { canonical: "/" },
-  // What WhatsApp, Instagram, LinkedIn and others read to build a link preview.
-  // There is no preview picture yet: add `images` here when you have one.
+  // Only the real, published site may be indexed (see SITE.indexable).
+  robots: SITE.indexable
+    ? { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } }
+    : { index: false, follow: false },
+  formatDetection: { telephone: false, email: false, address: false },
+  // What WhatsApp, LinkedIn, X and others read to build a link preview. The
+  // picture comes from app/opengraph-image.tsx and app/twitter-image.tsx.
   openGraph: {
     type: "website",
     url: "/",
-    siteName: profile.brand,
+    siteName: SITE.name,
+    locale: "en_US",
     title: pageTitle,
     description: profile.siteDescription,
   },
+  twitter: {
+    card: "summary_large_image",
+    title: pageTitle,
+    description: profile.siteDescription,
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#08080d",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

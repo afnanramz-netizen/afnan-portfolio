@@ -53,7 +53,7 @@ export function SectionIndicator() {
                 >
                   <span
                     className={cn(
-                      "text-[10px] font-semibold uppercase tracking-[0.22em] transition-[opacity,transform,color] duration-500",
+                      "text-[11px] font-semibold uppercase tracking-[0.22em] transition-[opacity,transform,color] duration-500",
                       "group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:opacity-100",
                       isActive
                         ? "translate-x-0 text-foreground opacity-0 min-[1700px]:opacity-100"

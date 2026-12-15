@@ -88,7 +88,7 @@ export function CaseHero({
           <motion.dl {...rise(0.3)} className="mt-9 grid max-w-lg grid-cols-2 gap-x-8 gap-y-5">
             {study.facts.map((fact) => (
               <div key={fact.label} className="border-t border-line pt-3">
-                <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">{fact.label}</dt>
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted">{fact.label}</dt>
                 <dd className="mt-1 text-[14px] leading-snug text-foreground">{fact.value}</dd>
               </div>
             ))}
@@ -107,7 +107,7 @@ export function CaseHero({
             )}
             <a
               href={`#${jumpTo.id}`}
-              className="text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary underline decoration-white/20 underline-offset-4 transition-colors hover:text-foreground"
+              className="inline-flex min-h-6 items-center text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary underline decoration-white/20 underline-offset-4 transition-colors hover:text-foreground"
             >
               {jumpTo.label}
             </a>

@@ -18,7 +18,7 @@
 
   --foreground: #f5f2fa; /* primary text */
   --secondary: #a5a0b2; /* secondary text */
-  --muted: #777184; /* muted text */
+  --muted: #8a8499; /* muted text (5.6:1 on the page black, 4.9:1 on cards: passes WCAG AA) */
 
   --accent: #a66bff; /* primary accent */
   --accent-deep: #713bce; /* secondary accent */
@@ -610,6 +610,28 @@ html[data-section="contact"] .scene-wash {
   }
   to {
     background-position: -120% 0, 0 0;
+  }
+}
+
+/* The portrait rises into place as soon as the page first paints: plain CSS, so it does not wait for
+   scripts. It starts already visible (a little faded): a picture that starts fully invisible is not
+   counted as "painted" until much later, which would make the page look slower than it is. */
+.avatar-enter {
+  animation: avatar-enter 1.05s cubic-bezier(0.22, 1, 0.36, 1) var(--avatar-delay, 0.12s) both;
+}
+@keyframes avatar-enter {
+  from {
+    opacity: 0.55;
+    transform: translateY(80px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .avatar-enter {
+    animation: none;
   }
 }
 

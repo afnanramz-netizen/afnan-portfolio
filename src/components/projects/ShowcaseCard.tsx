@@ -12,7 +12,6 @@ import Link from "next/link";
 import { useRef, ViewTransition, type PointerEvent as ReactPointerEvent } from "react";
 import { ProjectPlaceholder } from "@/components/projects/ProjectPlaceholder";
 import { RevealMask } from "@/components/motion/RevealMask";
-import { getCaseStudy } from "@/data/case-studies";
 import { useLowPower } from "@/hooks/useLowPower";
 import { useMagnet } from "@/hooks/useMagnet";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -49,10 +48,15 @@ export function ShowcaseCard({
   project,
   index,
   layout,
+  accent = "#a66bff",
+  glow = "rgb(166 107 255 / 0.2)",
 }: {
   project: Project;
   index: number;
   layout: ShowcaseLayout;
+  /** The project's own colours (from its case study), passed in so this card does not carry every case study's text. */
+  accent?: string;
+  glow?: string;
 }) {
   const reducedMotion = useReducedMotion();
   const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
@@ -60,9 +64,6 @@ export function ShowcaseCard({
   const tiltOn = finePointer && !reducedMotion;
   const lightOn = tiltOn && !lowPower;
 
-  const study = getCaseStudy(project.slug);
-  const accent = study?.theme.accent ?? "#a66bff";
-  const glow = study?.theme.glow ?? "rgb(166 107 255 / 0.2)";
   const { cover } = project.images;
   const live = project.links.live;
 
@@ -162,7 +163,7 @@ export function ShowcaseCard({
                 {project.category}
               </p>
               {project.status && (
-                <span className="glass inline-flex items-center gap-2 rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-foreground">
+                <span className="glass inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-foreground">
                   <span aria-hidden="true" className="size-1.5 rounded-full" style={{ background: accent }} />
                   {STATUS_LABEL[project.status]}
                 </span>
@@ -225,7 +226,7 @@ export function ShowcaseCard({
                 rel="noopener noreferrer"
                 data-cursor="label"
                 data-cursor-label="OPEN"
-                className="relative z-[4] text-[11px] font-semibold uppercase tracking-[0.18em] text-secondary underline decoration-white/20 underline-offset-4 transition-colors hover:text-foreground hover:decoration-[var(--copper)]"
+                className="relative z-[4] inline-flex min-h-6 items-center text-[11px] font-semibold uppercase tracking-[0.18em] text-secondary underline decoration-white/20 underline-offset-4 transition-colors hover:text-foreground hover:decoration-[var(--copper)]"
               >
                 {project.links.liveLabel ?? "Visit live site"}
                 <span className="sr-only"> (opens in a new tab)</span>

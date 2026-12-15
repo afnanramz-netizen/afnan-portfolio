@@ -18,7 +18,7 @@ export function StatusBadge({ status, className }: { status: FeatureStatus; clas
     <span
       title={hint}
       className={cn(
-        "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em]",
+        "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em]",
         status === "checked" && "border-transparent bg-[color-mix(in_srgb,var(--cs-accent)_22%,transparent)] text-foreground",
         status === "built" && "border-line text-secondary",
         status === "planned" && "border-dashed border-white/25 text-muted",

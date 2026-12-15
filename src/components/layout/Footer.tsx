@@ -27,10 +27,10 @@ export function Footer() {
 
       <div className="relative mx-auto mt-10 flex max-w-[1500px] flex-col gap-10 md:mt-14 md:flex-row md:items-end md:justify-between">
         <nav aria-label="Footer">
-          <ul className="flex flex-wrap gap-x-8 gap-y-3 text-xs font-semibold uppercase tracking-[0.22em] text-secondary">
+          <ul className="flex flex-wrap gap-x-8 gap-y-1 text-xs font-semibold uppercase tracking-[0.22em] text-secondary">
             {NAV_LINKS.map((link) => (
               <li key={link.id}>
-                <ScrollLink to={link.id} className="transition-colors hover:text-foreground">
+                <ScrollLink to={link.id} className="inline-block py-2 transition-colors hover:text-foreground">
                   {link.label}
                 </ScrollLink>
               </li>
@@ -44,7 +44,7 @@ export function Footer() {
                     rel="noopener noreferrer"
                     data-cursor="label"
                     data-cursor-label="OPEN"
-                    className="group/social inline-flex items-center gap-2 transition-colors hover:text-foreground"
+                    className="group/social inline-flex items-center gap-2 py-2 transition-colors hover:text-foreground"
                   >
                     {link.label}
                     <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3 transition-transform duration-300 ease-out group-hover/social:-translate-y-0.5 group-hover/social:translate-x-0.5 group-hover/social:text-copper" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

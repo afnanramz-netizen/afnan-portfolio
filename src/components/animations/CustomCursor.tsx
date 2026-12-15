@@ -28,8 +28,9 @@ const INTERACTIVE = "a[href], button, [role='button'], [role='switch'], summary,
 export function CustomCursor() {
   const fine = useMediaQuery("(hover: hover) and (pointer: fine)");
   const reducedMotion = useReducedMotion();
+  const highContrast = useMediaQuery("(forced-colors: active)");
   const [preferred] = useCursorPreference();
-  const enabled = fine && !reducedMotion && preferred;
+  const enabled = fine && !reducedMotion && !highContrast && preferred;
 
   const layerRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);

@@ -27,7 +27,7 @@ export const profile: Profile = {
   ],
 
   siteDescription:
-    "Afnan Ramz is a Creative Developer & Software Engineer building digital experiences, interactive applications, and creative web products where technology meets design.",
+    "Afnan Ramz: software engineer and creative developer building digital experiences, interactive apps and 3D web experiences where technology meets design.",
 
   avatar: {
     // The path is set once in src/lib/constants.ts (ASSETS.avatar).

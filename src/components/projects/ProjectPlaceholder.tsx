@@ -112,7 +112,7 @@ export function ProjectPlaceholder({ kind, title, className }: ProjectPlaceholde
       {kind === "radar" && <RadarArt />}
       {kind === "waveform" && <WaveformArt />}
       {kind === "showroom" && <ShowroomArt />}
-      <span className="glass absolute bottom-3 left-3 rounded-full px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-secondary sm:bottom-4 sm:left-4">
+      <span className="glass absolute bottom-3 left-3 rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary sm:bottom-4 sm:left-4">
         Preview coming soon
       </span>
     </div>

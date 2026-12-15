@@ -1,12 +1,13 @@
 "use client";
 
 import { motion, useMotionTemplate, useSpring, useTransform, type MotionValue } from "motion/react";
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import { profile } from "@/data/profile";
 import { useLowPower } from "@/hooks/useLowPower";
 import { useMousePosition } from "@/hooks/useMousePosition";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { DURATION, EASE, HERO_TIMELINE, POINTER_SPRING } from "@/lib/animations";
+import { DURATION, POINTER_SPRING } from "@/lib/animations";
 import { ASSETS } from "@/lib/constants";
 
 /**
@@ -74,7 +75,7 @@ function AvatarLight({ x, y }: { x: MotionValue<number>; y: MotionValue<number> 
  *
  * The parent decides the size (this fills its parent).
  */
-export function Avatar3D({ entranceDelay = HERO_TIMELINE.avatar }: { entranceDelay?: number }) {
+export function Avatar3D({ entranceDelay = 0.12 }: { entranceDelay?: number }) {
   const reducedMotion = useReducedMotion();
   const lowPower = useLowPower();
   const { x, y } = useMousePosition();
@@ -87,11 +88,11 @@ export function Avatar3D({ entranceDelay = HERO_TIMELINE.avatar }: { entranceDel
   const rotateX = useTransform(smoothY, [-1, 1], [4, -4]);
 
   return (
-    <motion.div
-      initial={reducedMotion ? false : { opacity: 0, y: 90, scale: 0.9 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 1.05, delay: entranceDelay, ease: EASE.out }}
-      className="size-full origin-bottom"
+    // The entrance is a plain CSS animation (".avatar-enter" in globals.css) instead of a script one,
+    // so the portrait appears as soon as the page paints, without waiting for the JavaScript to load.
+    <div
+      style={{ "--avatar-delay": `${entranceDelay}s` } as CSSProperties}
+      className="avatar-enter size-full origin-bottom"
     >
       <motion.div
         animate={reducedMotion ? undefined : { y: [0, -10, 0], scaleY: [1, 1.007, 1] }}
@@ -110,6 +111,6 @@ export function Avatar3D({ entranceDelay = HERO_TIMELINE.avatar }: { entranceDel
           {!reducedMotion && !lowPower && <AvatarLight x={smoothX} y={smoothY} />}
         </motion.div>
       </motion.div>
-    </motion.div>
+    </div>
   );
 }

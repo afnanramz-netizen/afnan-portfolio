@@ -65,23 +65,25 @@ export function CinematicBackdrop() {
       }
     };
 
-    // Start as soon as the page has painted (two frames), then at the next quiet moment (at most
-    // 300 ms later). The page itself never waits for any of this.
+    // Start once the page has loaded, painted and gone quiet: a short pause after the load event, then
+    // the next idle moment (at most 1.5 s later). Building the scene is the heaviest work on the site,
+    // so it must never compete with the first picture, the first click or the first scroll.
     let scheduled = false;
     let frameId = 0;
     let fallbackId = 0;
+    let settleId = 0;
     const startSoon = () => {
       if (scheduled || cancelled) return;
       scheduled = true;
-      frameId = requestAnimationFrame(() => {
+      settleId = window.setTimeout(() => {
         frameId = requestAnimationFrame(() => {
           if (typeof window.requestIdleCallback === "function") {
-            idleId = window.requestIdleCallback(() => void begin(), { timeout: 300 });
+            idleId = window.requestIdleCallback(() => void begin(), { timeout: 1500 });
           } else {
             timerId = window.setTimeout(() => void begin(), 100);
           }
         });
-      });
+      }, 800);
     };
     if (document.readyState === "complete") {
       startSoon();
@@ -111,6 +113,7 @@ export function CinematicBackdrop() {
       window.removeEventListener("resize", onResize);
       window.removeEventListener("load", startSoon);
       cancelAnimationFrame(frameId);
+      window.clearTimeout(settleId);
       window.clearTimeout(fallbackId);
       if (idleId) window.cancelIdleCallback(idleId);
       window.clearTimeout(timerId);

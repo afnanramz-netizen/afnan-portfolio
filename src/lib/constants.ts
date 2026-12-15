@@ -22,6 +22,15 @@ export const SITE = {
     (process.env.VERCEL_PROJECT_PRODUCTION_URL
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
       : "http://localhost:3000"),
+  /** The name of the person the site is about (used in titles and structured data). */
+  name: "Afnan Ramz",
+  /**
+   * Search engines may index a deployment only when it is the real, published
+   * (production) one. Preview and development copies, and a copy you run on
+   * your own computer, tell search engines to stay away. To allow indexing
+   * somewhere else (for example a different host), set ALLOW_INDEXING=true.
+   */
+  indexable: process.env.VERCEL_ENV === "production" || process.env.ALLOW_INDEXING === "true",
 } as const;
 
 /** Where files live inside /public. Paths start with "/" and never include "public". */
