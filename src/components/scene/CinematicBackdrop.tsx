@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { chooseQuality, type SceneQuality } from "@/lib/scene/quality";
 import type { SceneHandle } from "@/lib/scene/runtime";
+import { ENGINE_SETTLED_EVENT, engineStillStarting } from "@/lib/engine-settled";
 
 type BackdropState = "waiting" | "ready" | "off";
 
@@ -72,8 +73,34 @@ export function CinematicBackdrop() {
     let frameId = 0;
     let fallbackId = 0;
     let settleId = 0;
-    const startSoon = () => {
+    // the landing engine goes first: the background scene starts once it is running (or once the visitor has scrolled
+    // past it, or after 12 seconds whatever happens), never in the middle of its setup
+    let waiting = false;
+    let waitTimer = 0;
+    const stopWaiting = () => {
+      window.removeEventListener(ENGINE_SETTLED_EVENT, resume);
+      window.removeEventListener("scroll", onScrolledPast);
+      window.clearTimeout(waitTimer);
+    };
+    const resume = () => {
+      stopWaiting();
+      waiting = false;
+      startSoon(true);
+    };
+    const onScrolledPast = () => {
+      if (window.scrollY > window.innerHeight * 1.5) resume();
+    };
+    const startSoon = (force?: boolean | Event) => {
       if (scheduled || cancelled) return;
+      if (force !== true && engineStillStarting()) {
+        if (!waiting) {
+          waiting = true;
+          window.addEventListener(ENGINE_SETTLED_EVENT, resume);
+          window.addEventListener("scroll", onScrolledPast, { passive: true });
+          waitTimer = window.setTimeout(resume, 12000);
+        }
+        return;
+      }
       scheduled = true;
       settleId = window.setTimeout(() => {
         frameId = requestAnimationFrame(() => {
@@ -112,6 +139,7 @@ export function CinematicBackdrop() {
       window.clearTimeout(resizeTimer);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("load", startSoon);
+      stopWaiting();
       cancelAnimationFrame(frameId);
       window.clearTimeout(settleId);
       window.clearTimeout(fallbackId);

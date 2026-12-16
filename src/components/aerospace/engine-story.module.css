@@ -1,0 +1,690 @@
+/*
+ * Styles of the engine experience: a scoped CSS module, so nothing here can reach any other part of the site and
+ * nothing is loaded by a page that does not use the engine. The look follows the original Afnan Aerospace Titanium
+ * (src/styles/app.css, tokens.css); its tokens live on .story, not on :root. The original's fixed full-page layers
+ * are absolute layers inside the sticky stage here. Type: Manrope (the site's own) for everything except the four
+ * big captions (Instrument Serif, approved).
+ */
+
+.story {
+  --obsidian: #090d11;
+  --graphite: #111820;
+  --graphite-up: #171f27;
+  --titanium: #aab4be;
+  --ice-silver: #dce3e8;
+  --cloud-white: #f2f3f3;
+  --aviation-blue: #668ba5;
+  --light-blue: #8eacc2;
+  --muted: var(--titanium);
+  --rule: color-mix(in oklab, var(--titanium) 22%, transparent);
+  --rule-strong: color-mix(in oklab, var(--titanium) 42%, transparent);
+  --accent-hi: var(--light-blue);
+  /* the site's own colour, deepened: the room warms toward it only while the stage leaves (see .embedded). Aviation blue now that the site is titanium. */
+  --tint: #2c4258;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --gutter: clamp(20px, 4.4vw, 72px);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-short: 260ms;
+  --dur-long: 520ms;
+
+  position: relative;
+  color: var(--cloud-white);
+  background: var(--obsidian);
+  color-scheme: dark;
+}
+
+/* three screens of scrolling plus the one the stage itself occupies */
+.scroller {
+  position: relative;
+  height: calc(100svh * 4);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 520px;
+  overflow: hidden;
+  isolation: isolate;
+  /* the original's page glow belongs to the whole page (about 27.8 screens tall), so it slides as the story scrolls:
+     --glow-s is how many screens the story has travelled (set by the component from the story position) */
+  background:
+    radial-gradient(ellipse 70% 1666.7svh at 66% calc(1166.7svh - var(--glow-s, 0) * 100svh), color-mix(in oklab, var(--graphite-up) 82%, var(--obsidian)) 0%, transparent 70%),
+    var(--obsidian);
+}
+
+/* inside the About section: no panel of its own, and the edges blend into the page while the stage arrives and leaves */
+.embedded {
+  background: transparent;
+}
+/* the cross-fade into "About me": while the stage is leaving (--seam-b rises from 0 pinned to 1 gone) its background glow
+   and floor colour warm toward the site's violet. The engine, its lights, the camera and the sliding glow during the story
+   are untouched; at 0 this equals the original background exactly. Browsers without these colour functions keep the plain one. */
+@supports (background: color-mix(in oklab, red calc(1 * 50%), blue)) {
+  .embedded .stage {
+    --warm: var(--seam-b, 0);
+    background:
+      radial-gradient(ellipse 70% 1666.7svh at 66% calc(1166.7svh - var(--glow-s, 0) * 100svh), color-mix(in oklab, color-mix(in oklab, var(--graphite-up) 82%, var(--obsidian)), var(--tint) calc(var(--warm) * 60%)) 0%, transparent 70%),
+      color-mix(in oklab, var(--obsidian), var(--tint) calc(var(--warm) * 18%));
+  }
+}
+.embedded .stage[data-seam="true"] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 calc(var(--seam-t, 0) * 26%), #000 calc(100% - var(--seam-b, 0) * 26%), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 calc(var(--seam-t, 0) * 26%), #000 calc(100% - var(--seam-b, 0) * 26%), transparent 100%);
+}
+
+.host {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* the picture shown before the engine is ready, and in place of it when it cannot run */
+.poster {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 1;
+  transition: opacity var(--dur-long) var(--ease-out);
+  pointer-events: none;
+}
+.poster[data-hidden="true"] {
+  opacity: 0;
+}
+.poster img,
+.poster video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.poster img {
+  opacity: 0;
+  transition: opacity var(--dur-long) var(--ease-out);
+}
+.poster img[data-on="true"] {
+  opacity: 1;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* ---------- type ---------- */
+
+.label,
+.card__label,
+.card__hint,
+.specs dt,
+.btn,
+.dockBtn,
+.rail__n,
+.rail__name,
+.tag__name {
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.display {
+  font-family: var(--font-instrument-serif), "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: 0.012em;
+}
+
+/* ---------- the four scenes ---------- */
+
+.scene {
+  position: absolute;
+  /* like the original: the text sits inside a centred 1560px column, so on wide screens it is inset from the edge */
+  left: max(var(--gutter), calc((100% - 1560px) / 2 + var(--gutter)));
+  display: grid;
+  gap: var(--space-md);
+  max-width: 36rem;
+  pointer-events: none;
+  /* a scene (and any panel behind it) exists only from the moment it starts to enter until it has left */
+  opacity: calc(clamp(0, var(--enter, 0) * 4, 1) * (1 - var(--exit, 0)));
+  transform: translateY(calc(var(--exit, 0) * -22px));
+  --enter: 0;
+  --exit: 0;
+}
+.scene[data-s="1"] {
+  top: 40%;
+}
+.scene[data-s="2"],
+.scene[data-s="3"] {
+  bottom: 11%;
+}
+.scene[data-s="4"] {
+  left: 50%;
+  /* the original has 9%; a little lower so the small label sits clear of the bright plinth's underside (contrast) */
+  bottom: 6.5%;
+  width: min(36rem, calc(100% - var(--gutter) * 2));
+  margin-left: calc(min(36rem, 100% - var(--gutter) * 2) / -2);
+  justify-items: center;
+  text-align: center;
+}
+.sceneHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.rule {
+  display: block;
+  width: 56px;
+  height: 1px;
+  background: var(--accent-hi);
+  transform-origin: left;
+  transform: scaleX(clamp(0, calc((var(--enter) - 0.05) * 6), 1));
+}
+.sceneLabel {
+  color: var(--accent-hi);
+  opacity: clamp(0, calc((var(--enter) - 0.1) * 6), 1);
+  transform: translateY(calc((1 - clamp(0, calc((var(--enter) - 0.1) * 6), 1)) * 10px));
+}
+/* the creation scene's small label can sit under bright grid lines or the plinth: a faint dark plate keeps it readable */
+.scene[data-s="4"] .sceneLabel {
+  padding: 0.3em 0.7em;
+  margin-left: -0.7em;
+  background: color-mix(in oklab, var(--obsidian) 62%, transparent);
+}
+.title {
+  margin: 0;
+  font-size: clamp(2.1rem, 3.7vw + 0.3rem, 4.2rem);
+  line-height: 1.02;
+  color: var(--cloud-white);
+}
+.line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+  white-space: nowrap;
+}
+.lineIn {
+  display: block;
+  will-change: transform;
+  transform: translateY(calc((1 - clamp(0, calc((var(--enter) - 0.22 - var(--i, 0) * 0.1) * 5), 1)) * 108%));
+}
+.support {
+  margin: 0;
+  max-width: 29rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: color-mix(in oklab, var(--ice-silver) 82%, transparent);
+  text-wrap: pretty;
+  opacity: clamp(0, calc((var(--enter) - 0.5) * 4), 1);
+  transform: translateY(calc((1 - clamp(0, calc((var(--enter) - 0.5) * 4), 1)) * 14px));
+}
+
+/* ---------- component markers and the label card ---------- */
+
+.marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.markerDot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--ice-silver);
+  background: color-mix(in oklab, var(--obsidian) 55%, transparent);
+  box-shadow: inset 0 0 0 3px color-mix(in oklab, var(--ice-silver) 80%, transparent);
+  transition: transform var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+}
+.marker:hover .markerDot,
+.marker:focus-visible .markerDot {
+  transform: scale(1.35);
+  border-color: var(--accent-hi);
+}
+.marker:focus-visible {
+  outline: 2px solid var(--ice-silver);
+  outline-offset: -6px;
+  border-radius: 50%;
+}
+
+.card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  max-width: 19rem;
+  padding: var(--space-sm) var(--space-md);
+  background: color-mix(in oklab, var(--obsidian) 90%, transparent);
+  border: 1px solid var(--rule-strong);
+  opacity: 0;
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+.card[data-show="true"] {
+  opacity: 1;
+}
+.card[data-flip="true"] {
+  translate: -100% 0;
+}
+.card__label {
+  margin: 0;
+  color: var(--accent-hi);
+}
+.card__text {
+  margin: var(--space-2xs) 0 0;
+  font-size: 0.9rem;
+  color: var(--ice-silver);
+}
+.card__hint {
+  margin: var(--space-xs) 0 0;
+  color: var(--muted);
+  font-size: 0.62rem;
+}
+
+/* ---------- exploded-view name tags ---------- */
+
+.tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+  --h: 38px;
+}
+.tag[data-tier="1"] {
+  --h: 74px;
+}
+.tagLeader {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: var(--h);
+  background: var(--rule-strong);
+  transform: translateX(-0.5px);
+}
+.tag__name {
+  position: absolute;
+  left: 0;
+  bottom: var(--h);
+  transform: translate(-50%, -6px);
+  white-space: nowrap;
+  color: var(--ice-silver);
+  font-size: 0.62rem;
+}
+@media (max-width: 48rem) {
+  .tag[data-minor="true"] {
+    display: none;
+  }
+}
+
+/* ---------- scene rail ---------- */
+
+.rail {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  right: var(--gutter);
+  transform: translateY(-50%);
+  display: none;
+  padding-left: var(--space-md);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--dur-long) var(--ease-out), visibility 0s linear var(--dur-long);
+}
+.rail[data-show="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+.rail ol {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  justify-items: end;
+}
+.rail button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 36px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--muted);
+}
+.rail button:hover,
+.rail button[aria-current="step"] {
+  color: var(--cloud-white);
+}
+.rail__name {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  transition: max-width var(--dur-long) var(--ease-out), opacity var(--dur-long) var(--ease-out);
+}
+.rail button[aria-current="step"] .rail__name {
+  max-width: 12rem;
+  opacity: 1;
+}
+.railMeter {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: var(--rule-strong);
+}
+.railMeter > span {
+  position: absolute;
+  inset: 0;
+  background: var(--accent-hi);
+  transform-origin: top;
+  transform: scaleY(var(--fill, 0));
+}
+@media (min-width: 60rem) {
+  .rail {
+    display: block;
+  }
+}
+
+/* ---------- control dock and hint ---------- */
+
+.details {
+  position: absolute;
+  z-index: 5;
+  right: var(--gutter);
+  /* the site's own back-to-top button lives in this corner: stay clear of it */
+  bottom: calc(var(--space-lg) + 4.5rem);
+  display: grid;
+  gap: var(--space-2xs);
+  justify-items: end;
+}
+.dock {
+  display: grid;
+  justify-items: end;
+  gap: 0;
+}
+.dockBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 44px;
+  padding: 0 0 0 var(--space-md);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--muted);
+  cursor: pointer;
+  transition: color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+}
+.dockBtn:hover:not(:disabled) {
+  color: var(--cloud-white);
+  border-color: var(--accent-hi);
+}
+.dockBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.dockBtn:focus-visible,
+.rail button:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid var(--ice-silver);
+  outline-offset: 3px;
+}
+.dockV {
+  color: var(--ice-silver);
+  min-width: 6.4em;
+  text-align: right;
+}
+.dockBtn[aria-pressed="true"] .dockV {
+  color: var(--accent-hi);
+}
+.dockZoom {
+  display: inline-flex;
+}
+.dockBtnIcon {
+  min-width: 44px;
+  justify-content: center;
+  padding: 0;
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+.hint {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: var(--space-lg);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+  color: color-mix(in oklab, var(--muted) 62%, transparent);
+  transition: opacity var(--dur-long) var(--ease-out);
+}
+.hint[data-show="false"] {
+  opacity: 0;
+}
+
+/* ---------- inspection panel ---------- */
+
+.inspect {
+  position: absolute;
+  z-index: 7;
+  left: var(--gutter);
+  top: 50%;
+  width: min(27rem, calc(100% - var(--gutter) * 2));
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: color-mix(in oklab, var(--graphite) 94%, transparent);
+  border: 1px solid var(--rule-strong);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-12px, -50%);
+  transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out), visibility 0s linear var(--dur-long);
+}
+.inspect[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(0, -50%);
+  transition-delay: 0s;
+}
+.inspect h3 {
+  margin: 0;
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.45rem, 1.4vw + 0.9rem, 2rem);
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  color: var(--cloud-white);
+}
+.inspect p {
+  margin: 0;
+}
+.inspectDetail {
+  color: var(--ice-silver);
+  text-wrap: pretty;
+}
+.inspectNote {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.specs {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--rule);
+}
+.specs > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.specs dt {
+  color: var(--muted);
+}
+.specs dd {
+  margin: 0;
+  text-align: right;
+  font-size: 0.9rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--space-lg);
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
+  white-space: nowrap;
+  color: inherit;
+  transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+}
+.btnPrimary {
+  background: var(--ice-silver);
+  color: var(--obsidian);
+}
+.btnPrimary:hover {
+  background: var(--cloud-white);
+}
+.btnSecondary {
+  border-color: var(--rule-strong);
+  color: var(--cloud-white);
+}
+.btnSecondary:hover {
+  background: var(--graphite-up);
+  border-color: var(--titanium);
+}
+
+/* ---------- messages ---------- */
+
+.status {
+  position: absolute;
+  z-index: 6;
+  left: var(--gutter);
+  bottom: var(--space-lg);
+  margin: 0;
+  color: color-mix(in oklab, var(--muted) 62%, transparent);
+}
+
+/* ---------- smaller screens ---------- */
+
+@media (max-width: 48rem) {
+  .scene[data-s] {
+    left: var(--gutter);
+    right: var(--gutter);
+    /* as in the original on a phone: the words at the top, the engine low in the frame */
+    top: clamp(5.5rem, 14svh, 9rem);
+    bottom: auto;
+    width: auto;
+    margin-left: 0;
+    max-width: none;
+    justify-items: start;
+    text-align: left;
+    padding: var(--space-md);
+    background: color-mix(in oklab, var(--obsidian) 62%, transparent);
+  }
+  .title {
+    font-size: clamp(1.9rem, 8vw, 2.7rem);
+  }
+  .line {
+    white-space: normal;
+  }
+  .details {
+    bottom: calc(var(--space-md) + 4rem);
+  }
+  .dock {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2xs);
+    max-width: calc(100vw - var(--gutter) * 2);
+  }
+  .dockBtn {
+    padding: 0 var(--space-sm);
+    border: 1px solid var(--rule);
+    background: color-mix(in oklab, var(--obsidian) 70%, transparent);
+  }
+  .dockV {
+    display: none;
+  }
+  .hint {
+    display: none;
+  }
+  .inspect {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: 62%;
+    overflow-y: auto;
+    padding: var(--space-md) var(--gutter) var(--space-lg);
+    transform: translateY(100%);
+  }
+  .inspect[data-open="true"] {
+    transform: none;
+  }
+}
+
+/* inside About on wide screens the site's own "you are here" dots sit at the right edge and their invisible hit area is
+   about 106px wide: keep the scene rail clear of it, so every rail button can be clicked */
+@media (min-width: 64rem) {
+  .embedded .rail {
+    right: calc(var(--gutter) + 5.5rem);
+  }
+}
+
+/* portrait tablets: the engine is large and sits low, so the words go to the top, as on a phone (the original lays them over the engine here, which is hard to read) */
+@media (min-width: 48.0625rem) and (max-width: 64rem) and (orientation: portrait) {
+  .scene[data-s] {
+    top: clamp(6rem, 12svh, 9rem);
+    bottom: auto;
+    left: var(--gutter);
+    right: auto;
+    width: min(34rem, calc(100% - var(--gutter) * 2));
+    margin-left: 0;
+    justify-items: start;
+    text-align: left;
+    padding: var(--space-md);
+    background: color-mix(in oklab, var(--obsidian) 55%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story *,
+  .story *::before,
+  .story *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -10,6 +10,7 @@ import { getPosition } from "@/lib/projects";
 import { padNumber } from "@/lib/utils";
 import type { Project } from "@/types";
 import type { SoftwareCaseStudy } from "@/types/case-study";
+import { Tag } from "@/components/ui/Tag";
 
 const SECTIONS = [
   { id: "overview", label: "Overview" },
@@ -50,7 +51,7 @@ export function SoftwareCaseStudyView({ project, study }: { project: Project; st
               </div>
               <FadeIn className="lg:col-span-5">
                 <GlassPanel>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary">Built with</p>
+                  <p className="text-[12px] font-semibold uppercase tracking-label text-secondary">Built with</p>
                   <ul className="mt-5 flex flex-wrap gap-2" aria-label="Technologies">
                     {project.technologies.map((technology) => (
                       <li key={technology} className="rounded-full border border-line px-3.5 py-1.5 text-[12px] font-semibold text-foreground">
@@ -67,19 +68,19 @@ export function SoftwareCaseStudyView({ project, study }: { project: Project; st
           <CaseSection id="problem" number="02" label="Problem and objectives" title="What it had to solve">
             <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
               <div>
-                <h3 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary">The problem</h3>
-                <div className="mt-5 space-y-5 text-[17px] font-light leading-relaxed text-secondary">
+                <h3 className="text-[12px] font-semibold uppercase tracking-label text-secondary">The problem</h3>
+                <div className="mt-5 space-y-5 text-[17px] font-normal leading-relaxed text-secondary">
                   {study.problem.map((paragraph) => (
                     <p key={paragraph}>{paragraph}</p>
                   ))}
                 </div>
               </div>
               <div>
-                <h3 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary">The objectives</h3>
+                <h3 className="text-[12px] font-semibold uppercase tracking-label text-secondary">The objectives</h3>
                 <ol className="mt-5 space-y-4">
                   {study.objectives.map((objective, i) => (
                     <li key={objective} className="flex gap-4 text-[16px] leading-relaxed text-foreground/90">
-                      <span aria-hidden="true" className="mt-0.5 text-[12px] font-bold tabular-nums" style={{ color: "var(--cs-accent)" }}>
+                      <span aria-hidden="true" className="mt-0.5 text-[12px] font-semibold tabular-nums" style={{ color: "var(--cs-accent)" }}>
                         {padNumber(i + 1)}
                       </span>
                       {objective}
@@ -110,10 +111,10 @@ export function SoftwareCaseStudyView({ project, study }: { project: Project; st
                 <li key={step.title}>
                   <FadeIn delay={(i % 2) * 0.08} className="h-full">
                     <GlassPanel className="h-full">
-                      <p aria-hidden="true" className="text-[12px] font-bold tabular-nums" style={{ color: "var(--cs-accent)" }}>
+                      <p aria-hidden="true" className="text-[12px] font-semibold tabular-nums" style={{ color: "var(--cs-accent)" }}>
                         {padNumber(i + 1)}
                       </p>
-                      <h3 className="mt-3 text-xl font-bold tracking-tight text-foreground">{step.title}</h3>
+                      <h3 className="mt-3 text-xl font-semibold tracking-tight text-foreground">{step.title}</h3>
                       <p className="mt-3 text-[15px] leading-relaxed text-secondary">{step.text}</p>
                     </GlassPanel>
                   </FadeIn>
@@ -134,9 +135,9 @@ export function SoftwareCaseStudyView({ project, study }: { project: Project; st
               {study.features.map((feature, i) => (
                 <li key={feature.title}>
                   <FadeIn delay={(i % 3) * 0.06} className="h-full">
-                    <article className="glass flex h-full flex-col gap-3 rounded-[1.25rem] p-6">
+                    <article className="glass flex h-full flex-col gap-3 rounded-panel p-6">
                       {showStatus && <StatusBadge status={feature.status} className="self-start" />}
-                      <h3 className="text-[17px] font-bold tracking-tight text-foreground">{feature.title}</h3>
+                      <h3 className="text-[17px] font-semibold tracking-tight text-foreground">{feature.title}</h3>
                       <p className="text-[14.5px] leading-relaxed text-secondary">{feature.text}</p>
                     </article>
                   </FadeIn>
@@ -154,13 +155,13 @@ export function SoftwareCaseStudyView({ project, study }: { project: Project; st
             <dl className="grid gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
               {study.stack.map((group) => (
                 <div key={group.label} className="border-t border-line pt-4">
-                  <dt className="text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary">{group.label}</dt>
+                  <dt className="text-[12px] font-semibold uppercase tracking-label text-secondary">{group.label}</dt>
                   <dd className="mt-4">
                     <ul className="flex flex-wrap gap-2">
                       {group.items.map((item) => (
-                        <li key={item} className="glass rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold leading-snug text-foreground">
+                        <Tag as="li" variant="text" tone="foreground" key={item} className="px-3.5 py-1.5 leading-snug">
                           {item}
-                        </li>
+                        </Tag>
                       ))}
                     </ul>
                   </dd>
@@ -180,7 +181,7 @@ export function SoftwareCaseStudyView({ project, study }: { project: Project; st
           <CaseSection id="outcomes" number="08" label="Outcomes and learnings" title="Where it stands, and what I took from it">
             <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
               <div>
-                <h3 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary">Where it stands</h3>
+                <h3 className="text-[12px] font-semibold uppercase tracking-label text-secondary">Where it stands</h3>
                 <ul className="mt-5 space-y-4">
                   {study.outcomes.map((outcome) => (
                     <li key={outcome} className="flex gap-4 text-[16px] leading-relaxed text-foreground/90">
@@ -191,7 +192,7 @@ export function SoftwareCaseStudyView({ project, study }: { project: Project; st
                 </ul>
               </div>
               <div>
-                <h3 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary">What I took from it</h3>
+                <h3 className="text-[12px] font-semibold uppercase tracking-label text-secondary">What I took from it</h3>
                 <ul className="mt-5 space-y-4">
                   {study.learnings.map((learning) => (
                     <li key={learning} className="border-l-2 pl-5 text-[16px] leading-relaxed text-foreground/90" style={{ borderColor: "color-mix(in srgb, var(--cs-accent) 55%, transparent)" }}>
@@ -214,7 +215,7 @@ export function SoftwareCaseStudyView({ project, study }: { project: Project; st
                   <li key={credit.work}>
                     {credit.kind ?? "3D model"} “{credit.work}” by {credit.author} ({credit.license}
                     {credit.modified ? ", modified" : ""}),{" "}
-                    <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-white/20 underline-offset-2 hover:text-secondary">
+                    <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-secondary">
                       source
                     </a>
                     .

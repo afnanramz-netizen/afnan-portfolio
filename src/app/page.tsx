@@ -7,12 +7,14 @@ import { SectionIndicator } from "@/components/scene/SectionIndicator";
 import { AboutSection } from "@/components/sections/AboutSection";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { HeroSection } from "@/components/sections/HeroSection";
+import { IntroSection } from "@/components/sections/IntroSection";
 import { ProjectMarquee } from "@/components/sections/ProjectMarquee";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
 import { SkillsSection } from "@/components/sections/SkillsSection";
 import { profile } from "@/data/profile";
 import { skillCategories } from "@/data/skills";
 import { socialLinks } from "@/data/social-links";
+import { isIntroEngineEnabled } from "@/lib/aerospace/flags";
 import { SITE } from "@/lib/constants";
 import { absoluteUrl, PERSON_ID, WEBSITE_ID } from "@/lib/seo";
 
@@ -21,6 +23,8 @@ import { absoluteUrl, PERSON_ID, WEBSITE_ID } from "@/lib/seo";
  * words and pictures come from src/data/.
  */
 export default function Home() {
+  // with the engine intro above it, the Hero plays its entrance when it arrives on screen and its heading is level 2
+  const afterIntro = isIntroEngineEnabled();
   return (
     <>
       <JsonLd
@@ -56,7 +60,8 @@ export default function Home() {
       <Navbar />
       <SectionIndicator />
       <main id="main" tabIndex={-1} className="relative z-10 outline-none">
-        <HeroSection />
+        <IntroSection />
+        <HeroSection afterIntro={afterIntro} />
         <ProjectMarquee />
         <AboutSection />
         <SkillsSection />

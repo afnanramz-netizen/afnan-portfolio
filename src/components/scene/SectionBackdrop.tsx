@@ -6,7 +6,7 @@ import { useHydrated } from "@/hooks/useHydrated";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
 
-type Tone = "violet" | "blue" | "cyan";
+type Tone = "titanium" | "blue" | "ice";
 
 type SectionBackdropProps = {
   /**
@@ -19,10 +19,10 @@ type SectionBackdropProps = {
 };
 
 const WASH: Record<Tone, string> = {
-  violet:
-    "bg-[radial-gradient(70%_55%_at_50%_30%,rgb(166_107_255/0.13),transparent_72%),radial-gradient(45%_40%_at_85%_80%,rgb(59_130_255/0.08),transparent_70%)]",
-  blue: "bg-[radial-gradient(70%_55%_at_50%_35%,rgb(79_110_255/0.14),transparent_72%),radial-gradient(40%_40%_at_10%_80%,rgb(166_107_255/0.08),transparent_70%)]",
-  cyan: "bg-[radial-gradient(70%_55%_at_50%_30%,rgb(88_214_255/0.1),transparent_72%)]",
+  titanium:
+    "bg-[radial-gradient(70%_55%_at_50%_30%,color-mix(in_srgb,var(--blue-light)_13%,transparent),transparent_72%),radial-gradient(45%_40%_at_85%_80%,color-mix(in_srgb,var(--blue)_10%,transparent),transparent_70%)]",
+  blue: "bg-[radial-gradient(70%_55%_at_50%_35%,color-mix(in_srgb,var(--blue)_16%,transparent),transparent_72%),radial-gradient(40%_40%_at_10%_80%,color-mix(in_srgb,var(--blue-light)_9%,transparent),transparent_70%)]",
+  ice: "bg-[radial-gradient(70%_55%_at_50%_30%,color-mix(in_srgb,var(--ice)_9%,transparent),transparent_72%)]",
 };
 
 /**
@@ -33,7 +33,7 @@ const WASH: Record<Tone, string> = {
  *
  * Without JavaScript, or with reduced motion, it is simply shown in full.
  */
-export function SectionBackdrop({ variant, tone = "violet", className }: SectionBackdropProps) {
+export function SectionBackdrop({ variant, tone = "titanium", className }: SectionBackdropProps) {
   const ref = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   const hydrated = useHydrated();

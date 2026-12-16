@@ -25,12 +25,12 @@ type ButtonProps = {
 };
 
 const base =
-  "group/btn relative inline-flex select-none items-center justify-center gap-3 rounded-full font-bold uppercase tracking-[0.16em] whitespace-nowrap transition-[transform,box-shadow,background-color,border-color,filter] duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight";
+  "group/btn relative inline-flex select-none items-center justify-center gap-3 rounded-full font-semibold uppercase tracking-label whitespace-nowrap transition-[transform,box-shadow,background-color,border-color,filter] duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus";
 
 const variants = {
   primary:
-    "bg-brand text-[#0b0714] shadow-[0_12px_40px_-12px_rgb(166_107_255/0.75)] hover:brightness-110 hover:shadow-[0_16px_50px_-10px_rgb(166_107_255/0.95)]",
-  ghost: "glass text-foreground hover:border-white/30 hover:bg-white/[0.08]",
+    "bg-brand text-ink shadow-[0_12px_40px_-12px_var(--glow-accent)] hover:brightness-110 hover:shadow-[0_16px_50px_-10px_var(--glow-accent)]",
+  ghost: "glass text-foreground hover:border-line-strong hover:bg-white/[0.08]",
 } as const;
 
 const sizes = {

@@ -27,7 +27,7 @@ export function Footer() {
 
       <div className="relative mx-auto mt-10 flex max-w-[1500px] flex-col gap-10 md:mt-14 md:flex-row md:items-end md:justify-between">
         <nav aria-label="Footer">
-          <ul className="flex flex-wrap gap-x-8 gap-y-1 text-xs font-semibold uppercase tracking-[0.22em] text-secondary">
+          <ul className="flex flex-wrap gap-x-8 gap-y-1 text-xs font-semibold uppercase tracking-label text-secondary">
             {NAV_LINKS.map((link) => (
               <li key={link.id}>
                 <ScrollLink to={link.id} className="inline-block py-2 transition-colors hover:text-foreground">
@@ -62,7 +62,7 @@ export function Footer() {
         </Button>
       </div>
 
-      <div className="relative mx-auto mt-12 flex max-w-[1500px] flex-col gap-3 border-t border-line pt-6 text-[11px] leading-relaxed text-muted">
+      <div className="relative mx-auto mt-12 flex max-w-[1500px] flex-col gap-3 border-t border-line pt-6 pr-16 text-[12px] leading-relaxed text-muted lg:pr-0">
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
           <p>
             © {COPYRIGHT_YEAR} {profile.name}. Designed and built by {profile.brand}.
@@ -72,11 +72,11 @@ export function Footer() {
         {credits.map(({ project, credit }) => (
           <p key={`${project}-${credit.work}`}>
             {project} image credits: {credit.kind ?? "3D model"} “{credit.work}” by {credit.author} (
-            <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-white/20 underline-offset-2 hover:text-secondary">
+            <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-secondary">
               {credit.license}
             </a>
             {credit.modified ? ", modified" : ""}),{" "}
-            <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-white/20 underline-offset-2 hover:text-secondary">
+            <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-secondary">
               source
             </a>
             .

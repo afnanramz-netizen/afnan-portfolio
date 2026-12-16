@@ -1,5 +1,6 @@
 import type { ProjectPlaceholder as PlaceholderKind } from "@/types";
 import { cn } from "@/lib/utils";
+import { Tag } from "@/components/ui/Tag";
 
 /**
  * Abstract artwork shown while a project has no real screenshot.
@@ -10,11 +11,11 @@ import { cn } from "@/lib/utils";
 function RadarArt() {
   return (
     <div className="absolute inset-0 grid place-items-center">
-      <div className="relative aspect-square h-[135%] rounded-full border border-white/15">
+      <div className="relative aspect-square h-[135%] rounded-full border border-line">
         {[0.72, 0.46, 0.2].map((scale) => (
           <div
             key={scale}
-            className="absolute left-1/2 top-1/2 aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10"
+            className="absolute left-1/2 top-1/2 aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full border border-line"
             style={{ width: `${scale * 100}%` }}
           />
         ))}
@@ -25,7 +26,7 @@ function RadarArt() {
           className="absolute inset-0 animate-[radar-sweep_7s_linear_infinite] rounded-full"
           style={{
             background:
-              "conic-gradient(from 0deg, transparent 0deg, transparent 280deg, rgb(166 107 255 / 0.5) 360deg)",
+              "conic-gradient(from 0deg, transparent 0deg, transparent 280deg, color-mix(in srgb, var(--blue-light) 50%, transparent) 360deg)",
           }}
         />
         {/* a few "contacts" */}
@@ -74,7 +75,7 @@ function ShowroomArt() {
         className="absolute inset-x-0 top-0 h-3/4"
         style={{
           background:
-            "radial-gradient(ellipse 55% 70% at 50% 0%, rgb(212 181 255 / 0.28), transparent 70%)",
+            "radial-gradient(ellipse 55% 70% at 50% 0%, color-mix(in srgb, var(--ice) 28%, transparent), transparent 70%)",
         }}
       />
       <div
@@ -112,9 +113,9 @@ export function ProjectPlaceholder({ kind, title, className }: ProjectPlaceholde
       {kind === "radar" && <RadarArt />}
       {kind === "waveform" && <WaveformArt />}
       {kind === "showroom" && <ShowroomArt />}
-      <span className="glass absolute bottom-3 left-3 rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary sm:bottom-4 sm:left-4">
+      <Tag tone="foreground" className="absolute bottom-3 left-3 py-1.5 bg-background/60! sm:bottom-4 sm:left-4">
         Preview coming soon
-      </span>
+      </Tag>
     </div>
   );
 }

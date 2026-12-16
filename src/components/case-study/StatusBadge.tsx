@@ -18,10 +18,10 @@ export function StatusBadge({ status, className }: { status: FeatureStatus; clas
     <span
       title={hint}
       className={cn(
-        "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em]",
+        "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-label",
         status === "checked" && "border-transparent bg-[color-mix(in_srgb,var(--cs-accent)_22%,transparent)] text-foreground",
         status === "built" && "border-line text-secondary",
-        status === "planned" && "border-dashed border-white/25 text-muted",
+        status === "planned" && "border-dashed border-line-strong text-muted",
         className,
       )}
     >
@@ -31,7 +31,7 @@ export function StatusBadge({ status, className }: { status: FeatureStatus; clas
           "size-2 rounded-full",
           status === "checked" && "bg-[var(--cs-accent)]",
           status === "built" && "border-[1.5px] border-[var(--cs-accent)]",
-          status === "planned" && "border-[1.5px] border-dashed border-white/40",
+          status === "planned" && "border-[1.5px] border-dashed border-line-strong",
         )}
       />
       {label}

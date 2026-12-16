@@ -57,16 +57,16 @@ export function Floating({
   );
 }
 
-/** A glossy purple sphere. */
+/** A glossy titanium-blue sphere. */
 export function DecorSphere({ className }: { className?: string }) {
   return (
     <div
       className={cn("size-full rounded-full", className)}
       style={{
         background:
-          "radial-gradient(circle at 32% 26%, #f6ecff 0%, #d4b5ff 14%, #a66bff 40%, #5a2aa6 72%, #1f0b45 100%)",
+          "radial-gradient(circle at 32% 26%, var(--cloud) 0%, var(--ice) 14%, var(--blue-light) 40%, color-mix(in srgb, var(--blue) 55%, #000) 72%, color-mix(in srgb, var(--blue) 16%, #000) 100%)",
         boxShadow:
-          "inset -14px -18px 36px rgb(18 4 48 / 0.6), inset 8px 8px 24px rgb(255 255 255 / 0.18), 0 34px 90px -16px rgb(166 107 255 / 0.55)",
+          "inset -14px -18px 36px color-mix(in srgb, var(--obsidian) 60%, transparent), inset 8px 8px 24px rgb(255 255 255 / 0.18), 0 34px 90px -16px color-mix(in srgb, var(--blue-light) 55%, transparent)",
       }}
     />
   );
@@ -80,7 +80,7 @@ export function DecorChrome({ className }: { className?: string }) {
         className="absolute inset-0 rounded-full"
         style={{
           background:
-            "conic-gradient(from 200deg, #f8f8ff, #8a8aa0, #1a1a24, #c4c4d6, #ffffff, #666679, #17171f, #dcdcec, #f8f8ff)",
+            "conic-gradient(from 200deg, var(--cloud), var(--muted), var(--graphite), var(--titanium), #fff, color-mix(in srgb, var(--muted) 68%, #000), var(--obsidian), var(--ice), var(--cloud))",
           WebkitMask: "radial-gradient(circle farthest-side, transparent 55%, #000 57%)",
           mask: "radial-gradient(circle farthest-side, transparent 55%, #000 57%)",
           boxShadow: "0 24px 60px -12px rgb(0 0 0 / 0.8)",
@@ -91,7 +91,7 @@ export function DecorChrome({ className }: { className?: string }) {
         className="absolute inset-0 rounded-full opacity-60 mix-blend-overlay"
         style={{
           background:
-            "linear-gradient(135deg, rgb(255 255 255 / 0.9) 0%, transparent 38%, transparent 62%, rgb(166 107 255 / 0.5) 100%)",
+            "linear-gradient(135deg, rgb(255 255 255 / 0.9) 0%, transparent 38%, transparent 62%, color-mix(in srgb, var(--blue-light) 50%, transparent) 100%)",
           WebkitMask: "radial-gradient(circle farthest-side, transparent 55%, #000 57%)",
           mask: "radial-gradient(circle farthest-side, transparent 55%, #000 57%)",
         }}
@@ -104,8 +104,8 @@ export function DecorChrome({ className }: { className?: string }) {
 export function DecorGlass({ className }: { className?: string }) {
   const facets: Array<{ clip: string; fill: string }> = [
     { clip: "polygon(50% 0%, 100% 36%, 50% 100%, 0% 36%)", fill: "rgb(255 255 255 / 0.08)" },
-    { clip: "polygon(0% 36%, 50% 0%, 50% 100%)", fill: "rgb(166 107 255 / 0.22)" },
-    { clip: "polygon(50% 0%, 100% 36%, 50% 100%)", fill: "rgb(113 59 206 / 0.16)" },
+    { clip: "polygon(0% 36%, 50% 0%, 50% 100%)", fill: "color-mix(in srgb, var(--blue-light) 22%, transparent)" },
+    { clip: "polygon(50% 0%, 100% 36%, 50% 100%)", fill: "color-mix(in srgb, var(--blue) 16%, transparent)" },
     { clip: "polygon(0% 36%, 50% 0%, 100% 36%, 50% 54%)", fill: "rgb(255 255 255 / 0.2)" },
   ];
   return (
@@ -128,14 +128,14 @@ export function DecorGlass({ className }: { className?: string }) {
         <polygon
           points="50,0 100,36 50,100 0,36"
           fill="none"
-          stroke="rgb(226 200 255 / 0.55)"
+          style={{ stroke: "color-mix(in srgb, var(--ice) 55%, transparent)" }}
           strokeWidth="0.8"
           vectorEffect="non-scaling-stroke"
         />
         <path
           d="M0 36 L50 54 L100 36 M50 54 L50 100"
           fill="none"
-          stroke="rgb(226 200 255 / 0.3)"
+          style={{ stroke: "color-mix(in srgb, var(--ice) 30%, transparent)" }}
           strokeWidth="0.6"
           vectorEffect="non-scaling-stroke"
         />
@@ -150,19 +150,19 @@ export function DecorCursor({ className }: { className?: string }) {
     <svg
       viewBox="0 0 24 28"
       className={cn("size-full", className)}
-      style={{ filter: "drop-shadow(0 14px 28px rgb(166 107 255 / 0.55))" }}
+      style={{ filter: "drop-shadow(0 14px 28px color-mix(in srgb, var(--blue-light) 55%, transparent))" }}
     >
       <defs>
         <linearGradient id="decor-cursor-fill" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#e2c8ff" />
-          <stop offset="55%" stopColor="#a66bff" />
-          <stop offset="100%" stopColor="#713bce" />
+          <stop offset="0%" style={{ stopColor: "var(--cloud)" }} />
+          <stop offset="55%" style={{ stopColor: "var(--blue-light)" }} />
+          <stop offset="100%" style={{ stopColor: "var(--blue)" }} />
         </linearGradient>
       </defs>
       <path
         d="M3 2 L3 21 L8 16.6 L11.6 24.6 L15 23 L11.4 15.2 L18.4 15 Z"
         fill="url(#decor-cursor-fill)"
-        stroke="#f5f2fa"
+        style={{ stroke: "var(--foreground)" }}
         strokeOpacity="0.85"
         strokeWidth="1"
         strokeLinejoin="round"

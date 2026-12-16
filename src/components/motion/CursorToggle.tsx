@@ -15,14 +15,14 @@ export function CursorToggle() {
       role="switch"
       aria-checked={on}
       onClick={() => setOn(!on)}
-      className="group hidden min-h-8 items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary transition-colors hover:text-foreground [@media(hover:hover)_and_(pointer:fine)]:inline-flex"
+      className="group hidden min-h-8 items-center gap-3 text-[12px] font-semibold uppercase tracking-label text-secondary transition-colors hover:text-foreground [@media(hover:hover)_and_(pointer:fine)]:inline-flex"
     >
       Custom cursor
       <span
         aria-hidden="true"
         className={cn(
           "relative h-5 w-9 rounded-full border transition-colors duration-300",
-          on ? "border-copper bg-copper/25" : "border-white/25 bg-white/[0.04]",
+          on ? "border-copper bg-copper/25" : "border-line-strong bg-white/[0.04]",
         )}
       >
         <span

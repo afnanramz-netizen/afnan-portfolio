@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
 import { ViewTransition } from "react";
+import { ConceptCaseStudyView } from "@/components/case-study/ConceptCaseStudyView";
 import { FilmCaseStudyView } from "@/components/case-study/FilmCaseStudyView";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ProjectAtmosphere } from "@/components/case-study/ProjectAtmosphere";
@@ -13,7 +14,7 @@ import { getProject, projectPath } from "@/lib/projects";
 import { absoluteUrl, PERSON_ID, WEBSITE_ID } from "@/lib/seo";
 import type { CaseTheme } from "@/types/case-study";
 
-/** The four case studies are built ahead of time, one per project. */
+/** The case studies are built ahead of time, one per project. */
 export function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }));
 }
@@ -104,6 +105,8 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
         <div className="relative z-10">
           {study.kind === "film" ? (
             <FilmCaseStudyView project={project} study={study} />
+          ) : study.kind === "concept" ? (
+            <ConceptCaseStudyView project={project} study={study} />
           ) : (
             <SoftwareCaseStudyView project={project} study={study} />
           )}

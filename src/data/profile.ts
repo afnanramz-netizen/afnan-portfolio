@@ -34,4 +34,12 @@ export const profile: Profile = {
     src: ASSETS.avatar,
     alt: "Stylized 3D cartoon portrait of Afnan: dark wavy hair, a short beard, a calm smirk and a black hoodie",
   },
+
+  /** The big portrait in the Hero only (the About portrait above is a separate picture). */
+  heroAvatar: {
+    src: ASSETS.heroAvatar,
+    width: ASSETS.heroAvatarWidth,
+    height: ASSETS.heroAvatarHeight,
+    alt: "Stylized 3D cartoon portrait of Afnan: dark wavy hair, a short beard, a calm smirk and a black hoodie",
+  },
 };

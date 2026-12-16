@@ -7,7 +7,7 @@
  * All positions are in CSS pixels from the top of the whole page.
  */
 
-import { SECTION_IDS } from "@/lib/constants";
+import { INTRO_ID, SECTION_IDS } from "@/lib/constants";
 import { SECTION_ORDER, type SectionKey } from "@/lib/scene/moods";
 
 export type Band = { key: SectionKey; top: number; bottom: number };
@@ -20,8 +20,12 @@ export type Band = { key: SectionKey; top: number; bottom: number };
 export function measureBands(): Band[] {
   const scrollY = window.scrollY;
   const pageHeight = document.documentElement.scrollHeight;
+  // the Hero normally starts at the very top; with the engine intro above it, "home" starts at the Hero, so the
+  // floating shapes that belong to the Hero stay around it
+  const hero = document.getElementById(INTRO_ID) ?? document.getElementById(SECTION_IDS.home);
+  const heroTop = hero ? hero.getBoundingClientRect().top + scrollY : 0;
   const tops = SECTION_ORDER.map((key, index) => {
-    if (index === 0) return 0;
+    if (index === 0) return heroTop;
     const element = document.getElementById(SECTION_IDS[key]);
     return element ? element.getBoundingClientRect().top + scrollY : null;
   });

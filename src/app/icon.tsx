@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { PALETTE } from "@/lib/design/palette";
 
 export const size = { width: 32, height: 32 };
 export const contentType = "image/png";
@@ -14,9 +15,9 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#08080d",
+          background: PALETTE.obsidian,
           borderRadius: 7,
-          color: "#f5f2fa",
+          color: PALETTE.cloud,
           fontSize: 23,
           fontWeight: 800,
           fontFamily: "sans-serif",
@@ -24,7 +25,7 @@ export default function Icon() {
         }}
       >
         A
-        <div style={{ position: "absolute", right: 4, bottom: 4, width: 5, height: 5, borderRadius: 5, background: "#c98a5e" }} />
+        <div style={{ position: "absolute", right: 4, bottom: 4, width: 5, height: 5, borderRadius: 5, background: PALETTE.copper }} />
       </div>
     ),
     size,

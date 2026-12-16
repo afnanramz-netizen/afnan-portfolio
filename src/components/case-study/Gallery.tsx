@@ -79,8 +79,8 @@ export function Gallery({ shots, label = "Project gallery" }: { shots: GallerySh
   return (
     <div role="group" aria-roledescription="carousel" aria-label={label} onKeyDown={onKeyDown}>
       <figure>
-        <RevealMask className="rounded-[1.5rem]">
-        <div className="skeleton relative aspect-[16/10] overflow-hidden rounded-[1.5rem] border border-line">
+        <RevealMask className="rounded-card">
+        <div className="skeleton relative aspect-[16/10] overflow-hidden rounded-card border border-line">
           <AnimatePresence initial={false} mode="popLayout">
             <motion.div
               key={index}
@@ -155,7 +155,7 @@ export function Gallery({ shots, label = "Project gallery" }: { shots: GallerySh
                 aria-label={`Show picture ${i + 1}: ${item.caption}`}
                 aria-current={i === index ? "true" : undefined}
                 className={cn(
-                  "relative block aspect-[16/10] w-24 overflow-hidden rounded-xl border transition-[border-color,opacity,transform] duration-300 sm:w-32",
+                  "relative block aspect-[16/10] w-24 overflow-hidden rounded-panel border transition-[border-color,opacity,transform] duration-300 sm:w-32",
                   i === index ? "border-[var(--cs-accent)] opacity-100" : "border-line opacity-55 hover:opacity-100",
                 )}
               >
@@ -174,7 +174,7 @@ export function Gallery({ shots, label = "Project gallery" }: { shots: GallerySh
           if (event.target === event.currentTarget) setOpen(false);
         }}
         aria-label={`${label}, full screen`}
-        className="m-auto w-[min(96vw,1500px)] max-w-none rounded-[1.5rem] border border-line bg-[#06060a] p-0 text-foreground backdrop:bg-black/85 backdrop:backdrop-blur-sm"
+        className="m-auto w-[min(96vw,1500px)] max-w-none rounded-card border border-line bg-background p-0 text-foreground backdrop:bg-black/85 backdrop:backdrop-blur-sm"
       >
         {/* arrow keys here reach the group's own key handler, because the dialog sits inside it */}
         <div className="relative">
@@ -184,7 +184,7 @@ export function Gallery({ shots, label = "Project gallery" }: { shots: GallerySh
             width={shot.image.width}
             height={shot.image.height}
             sizes="96vw"
-            className="max-h-[80vh] w-full rounded-t-[1.5rem] object-contain"
+            className="max-h-[80vh] w-full rounded-t-card object-contain"
           />
           <div className="flex items-start justify-between gap-6 p-5 text-[14px] leading-relaxed text-secondary">
             <p>{shot.caption}</p>
@@ -195,7 +195,7 @@ export function Gallery({ shots, label = "Project gallery" }: { shots: GallerySh
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="glass absolute right-4 top-4 inline-flex h-11 items-center rounded-full px-5 text-[11px] font-bold uppercase tracking-[0.18em]"
+            className="glass absolute right-4 top-4 inline-flex h-11 items-center rounded-full px-5 text-[12px] font-semibold uppercase tracking-label"
           >
             Close
           </button>
@@ -248,7 +248,7 @@ export function GalleryPlaceholder({ text }: { text: string }) {
         {[0, 1, 2].map((i) => (
           <li
             key={i}
-            className="grid aspect-[16/10] place-items-center rounded-[1.25rem] border border-dashed border-white/20 bg-white/[0.02] text-[11px] font-semibold uppercase tracking-[0.2em] text-muted"
+            className="grid aspect-[16/10] place-items-center rounded-panel border border-dashed border-line-strong bg-white/[0.02] text-[12px] font-semibold uppercase tracking-label text-muted"
           >
             Screenshot not captured yet
           </li>

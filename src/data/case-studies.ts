@@ -14,9 +14,10 @@
  * story. Read it and change it if it is not how you want to say it.
  */
 
+import { lumiFilm, lumiScreens, lumiStoryboard } from "@/data/lumi";
 import { projectImage } from "@/lib/utils";
 import type { ImageAsset } from "@/types";
-import type { CaseStudy, FilmCaseStudy, SoftwareCaseStudy } from "@/types/case-study";
+import type { CaseStudy, ConceptCaseStudy, FilmCaseStudy, SoftwareCaseStudy } from "@/types/case-study";
 
 const AI_ROLE_NOTE =
   "The code was written with Claude Code, an AI coding assistant, working from my briefs and under my review.";
@@ -279,9 +280,10 @@ const sonora: SoftwareCaseStudy = {
   tagline: "Listen together. Stay connected.",
   theme: {
     atmosphere: "audio",
-    accent: "#a98bff",
-    glow: "rgb(139 92 246 / 0.24)",
-    ground: "#09080e",
+    // SONORA's own colours, as its site uses them today
+    accent: "#6daec8",
+    glow: "rgb(109 174 200 / 0.2)",
+    ground: "#080e13",
   },
   facts: [
     { label: "Type", value: "Social web platform" },
@@ -364,7 +366,7 @@ const sonora: SoftwareCaseStudy = {
     { label: "Quality", items: ["Zod", "Vitest", "Database tests in an in-memory Postgres"] },
     { label: "Hosting", items: ["Vercel"] },
   ],
-  galleryCaptions: [],
+  galleryCaptions: ["The public home page: three example listening rooms drawn in 3D."],
   galleryPlaceholder:
     "Screenshots are not on this page yet. SONORA’s signed-in screens need an account, so I have not captured any I can share. I would rather show an empty frame than an invented one.",
   outcomes: [
@@ -544,11 +546,116 @@ const orbit: FilmCaseStudy = {
 
 /* ------------------------------------------------------------------ */
 
+/* ------------------------------------------------------------------ */
+/* 05  LUMI                                                            */
+/* ------------------------------------------------------------------ */
+
+/* Sources: LUMI's README and code, and your own brief for the film. No user research, users or results are recorded, so none are claimed. */
+const lumi: ConceptCaseStudy = {
+  kind: "concept",
+  slug: "lumi",
+  tagline: "The art of getting away.",
+  // LUMI's own navy and champagne gold.
+  theme: {
+    atmosphere: "travel",
+    accent: "#c6a875",
+    glow: "rgb(198 168 117 / 0.16)",
+    ground: "#0a121c",
+  },
+  honesty:
+    "LUMI is a design concept for a fictional travel brand. There is no app to download, no account, and no real search or booking behind these screens. Names, prices, dates and the booking reference are sample content.",
+  facts: [
+    { label: "Type", value: "App design concept and motion film" },
+    { label: "Screens", value: "Six, shown here at ten moments" },
+    { label: "Film", value: "45 s, shown here without sound" },
+    { label: "Status", value: "Complete concept, not a product" },
+  ],
+  overview: [
+    "LUMI is a premium travel app that does not exist, designed to be filmed. It follows one trip from start to finish: find a destination, open it, choose a hotel and a room, book it, and read the confirmation.",
+    "The work was made as a 45-second product film rather than as software. The screens below are the film's own interfaces, drawn flat so you can look closely.",
+  ],
+  challenge: [
+    "Design a coherent mobile travel app that feels like a luxury campaign, and present it as a polished product film.",
+    "This was a design brief, not a researched user problem: no interviews, surveys or user testing were carried out.",
+  ],
+  objectives: [
+    "A brand that feels luxurious, elegant, minimal and cinematic",
+    "Real, consistent mobile interfaces, not flat pictures dropped into phones",
+    "A six-scene story that runs from discovery to confirmation",
+    "A film that does not look like a slideshow: a phone with depth, shadows and one moving camera",
+  ],
+  role: {
+    summary: "I wrote the creative brief and direction and reviewed the results.",
+    points: [
+      "Set the fictional brand: its personality, tagline, colours and type direction.",
+      "Specified the six screens, what each one holds, and the six-scene storyboard.",
+      "The design and code were produced with Claude Code, an AI coding assistant, working from my brief.",
+    ],
+  },
+  features: [
+    { title: "Home", text: "A greeting, destination search, a featured place, popular destinations, travel categories and curated hotels." },
+    { title: "Explore", text: "Search with Beaches, Mountains, Cities and Experiences filters over large destination cards." },
+    { title: "Destination", text: "A photograph, rating and description, travel highlights, weather and travel time, and a featured hotel." },
+    { title: "Hotel", text: "A photo carousel, rating and nightly price, room categories and amenities." },
+    { title: "Booking", text: "Dates, guests and room, with taxes and a total that follows the choices." },
+    { title: "Confirmation", text: "A booking reference, the destination and a travel itinerary." },
+  ],
+  featuresNote: "Designed and animated for the film. None of it performs a real search, payment or booking.",
+  process: [
+    { title: "Brief", text: "A fictional luxury travel brand, the six screens, the storyboard and the film's format." },
+    { title: "Brand system", text: "Six colours, a serif for editorial moments and a sans-serif for the interface." },
+    { title: "Screens", text: "Each screen built as its own React component, sharing one set of parts." },
+    { title: "Motion", text: "Every movement is calculated from the time in the film, so the preview and the 4K master match." },
+    { title: "Render and check", text: "Rendered in sections, scanned for dropped frames and checked with FFmpeg." },
+  ],
+  storyboard: lumiStoryboard,
+  screens: lumiScreens,
+  direction: {
+    palette: [
+      { name: "Warm ivory", hex: "#F6F2EA", use: "App background" },
+      { name: "Midnight navy", hex: "#101D2B", use: "Text, dark cards, the closing scenes" },
+      { name: "Champagne gold", hex: "#C6A875", use: "Buttons, accents and the mark" },
+      { name: "Soft sand", hex: "#DED2BD", use: "Soft surfaces and selections" },
+      { name: "Charcoal", hex: "#222222", use: "In the brand, not used on these screens" },
+      { name: "Pure white", hex: "#FFFFFF", use: "Cards" },
+    ],
+    type: [
+      { name: "Cormorant Garamond", role: "Headings, prices and the wordmark" },
+      { name: "Manrope", role: "Interface text" },
+    ],
+    principles: [
+      { title: "Editorial first", text: "Large serif headings and generous space, like a travel magazine." },
+      { title: "Real interfaces", text: "Screens built as working layouts, so type and spacing stay true at every size." },
+      { title: "One continuous shot", text: "A single phone and camera path carry the middle four scenes without a cut." },
+    ],
+  },
+  stack: [
+    { label: "Film and motion", items: ["Remotion 4", "React", "TypeScript"] },
+    { label: "Interface", items: ["Screens as React components", "CSS 3D phone", "Cormorant Garamond", "Manrope"] },
+    { label: "Rendering and checks", items: ["Chrome", "FFmpeg", "Score and effects generated by code"] },
+  ],
+  deliverables: [
+    "Six designed app screens",
+    "The LUMI mark and wordmark",
+    "A colour and type system",
+    "A 45-second film, rendered at 4K 60 fps and 1080p",
+    "A score and sound effects generated by code",
+    "A closing-frame still",
+  ],
+  outcome:
+    "A finished concept piece. It was never a product, so there are no users, clients or measured results to report.",
+  coverNote: "The closing frame of the LUMI film.",
+  video: lumiFilm,
+  // Nothing about lessons learned is recorded, so none are written here.
+  learnings: [],
+};
+
 export const caseStudies: Record<string, CaseStudy> = {
   aerotrack,
   autovera,
   sonora,
   orbit,
+  lumi,
 };
 
 export function getCaseStudy(slug: string): CaseStudy | undefined {

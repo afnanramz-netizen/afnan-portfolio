@@ -1,12 +1,13 @@
 import { ImageResponse } from "next/og";
+import { PALETTE } from "@/lib/design/palette";
 import { SITE } from "@/lib/constants";
 
 /** The picture shown when a link to the site is shared: 1200 x 630. */
 export const OG_SIZE = { width: 1200, height: 630 } as const;
 
-const FOREGROUND = "#f5f2fa";
-const SECONDARY = "#a5a0b2";
-const COPPER = "#c98a5e";
+const FOREGROUND = PALETTE.cloud;
+const SECONDARY = PALETTE.titanium;
+const COPPER = PALETTE.copper;
 
 type CardProps = {
   eyebrow: string;
@@ -72,9 +73,9 @@ export function homeCard(): ImageResponse {
         eyebrow="Portfolio"
         title="Afnan Ramz"
         lines={["Software Engineer · Creative Developer", "UI/UX Enthusiast · 3D Web Experiences"]}
-        ground="#08080d"
-        accent="#a66bff"
-        glow="rgba(166,107,255,0.28)"
+        ground={PALETTE.obsidian}
+        accent={PALETTE.blueLight}
+        glow="rgba(142,172,194,0.28)"
       />
     ),
     OG_SIZE,

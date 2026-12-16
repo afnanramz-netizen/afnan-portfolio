@@ -36,7 +36,7 @@ export function ScrollLink({
   if (pathname !== "/") {
     return (
       <Link
-        href={`/#${to}`}
+        href={to === "home" ? "/" : `/#${to}`}
         aria-label={ariaLabel}
         aria-current={ariaCurrent}
         transitionTypes={["nav-back"]}
@@ -50,7 +50,7 @@ export function ScrollLink({
 
   return (
     <a
-      href={`#${to}`}
+      href={to === "home" ? "/" : `#${to}`}
       aria-label={ariaLabel}
       aria-current={ariaCurrent}
       onClick={(event) => {

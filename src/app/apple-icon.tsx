@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { PALETTE } from "@/lib/design/palette";
 
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
@@ -14,8 +15,8 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#08080d",
-          color: "#f5f2fa",
+          background: PALETTE.obsidian,
+          color: PALETTE.cloud,
           fontSize: 124,
           fontWeight: 800,
           fontFamily: "sans-serif",
@@ -23,7 +24,7 @@ export default function AppleIcon() {
         }}
       >
         A
-        <div style={{ position: "absolute", right: 30, bottom: 30, width: 20, height: 20, borderRadius: 20, background: "#c98a5e" }} />
+        <div style={{ position: "absolute", right: 30, bottom: 30, width: 20, height: 20, borderRadius: 20, background: PALETTE.copper }} />
       </div>
     ),
     size,

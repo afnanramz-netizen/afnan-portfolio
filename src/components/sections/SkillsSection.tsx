@@ -4,17 +4,25 @@ import { SectionStage } from "@/components/scene/SectionStage";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { skillCategories } from "@/data/skills";
 import { SECTION_IDS } from "@/lib/constants";
-import { padNumber } from "@/lib/utils";
+import { SkillPanel } from "@/components/skills/SkillPanel";
+
+const SPANS: Record<string, string> = {
+  frontend: "lg:col-span-7",
+  "backend-database": "lg:col-span-5",
+  "motion-3d": "lg:col-span-7",
+  design: "lg:col-span-5",
+  workflow: "lg:col-span-12",
+};
 
 /**
- * Your skills as a numbered editorial list, not progress bars. Everything
- * comes from src/data/skills.ts.
+ * Your skills as grouped specification panels, not progress bars. Names come from
+ * src/data/skills.ts; the "used in" counts come from the project data.
  */
 export function SkillsSection() {
   return (
     <section
       id={SECTION_IDS.skills}
-      className="relative isolate overflow-hidden px-5 py-28 sm:px-8 md:px-12 md:py-40 lg:px-16"
+      className="relative isolate overflow-hidden px-5 py-section sm:px-8 md:px-12 lg:px-16"
     >
       {/* the solid panel of this section, revealed through an opening circle */}
       <SectionBackdrop variant="surface" />
@@ -27,44 +35,14 @@ export function SkillsSection() {
           What I work with
         </SectionHeading>
 
-        <ul className="mt-16 border-t border-line md:mt-24">
+        {/* five panels: two per row on desktop (wide + narrow), the tools strip across the bottom */}
+        <div className="mt-12 grid grid-cols-1 gap-4 md:mt-20 lg:grid-cols-12 lg:gap-5">
           {skillCategories.map((category, index) => (
-            <li key={category.id} className="border-b border-line">
-              <article data-scene-hover className="group relative grid gap-6 py-10 transition-colors duration-500 hover:bg-white/[0.015] md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-12 md:px-4 md:py-14">
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-[var(--copper-line)] transition-transform duration-700 ease-out group-hover:scale-x-100"
-                />
-                <FadeIn delay={0.05}>
-                  <header className="flex items-baseline gap-5 md:gap-8">
-                    <span className="text-silver inline-block text-5xl font-extrabold leading-none tracking-[-0.05em] transition-transform duration-500 ease-out group-hover:translate-x-1.5 md:text-7xl">
-                      {padNumber(index + 1)}
-                    </span>
-                    <h3 className="text-base font-bold uppercase tracking-[0.14em] text-foreground md:text-xl">
-                      {category.title}
-                    </h3>
-                  </header>
-                </FadeIn>
-
-                <ul className="flex flex-wrap content-center gap-x-8 gap-y-3 md:gap-x-10">
-                  {category.skills.map((skill, skillIndex) => (
-                    <li key={skill}>
-                      <FadeIn delay={0.1 + skillIndex * 0.06} y={16}>
-                        <span className="group/skill inline-flex items-center gap-3 bg-[linear-gradient(var(--copper),var(--copper))] bg-[length:0%_1px] bg-[position:0_100%] bg-no-repeat pb-1 text-xl font-light text-secondary transition-[color,transform,background-size] duration-500 ease-out hover:translate-x-1 hover:bg-[length:100%_1px] hover:text-foreground md:text-[1.7rem]">
-                          <span
-                            aria-hidden="true"
-                            className="size-1.5 scale-50 rounded-full bg-brand opacity-40 transition-[transform,opacity] duration-300 group-hover/skill:scale-100 group-hover/skill:opacity-100"
-                          />
-                          {skill}
-                        </span>
-                      </FadeIn>
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            </li>
+            <FadeIn key={category.id} delay={0.08 * index} className={`relative hover:z-20 focus-within:z-20 ${SPANS[category.id]}`}>
+              <SkillPanel category={category} index={index} />
+            </FadeIn>
           ))}
-        </ul>
+        </div>
       </SectionStage>
     </section>
   );

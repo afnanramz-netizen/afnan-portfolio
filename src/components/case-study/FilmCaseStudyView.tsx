@@ -5,12 +5,13 @@ import { CaseIndex } from "@/components/case-study/CaseIndex";
 import { CaseSection, GlassPanel } from "@/components/case-study/CaseSection";
 import { Gallery, type GalleryShot } from "@/components/case-study/Gallery";
 import { NextProject } from "@/components/case-study/NextProject";
-import { OrbitFilmPlayer } from "@/components/case-study/OrbitFilmPlayer";
+import { FilmPlayer } from "@/components/case-study/FilmPlayer";
 import { RevealMask } from "@/components/motion/RevealMask";
 import { getPosition } from "@/lib/projects";
 import { padNumber } from "@/lib/utils";
 import type { Project } from "@/types";
 import type { FilmCaseStudy } from "@/types/case-study";
+import { Tag } from "@/components/ui/Tag";
 
 const SECTIONS = [
   { id: "concept", label: "Concept" },
@@ -48,7 +49,7 @@ export function FilmCaseStudyView({ project, study }: { project: Project; study:
           <FadeIn>
             <p
               role="note"
-              className="glass max-w-4xl rounded-[1.25rem] border-l-2 px-6 py-5 text-[15px] leading-relaxed text-secondary"
+              className="glass max-w-4xl rounded-panel border-l-2 px-6 py-5 text-[15px] leading-relaxed text-secondary"
               style={{ borderLeftColor: "var(--cs-accent)" }}
             >
               <strong className="font-semibold text-foreground">A film, not an app. </strong>
@@ -66,7 +67,7 @@ export function FilmCaseStudyView({ project, study }: { project: Project; study:
                 </div>
                 <FadeIn className="lg:col-span-5">
                   <GlassPanel>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary">My role</p>
+                    <p className="text-[12px] font-semibold uppercase tracking-label text-secondary">My role</p>
                     <p className="mt-4 text-[15px] leading-relaxed text-foreground/90">{study.role.summary}</p>
                     <ul className="mt-5 space-y-3">
                       {study.role.points.map((point) => (
@@ -87,7 +88,7 @@ export function FilmCaseStudyView({ project, study }: { project: Project; study:
                   <li key={objective}>
                     <FadeIn delay={(i % 2) * 0.08} className="h-full">
                       <GlassPanel className="h-full">
-                        <p aria-hidden="true" className="text-[12px] font-bold tabular-nums" style={{ color: "var(--cs-accent)" }}>
+                        <p aria-hidden="true" className="text-[12px] font-semibold tabular-nums" style={{ color: "var(--cs-accent)" }}>
                           {padNumber(i + 1)}
                         </p>
                         <p className="mt-3 text-[17px] leading-relaxed text-foreground">{objective}</p>
@@ -99,14 +100,14 @@ export function FilmCaseStudyView({ project, study }: { project: Project; study:
             </CaseSection>
 
             <CaseSection id="direction" number="03" label="Creative direction and visual identity" title="One system, one Sun">
-              <h3 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary">Palette, with each colour’s target share of the frame</h3>
+              <h3 className="text-[12px] font-semibold uppercase tracking-label text-secondary">Palette, with each colour’s target share of the frame</h3>
               <ul className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
                 {study.direction.palette.map((swatch) => (
-                  <li key={swatch.name} className="glass overflow-hidden rounded-[1.1rem]">
+                  <li key={swatch.name} className="glass overflow-hidden rounded-panel">
                     <div className="h-20 border-b border-line" style={{ background: swatch.hex }} role="img" aria-label={`Colour swatch ${swatch.hex}`} />
                     <div className="p-4">
                       <p className="text-[14px] font-semibold text-foreground">{swatch.name}</p>
-                      <p className="mt-1 text-[11px] font-semibold tabular-nums tracking-wide text-secondary">{swatch.hex}</p>
+                      <p className="mt-1 text-[12px] font-semibold tabular-nums tracking-wide text-secondary">{swatch.hex}</p>
                       <p className="mt-2 text-[12px] leading-snug text-muted">
                         {swatch.use} · {swatch.share}
                       </p>
@@ -117,8 +118,8 @@ export function FilmCaseStudyView({ project, study }: { project: Project; study:
 
               <div className="mt-12 grid gap-12 lg:grid-cols-12 lg:gap-16">
                 <div className="lg:col-span-4">
-                  <h3 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary">Typography, four voices</h3>
-                  <dl className="mt-5 divide-y divide-white/[0.07] border-y border-white/[0.07]">
+                  <h3 className="text-[12px] font-semibold uppercase tracking-label text-secondary">Typography, four voices</h3>
+                  <dl className="mt-5 divide-y divide-white/[0.07] border-y border-line">
                     {study.direction.type.map((face) => (
                       <div key={face.name} className="flex items-baseline justify-between gap-6 py-3.5">
                         <dt className="text-[16px] font-semibold text-foreground">{face.name}</dt>
@@ -132,7 +133,7 @@ export function FilmCaseStudyView({ project, study }: { project: Project; study:
                     <li key={principle.title}>
                       <FadeIn delay={(i % 2) * 0.08} className="h-full">
                         <GlassPanel className="h-full">
-                          <h3 className="text-xl font-bold tracking-tight text-foreground">{principle.title}</h3>
+                          <h3 className="text-xl font-semibold tracking-tight text-foreground">{principle.title}</h3>
                           <p className="mt-3 text-[15px] leading-relaxed text-secondary">{principle.text}</p>
                         </GlassPanel>
                       </FadeIn>
@@ -147,7 +148,7 @@ export function FilmCaseStudyView({ project, study }: { project: Project; study:
                 {study.exploration.map((board) => (
                   <li key={board.title}>
                     <figure>
-                      <div className="skeleton overflow-hidden rounded-[1.5rem] border border-line">
+                      <div className="skeleton overflow-hidden rounded-card border border-line">
                         <RevealMask>
                           <Image
                             src={board.image.src}
@@ -160,7 +161,7 @@ export function FilmCaseStudyView({ project, study }: { project: Project; study:
                         </RevealMask>
                       </div>
                       <figcaption className="mt-5 max-w-2xl">
-                        <p className="text-lg font-bold tracking-tight text-foreground">{board.title}</p>
+                        <p className="text-lg font-semibold tracking-tight text-foreground">{board.title}</p>
                         <p className="mt-2 text-[15px] leading-relaxed text-secondary">{board.text}</p>
                       </figcaption>
                     </figure>
@@ -178,19 +179,19 @@ export function FilmCaseStudyView({ project, study }: { project: Project; study:
                 <ol className="space-y-6 lg:col-span-6">
                   {study.motion.map((step, i) => (
                     <li key={step.title} className="flex gap-5">
-                      <span aria-hidden="true" className="mt-1 text-[12px] font-bold tabular-nums" style={{ color: "var(--cs-accent)" }}>
+                      <span aria-hidden="true" className="mt-1 text-[12px] font-semibold tabular-nums" style={{ color: "var(--cs-accent)" }}>
                         {padNumber(i + 1)}
                       </span>
                       <div>
-                        <h3 className="text-lg font-bold tracking-tight text-foreground">{step.title}</h3>
+                        <h3 className="text-lg font-semibold tracking-tight text-foreground">{step.title}</h3>
                         <p className="mt-2 text-[15px] leading-relaxed text-secondary">{step.text}</p>
                       </div>
                     </li>
                   ))}
                 </ol>
                 <div className="lg:col-span-6">
-                  <h3 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary">The eight scenes</h3>
-                  <ol className="mt-5 divide-y divide-white/[0.07] border-y border-white/[0.07]">
+                  <h3 className="text-[12px] font-semibold uppercase tracking-label text-secondary">The eight scenes</h3>
+                  <ol className="mt-5 divide-y divide-white/[0.07] border-y border-line">
                     {study.scenes.map((scene) => (
                       <li key={scene.title} className="grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[7.5rem_1fr]">
                         <span className="text-[12px] font-semibold tabular-nums tracking-wide" style={{ color: "var(--cs-accent)" }}>
@@ -213,7 +214,7 @@ export function FilmCaseStudyView({ project, study }: { project: Project; study:
                   <li key={technique.title}>
                     <FadeIn delay={(i % 3) * 0.06} className="h-full">
                       <GlassPanel className="h-full">
-                        <h3 className="text-lg font-bold tracking-tight text-foreground">{technique.title}</h3>
+                        <h3 className="text-lg font-semibold tracking-tight text-foreground">{technique.title}</h3>
                         <p className="mt-3 text-[15px] leading-relaxed text-secondary">{technique.text}</p>
                       </GlassPanel>
                     </FadeIn>
@@ -226,13 +227,13 @@ export function FilmCaseStudyView({ project, study }: { project: Project; study:
               <dl className="grid gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
                 {study.stack.map((group) => (
                   <div key={group.label} className="border-t border-line pt-4">
-                    <dt className="text-[11px] font-semibold uppercase tracking-[0.22em] text-secondary">{group.label}</dt>
+                    <dt className="text-[12px] font-semibold uppercase tracking-label text-secondary">{group.label}</dt>
                     <dd className="mt-4">
                       <ul className="flex flex-wrap gap-2">
                         {group.items.map((item) => (
-                          <li key={item} className="glass rounded-full px-3.5 py-1.5 text-[12.5px] font-semibold leading-snug text-foreground">
+                          <Tag as="li" variant="text" tone="foreground" key={item} className="px-3.5 py-1.5 leading-snug">
                             {item}
-                          </li>
+                          </Tag>
                         ))}
                       </ul>
                     </dd>
@@ -245,14 +246,14 @@ export function FilmCaseStudyView({ project, study }: { project: Project; study:
             </CaseSection>
 
             <CaseSection id="film" number="09" label="Final video" title="Watch the film">
-              <OrbitFilmPlayer video={study.video} />
+              <FilmPlayer video={study.video} name={project.title} />
               {project.credits && project.credits.length > 0 && (
                 <ul className="mt-12 space-y-1 text-[12px] leading-relaxed text-muted" aria-label="Credits">
                   {project.credits.map((credit) => (
                     <li key={credit.work}>
                       {credit.kind ?? "3D model"} “{credit.work}” by {credit.author} ({credit.license}
                       {credit.modified ? ", modified" : ""}),{" "}
-                      <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-white/20 underline-offset-2 hover:text-secondary">
+                      <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-secondary">
                         source
                       </a>
                       . Deep-space imagery otherwise from NASA and ESA.

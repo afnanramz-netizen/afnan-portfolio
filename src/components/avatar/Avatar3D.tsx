@@ -10,6 +10,11 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { DURATION, POINTER_SPRING } from "@/lib/animations";
 import { ASSETS } from "@/lib/constants";
 
+/** One avatar picture: where it is, how big it is, and what to say about it. */
+type AvatarPicture = { src: string; alt: string; width: number; height: number };
+
+const PORTRAIT: AvatarPicture = { ...profile.avatar, width: ASSETS.avatarWidth, height: ASSETS.avatarHeight };
+
 /**
  * AvatarImageView: the avatar as a transparent picture. This is the ONLY part
  * that knows the avatar is an image.
@@ -19,14 +24,14 @@ import { ASSETS } from "@/lib/constants";
  * motion, pointer reaction and entrance animation below all keep working.
  * Today this is NOT a real-time 3D model: it is a picture that moves like one.
  */
-function AvatarImageView() {
+function AvatarImageView({ priority, picture }: { priority: boolean; picture: AvatarPicture }) {
   return (
     <Image
-      src={profile.avatar.src}
-      alt={profile.avatar.alt}
-      width={ASSETS.avatarWidth}
-      height={ASSETS.avatarHeight}
-      priority
+      src={picture.src}
+      alt={picture.alt}
+      width={picture.width}
+      height={picture.height}
+      priority={priority}
       sizes="(min-width: 1024px) 560px, 100vw"
       // object-contain + a fixed frame: the picture is never stretched or cropped.
       className="avatar-fade size-full select-none object-contain object-bottom"
@@ -36,11 +41,13 @@ function AvatarImageView() {
 }
 
 /** A soft highlight that follows the pointer, clipped to the shape of the portrait. */
-function AvatarLight({ x, y }: { x: MotionValue<number>; y: MotionValue<number> }) {
+function AvatarLight({ x, y, picture, neutral }: { x: MotionValue<number>; y: MotionValue<number>; picture: AvatarPicture; neutral: boolean }) {
   const lightX = useTransform(x, [-1, 1], ["24%", "76%"]);
   const lightY = useTransform(y, [-1, 1], ["10%", "52%"]);
-  const background = useMotionTemplate`radial-gradient(58% 46% at ${lightX} ${lightY}, rgb(255 238 224 / 0.3), transparent 72%)`;
-  const mask = `url(${profile.avatar.src})`;
+  // the Hero's light is a soft neutral silver-white to match its graded picture; the About portrait keeps its warm one
+  const tint = neutral ? "rgb(236 240 244 / 0.28)" : "rgb(255 238 224 / 0.3)";
+  const background = useMotionTemplate`radial-gradient(58% 46% at ${lightX} ${lightY}, ${tint}, transparent 72%)`;
+  const mask = `url(${picture.src})`;
   return (
     <motion.div
       aria-hidden="true"
@@ -74,8 +81,25 @@ function AvatarLight({ x, y }: { x: MotionValue<number>; y: MotionValue<number> 
  * prefer reduced motion, and the light also on modest devices.
  *
  * The parent decides the size (this fills its parent).
+ *
+ * `variant` picks the picture: "portrait" (default: the small About portrait) or "hero" (the big Hero picture, kept separate so the two can differ).
+ * `playEntrance` (default true) lets a parent hold the entrance back: the portrait stays hidden until it turns true.
+ * `priority` (default true, which is what the hero needs) asks the browser to fetch the picture at once; the smaller
+ * portrait further down the page passes false so it never competes with the first screen.
  */
-export function Avatar3D({ entranceDelay = 0.12 }: { entranceDelay?: number }) {
+export function Avatar3D({
+  entranceDelay = 0.12,
+  priority = true,
+  playEntrance = true,
+  variant = "portrait",
+}: {
+  variant?: "portrait" | "hero";
+  entranceDelay?: number;
+  priority?: boolean;
+  /** false keeps the portrait hidden until true (the Hero uses it to play its entrance when it arrives on screen) */
+  playEntrance?: boolean;
+}) {
+  const picture = variant === "hero" ? profile.heroAvatar : PORTRAIT;
   const reducedMotion = useReducedMotion();
   const lowPower = useLowPower();
   const { x, y } = useMousePosition();
@@ -91,8 +115,8 @@ export function Avatar3D({ entranceDelay = 0.12 }: { entranceDelay?: number }) {
     // The entrance is a plain CSS animation (".avatar-enter" in globals.css) instead of a script one,
     // so the portrait appears as soon as the page paints, without waiting for the JavaScript to load.
     <div
-      style={{ "--avatar-delay": `${entranceDelay}s` } as CSSProperties}
-      className="avatar-enter size-full origin-bottom"
+      style={{ "--avatar-delay": `${entranceDelay}s`, ...(playEntrance ? null : { opacity: 0 }) } as CSSProperties}
+      className={playEntrance ? "avatar-enter size-full origin-bottom" : "size-full origin-bottom"}
     >
       <motion.div
         animate={reducedMotion ? undefined : { y: [0, -10, 0], scaleY: [1, 1.007, 1] }}
@@ -107,8 +131,8 @@ export function Avatar3D({ entranceDelay = 0.12 }: { entranceDelay?: number }) {
           }
           className="relative size-full origin-bottom will-change-transform"
         >
-          <AvatarImageView />
-          {!reducedMotion && !lowPower && <AvatarLight x={smoothX} y={smoothY} />}
+          <AvatarImageView priority={priority} picture={picture} />
+          {!reducedMotion && !lowPower && <AvatarLight x={smoothX} y={smoothY} picture={picture} neutral={variant === "hero"} />}
         </motion.div>
       </motion.div>
     </div>

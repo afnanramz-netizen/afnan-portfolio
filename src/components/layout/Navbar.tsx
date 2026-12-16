@@ -51,7 +51,7 @@ export function Navbar() {
     <>
       <a
         href="#main"
-        className="sr-only z-[60] rounded-full bg-foreground px-5 py-3 text-sm font-bold text-background focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        className="sr-only z-[60] rounded-full bg-foreground px-5 py-3 text-sm font-semibold text-background focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
         Skip to content
       </a>
@@ -73,7 +73,7 @@ export function Navbar() {
             <ScrollLink
               to={SECTION_IDS.home}
               aria-label={`${profile.brand}, back to the top`}
-              className="block text-base font-extrabold tracking-[0.14em] text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight sm:text-lg sm:tracking-[0.2em]"
+              className="block text-base font-extrabold tracking-label-tight text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus sm:text-lg sm:tracking-label"
             >
               {profile.brand}
             </ScrollLink>
@@ -89,7 +89,7 @@ export function Navbar() {
                       to={link.id}
                       aria-current={isActive ? (onProjectPage ? "page" : "location") : undefined}
                       className={cn(
-                        "group relative block py-2 text-xs font-semibold uppercase tracking-[0.22em] transition-colors duration-300 hover:text-foreground focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-highlight",
+                        "group relative block py-2 text-xs font-semibold uppercase tracking-label transition-colors duration-300 hover:text-foreground focus-visible:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus",
                         isActive ? "text-foreground" : "text-secondary",
                       )}
                     >
@@ -123,7 +123,7 @@ export function Navbar() {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             onClick={() => setOpenFor(menuOpen ? null : pathname)}
-            className="group -mr-2 flex h-11 items-center gap-3 rounded-full px-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight md:hidden"
+            className="group -mr-2 flex h-11 items-center gap-3 rounded-full px-3 text-[12px] font-semibold uppercase tracking-label text-secondary transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:hidden"
           >
             <span>{menuOpen ? "Close" : "Menu"}</span>
             <span aria-hidden="true" className="relative block h-3 w-6">

@@ -9,7 +9,7 @@
 import type { ImageAsset } from "@/types";
 
 /** Which painted-with-CSS atmosphere sits behind a project's page. */
-export type AtmosphereKind = "aviation" | "automotive" | "audio" | "space";
+export type AtmosphereKind = "aviation" | "automotive" | "audio" | "space" | "travel";
 
 /**
  * How honest the label on a feature is:
@@ -91,14 +91,41 @@ export type FilmCaseStudy = CaseStudyBase & {
   scenes: { time: string; title: string; text: string }[];
   motion: { title: string; text: string }[];
   techniques: { title: string; text: string }[];
-  video: {
-    src: string;
-    poster: ImageAsset;
-    /** Where the same film can be watched or downloaded. */
-    watchUrl: string;
-    specs: string;
-    chapters: { seconds: number; label: string }[];
-  };
+  video: FilmVideo;
 };
 
-export type CaseStudy = SoftwareCaseStudy | FilmCaseStudy;
+/** A film shown on a case study. */
+export type FilmVideo = {
+  src: string;
+  poster: ImageAsset;
+  /** Where the same film can be watched or downloaded elsewhere, if anywhere. */
+  watchUrl?: string;
+  specs: string;
+  chapters: { seconds: number; label: string }[];
+};
+
+/** LUMI: an app concept, told through its screens and its film's storyboard. Not a working product. */
+export type ConceptCaseStudy = CaseStudyBase & {
+  kind: "concept";
+  /** Said at the top of the page: what LUMI is and is not. */
+  honesty: string;
+  /** The design challenge. Say so if no user problem was researched. */
+  challenge: string[];
+  features: { title: string; text: string }[];
+  featuresNote: string;
+  process: { title: string; text: string }[];
+  storyboard: { image: ImageAsset; time: string; title: string; text: string }[];
+  screens: { image: ImageAsset; title: string; text: string }[];
+  direction: {
+    palette: { name: string; hex: string; use: string }[];
+    type: { name: string; role: string }[];
+    principles: { title: string; text: string }[];
+  };
+  deliverables: string[];
+  outcome: string;
+  /** Shown under the cover picture. */
+  coverNote: string;
+  video: FilmVideo;
+};
+
+export type CaseStudy = SoftwareCaseStudy | FilmCaseStudy | ConceptCaseStudy;

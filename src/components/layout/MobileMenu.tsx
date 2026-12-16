@@ -113,7 +113,7 @@ export function MobileMenu({
                         activeId === item.id ? "text-foreground" : "text-secondary hover:text-foreground",
                       )}
                     >
-                      <span aria-hidden="true" className="text-[11px] font-semibold tracking-[0.2em] text-copper">
+                      <span aria-hidden="true" className="text-[12px] font-semibold tracking-label text-copper">
                         {padNumber(index + 1)}
                       </span>
                       {item.label}

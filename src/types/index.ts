@@ -15,6 +15,10 @@ export type ImageAsset = {
   /** Pixel size of the original file. Needed so the page never jumps while loading. */
   width: number;
   height: number;
+  /** Photographs inside this picture whose licence requires a credit. It is shown beside the picture. */
+  credits?: ProjectCredit[];
+  /** A short name for the picture, e.g. "Airports". Pictures with a label appear in the project card's preview row. */
+  label?: string;
 };
 
 /** Everything about you that is words. Edited in src/data/profile.ts. */
@@ -37,9 +41,12 @@ export type Profile = {
   siteDescription: string;
   /** The avatar picture. The path comes from lib/constants.ts. */
   avatar: Omit<ImageAsset, "width" | "height">;
+  /** The big portrait in the Hero only. It can differ from `avatar`, which is the small About portrait. */
+  heroAvatar: ImageAsset;
 };
 
-export type ProjectStatus = "live" | "in-development";
+/** "concept" is design work that is not a working product, and says so. */
+export type ProjectStatus = "live" | "in-development" | "concept";
 
 export type ProjectLinks = {
   /** Public address of the running project. Leave out until you have one. */
@@ -48,6 +55,10 @@ export type ProjectLinks = {
   repo?: string;
   /** Wording of the button for `live`, when "Visit live site" is not right (e.g. "Watch the film"). */
   liveLabel?: string;
+  /** A film that plays on this site itself, e.g. "/projects/lumi#film". Shows a "Watch the film" link. */
+  film?: string;
+  /** One honest line shown under the live link, e.g. that the first visit can be slow. */
+  liveNote?: string;
 };
 
 /** Which abstract artwork to show while a project has no real screenshot. */
@@ -89,6 +100,8 @@ export type Project = {
   };
   /** Artwork shown instead of the cover while there is no real screenshot. */
   placeholder: ProjectPlaceholder;
+  /** A featured project gets a large full-width panel in the showcase, with its highlights listed. */
+  featured?: boolean;
   credits?: ProjectCredit[];
 };
 

@@ -16,6 +16,14 @@ export function registerSmoothScroll(lenis: Lenis | null): void {
 }
 
 export function scrollToSection(id: string): void {
+  // "Home" is the very top of the page: when the engine intro is switched on it sits above the Hero, and the logo, the
+  // Home link and "Back to top" must still take the visitor to the top (without the intro the Hero is at the top anyway).
+  if (id === "home") {
+    scrollToTop();
+    // a clean address (no "#home"), so refreshing or sharing it always opens at the very top
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+    return;
+  }
   const target = document.getElementById(id);
   if (!target) return;
 
@@ -41,6 +49,19 @@ export function pauseSmoothScroll(): void {
 export function resumeSmoothScroll(): void {
   engine?.start();
   document.documentElement.style.overflow = "";
+}
+
+/**
+ * Glides to a vertical position (in pixels from the top of the page); used by the About engine's scene rail.
+ * With `immediate` it jumps there at once (used to bring the engine's stage into place when keyboard focus enters it).
+ */
+export function scrollToPosition(y: number, immediate = false): void {
+  if (engine) {
+    engine.scrollTo(y, immediate ? { immediate: true } : { duration: 1.4, easing: (t: number) => 1 - Math.pow(1 - t, 4) });
+  } else {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: y, behavior: reduce || immediate ? "auto" : "smooth" });
+  }
 }
 
 /** Glides back to the very top of whatever page this is. */

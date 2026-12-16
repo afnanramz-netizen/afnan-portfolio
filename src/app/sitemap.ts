@@ -3,7 +3,7 @@ import { projects } from "@/data/projects";
 import { SITE } from "@/lib/constants";
 import { projectPath } from "@/lib/projects";
 
-/** The pages search engines should know about: the home page and the four case studies. */
+/** The pages search engines should know about: the home page and the case studies. */
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: SITE.url, changeFrequency: "monthly", priority: 1 },

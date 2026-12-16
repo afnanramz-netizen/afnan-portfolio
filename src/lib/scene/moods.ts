@@ -8,6 +8,7 @@
  */
 
 import { SECTION_IDS } from "@/lib/constants";
+import { PALETTE, SCENE } from "@/lib/design/palette";
 
 export type SectionKey = keyof typeof SECTION_IDS;
 
@@ -38,77 +39,77 @@ export type Mood = {
 };
 
 export const MOODS: Record<SectionKey, Mood> = {
-  // Opening screen: warm key light on the character, violet and electric-blue rims.
+  // Opening screen: warm key light on the character, aviation-blue rims on a graphite stage.
   home: {
-    bg: "#080818",
-    key: "#fff0e6",
+    bg: PALETTE.obsidian,
+    key: SCENE.keyWarm,
     keyIntensity: 2.3,
-    rimLeft: "#8d4dff",
-    rimRight: "#3b82ff",
+    rimLeft: SCENE.rimBlue,
+    rimRight: SCENE.rimBlueDeep,
     rimIntensity: 3.2,
-    dustA: "#c9a8ff",
-    dustB: "#8bb4ff",
-    accent: "#a66bff",
+    dustA: SCENE.dustIce,
+    dustB: SCENE.dustBlue,
+    accent: SCENE.accent,
     energy: 1,
     glow: 1,
     dustGain: 1.55,
   },
-  // About: cooler and calmer, indigo and blue.
+  // About: cooler and calmer.
   about: {
-    bg: "#07091a",
-    key: "#e6ecff",
+    bg: PALETTE.obsidian,
+    key: SCENE.keyCool,
     keyIntensity: 1.7,
-    rimLeft: "#5f6dff",
-    rimRight: "#34a3ff",
+    rimLeft: SCENE.rimBlue,
+    rimRight: SCENE.rimBlueDeep,
     rimIntensity: 2.6,
-    dustA: "#9db2ff",
-    dustB: "#6fd0ff",
-    accent: "#6f8cff",
+    dustA: SCENE.dustIce,
+    dustB: SCENE.dustBlue,
+    accent: SCENE.accent,
     energy: 0.8,
     glow: 0.85,
     dustGain: 1,
   },
-  // Skills: deep violet with a cyan edge, crisp and crystalline.
+  // Skills: crisp and crystalline, a touch more light.
   skills: {
-    bg: "#0a0817",
-    key: "#f1e8ff",
+    bg: PALETTE.obsidian,
+    key: SCENE.keyCool,
     keyIntensity: 1.9,
-    rimLeft: "#a35cff",
-    rimRight: "#27d3ff",
+    rimLeft: SCENE.rimBlue,
+    rimRight: SCENE.rimBlueDeep,
     rimIntensity: 2.9,
-    dustA: "#d2b3ff",
-    dustB: "#6fe6ff",
-    accent: "#58d6ff",
+    dustA: SCENE.dustIce,
+    dustB: SCENE.dustBlue,
+    accent: PALETTE.blueLight,
     energy: 0.9,
     glow: 0.95,
     dustGain: 1,
   },
   // Projects: dim and neutral, so the screenshots are the star.
   projects: {
-    bg: "#08080d",
-    key: "#efeaff",
+    bg: PALETTE.obsidian,
+    key: SCENE.keyCool,
     keyIntensity: 1.2,
-    rimLeft: "#7b52d8",
-    rimRight: "#3b6fd6",
+    rimLeft: SCENE.rimSteel,
+    rimRight: PALETTE.blue,
     rimIntensity: 1.7,
-    dustA: "#b9a2f2",
-    dustB: "#8fa8ec",
-    accent: "#8a63e8",
+    dustA: SCENE.dustIce,
+    dustB: SCENE.dustBlue,
+    accent: SCENE.accent,
     energy: 0.45,
     glow: 0.5,
     dustGain: 0.7,
   },
-  // Contact: the light rises, warm violet and blue converge.
+  // Contact: the light rises, the blues converge.
   contact: {
-    bg: "#0b0717",
-    key: "#fff0f6",
+    bg: PALETTE.obsidian,
+    key: SCENE.keyCool,
     keyIntensity: 2.2,
-    rimLeft: "#b66bff",
-    rimRight: "#4f80ff",
+    rimLeft: SCENE.accent,
+    rimRight: SCENE.rimBlue,
     rimIntensity: 3.4,
-    dustA: "#e2c8ff",
-    dustB: "#9bb8ff",
-    accent: "#c08bff",
+    dustA: PALETTE.ice,
+    dustB: SCENE.dustIce,
+    accent: SCENE.dustBlue,
     energy: 1.1,
     glow: 1.15,
     dustGain: 1.15,

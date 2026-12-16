@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { PALETTE } from "@/lib/design/palette";
 import { Manrope } from "next/font/google";
 import { CustomCursor } from "@/components/animations/CustomCursor";
 import { BackToTop } from "@/components/motion/BackToTop";
@@ -63,7 +64,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#08080d",
+  themeColor: PALETTE.obsidian,
   colorScheme: "dark",
 };
 

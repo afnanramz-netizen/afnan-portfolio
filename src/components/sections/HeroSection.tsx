@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useScroll, useSpring, useTransform } from "motion/react";
+import { motion, useInView, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef } from "react";
 import { Avatar3D } from "@/components/avatar/Avatar3D";
 import { ScrollHint } from "@/components/motion/ScrollHint";
@@ -9,16 +9,22 @@ import { profile } from "@/data/profile";
 import { useMousePosition } from "@/hooks/useMousePosition";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { DURATION, EASE, HERO_TIMELINE, POINTER_SPRING } from "@/lib/animations";
-import { SECTION_IDS } from "@/lib/constants";
+import { INTRO_ID, SECTION_IDS } from "@/lib/constants";
+import { Tag } from "@/components/ui/Tag";
 
 /**
  * The cinematic opening screen. Layers, back to front:
  *   glow  ->  oversized heading  ->  avatar (overlapping the heading)  ->  text
  * Sizes and the amount of overlap are set once in globals.css (".hero").
  */
-export function HeroSection() {
+export function HeroSection({ afterIntro = false }: { afterIntro?: boolean }) {
   const reducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
+  // Normally the Hero is the first screen and plays its entrance at once. With the engine intro above it (afterIntro),
+  // the entrance waits until the Hero is really on screen, and the heading is level 2 (the intro carries the level-1 title).
+  const arrived = useInView(sectionRef, { once: true, amount: 0.35 });
+  const play = !afterIntro || reducedMotion || arrived;
+  const Heading = afterIntro ? motion.h2 : motion.h1;
   const { x } = useMousePosition();
   const smoothX = useSpring(x, POINTER_SPRING);
   // The heading drifts the opposite way to the avatar, which adds depth.
@@ -38,14 +44,14 @@ export function HeroSection() {
 
   const rise = (delay: number) => ({
     initial: reducedMotion ? (false as const) : { opacity: 0, y: 24 },
-    animate: { opacity: 1, y: 0 },
+    animate: play ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 },
     transition: { duration: DURATION.base, delay, ease: EASE.out },
   });
 
   return (
     <section
       ref={sectionRef}
-      id={SECTION_IDS.home}
+      id={afterIntro ? INTRO_ID : SECTION_IDS.home}
       aria-label="Introduction"
       className="hero relative isolate w-full overflow-hidden"
     >
@@ -67,9 +73,9 @@ export function HeroSection() {
           style={reducedMotion ? undefined : { x: headingX, y: headingY }}
           className="overflow-hidden pb-[0.1em]"
         >
-          <motion.h1
+          <Heading
             initial={reducedMotion ? false : { y: "112%" }}
-            animate={{ y: 0 }}
+            animate={{ y: play ? 0 : "112%" }}
             transition={{ duration: DURATION.slow, delay: HERO_TIMELINE.heading, ease: EASE.out }}
             className="text-gradient w-fit whitespace-nowrap text-center font-extrabold uppercase leading-[0.92] tracking-[-0.05em] [word-spacing:0.08em]"
           >
@@ -77,7 +83,7 @@ export function HeroSection() {
             <br className="md:hidden" />
             {profile.brand}
             <span className="sr-only">: {profile.name}, {profile.title.toLowerCase()}</span>
-          </motion.h1>
+          </Heading>
         </motion.div>
       </div>
 
@@ -90,7 +96,7 @@ export function HeroSection() {
         }
         className="hero-avatar pointer-events-none absolute bottom-0 left-1/2 z-20 -translate-x-1/2"
       >
-        <Avatar3D />
+        <Avatar3D variant="hero" playEntrance={play} />
       </motion.div>
 
       {/* Supporting text and button */}
@@ -103,18 +109,18 @@ export function HeroSection() {
           className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-full bg-gradient-to-t from-background via-background/75 to-transparent md:hidden"
         />
 
-        <motion.div {...rise(HERO_TIMELINE.supporting)} className="max-w-[22rem] md:max-w-[17rem] xl:max-w-[21rem]">
-          <p className="glass mb-5 inline-flex items-center gap-3 rounded-full px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-secondary">
+        <motion.div {...rise(HERO_TIMELINE.supporting)} className="max-w-[22rem] md:max-w-[20rem] xl:max-w-[21rem]">
+          <Tag as="p" size="md" tone="foreground" className="mb-5 bg-background/70!">
             <span className="relative flex size-2" aria-hidden="true">
               <span className="absolute inline-flex size-full animate-[status-ping_2.4s_ease-out_infinite] rounded-full bg-accent" />
               <span className="relative inline-flex size-2 rounded-full bg-highlight" />
             </span>
             {profile.availability}
-          </p>
-          <p className="text-[13px] font-bold uppercase leading-relaxed tracking-[0.14em] text-foreground sm:text-sm">
+          </Tag>
+          <p className="pr-14 text-[13px] font-semibold uppercase leading-relaxed tracking-label-tight text-foreground sm:text-sm md:pr-0">
             {profile.tagline}
           </p>
-          <p className="mt-4 text-[15px] font-light leading-relaxed text-secondary">
+          <p className="mt-4 pr-14 text-[15px] font-normal leading-relaxed text-secondary md:pr-0">
             {profile.introduction}
           </p>
         </motion.div>

@@ -54,6 +54,7 @@ import {
   type WebGLRenderer,
 } from "three";
 import type { Band } from "@/lib/scene/bands";
+import { PALETTE, SCENE } from "@/lib/design/palette";
 import { MOODS, type Mood, type SectionKey } from "@/lib/scene/moods";
 import type { SceneQuality, SceneTier } from "@/lib/scene/quality";
 import {
@@ -335,18 +336,18 @@ export function createWorld(renderer: WebGLRenderer, quality: SceneQuality): Wor
   disposables.push(environment);
   scene.environment = environment.texture;
   scene.environmentIntensity = 1;
-  scene.fog = new Fog(0x08080d, 13, 32);
+  scene.fog = new Fog(PALETTE.obsidian, 13, 32);
 
   // ---- lights (they ride along with the camera so the lighting never changes as you scroll)
   const rig = new Group();
   scene.add(rig);
   const keyLight = new DirectionalLight(0xffffff, 2);
   keyLight.position.set(3, 4, 8);
-  const rimLeft = new DirectionalLight(0x8d4dff, 3);
+  const rimLeft = new DirectionalLight(SCENE.rimBlue, 3);
   rimLeft.position.set(-6, 2, -6);
-  const rimRight = new DirectionalLight(0x3b82ff, 3);
+  const rimRight = new DirectionalLight(SCENE.rimBlueDeep, 3);
   rimRight.position.set(6, 1, -6);
-  const hemisphere = new HemisphereLight(0x8e7bff, 0x10101c, 0.35);
+  const hemisphere = new HemisphereLight(SCENE.hemisphereSky, SCENE.hemisphereGround, 0.35);
   for (const light of [keyLight, rimLeft, rimRight]) {
     rig.add(light);
     rig.add(light.target); // aim at the rig's own centre, so the angle stays constant
@@ -366,11 +367,11 @@ export function createWorld(renderer: WebGLRenderer, quality: SceneQuality): Wor
     side: DoubleSide,
     depthWrite: false,
   } as const;
-  const glassViolet = track(new MeshPhysicalMaterial({ ...glassBase, color: 0xb9a3ff }));
-  const glassBlue = track(new MeshPhysicalMaterial({ ...glassBase, color: 0x9fc4ff }));
+  const glassIce = track(new MeshPhysicalMaterial({ ...glassBase, color: SCENE.glassIce }));
+  const glassBlue = track(new MeshPhysicalMaterial({ ...glassBase, color: SCENE.glassBlue }));
   const metal = track(
     new MeshStandardMaterial({
-      color: 0xd9d3ee,
+      color: SCENE.glassPearl,
       metalness: 1,
       roughness: 0.2,
       envMapIntensity: 1.5,
@@ -418,11 +419,11 @@ export function createWorld(renderer: WebGLRenderer, quality: SceneQuality): Wor
           edges: false,
         };
       case "glassIco":
-        return { geometry: geo.ico, material: glassViolet.clone(), role: "glass", edges: true };
+        return { geometry: geo.ico, material: glassIce.clone(), role: "glass", edges: true };
       case "glassOct":
         return { geometry: geo.oct, material: glassBlue.clone(), role: "glass", edges: true };
       case "glassDodeca":
-        return { geometry: geo.dodeca, material: glassViolet.clone(), role: "glass", edges: true };
+        return { geometry: geo.dodeca, material: glassIce.clone(), role: "glass", edges: true };
       case "glassTorus":
         return { geometry: geo.torus, material: glassBlue.clone(), role: "glass", edges: false };
       case "glassKnot":
@@ -459,7 +460,7 @@ export function createWorld(renderer: WebGLRenderer, quality: SceneQuality): Wor
       new ShaderMaterial({
         vertexShader: HALO_VERTEX,
         fragmentShader: HALO_FRAGMENT,
-        uniforms: { uColor: { value: new Color("#a66bff") }, uOpacity: { value: 0 } },
+        uniforms: { uColor: { value: new Color(SCENE.accent) }, uOpacity: { value: 0 } },
         transparent: true,
         depthWrite: false,
         blending: AdditiveBlending,
@@ -534,8 +535,8 @@ export function createWorld(renderer: WebGLRenderer, quality: SceneQuality): Wor
         uAspect: { value: 1.6 },
         uWaveA: { value: new Vector4(0, 0, 0, 0) },
         uWaveB: { value: new Vector4(0, 0, 0, 0) },
-        uColorA: { value: new Color("#c9a8ff") },
-        uColorB: { value: new Color("#8bb4ff") },
+        uColorA: { value: new Color(SCENE.dustIce) },
+        uColorB: { value: new Color(SCENE.dustBlue) },
       },
       transparent: true,
       depthWrite: false,
@@ -572,7 +573,7 @@ export function createWorld(renderer: WebGLRenderer, quality: SceneQuality): Wor
         uAspect: { value: 1.6 },
         uBurstA: { value: new Vector4(0, 0, 0, 0) },
         uBurstB: { value: new Vector4(0, 0, 0, 0) },
-        uColor: { value: new Color("#c9a8ff") },
+        uColor: { value: new Color(SCENE.dustIce) },
       },
       transparent: true,
       depthWrite: false,
@@ -597,7 +598,7 @@ export function createWorld(renderer: WebGLRenderer, quality: SceneQuality): Wor
         vertexShader: BEAM_VERTEX,
         fragmentShader: BEAM_FRAGMENT,
         uniforms: {
-          uColor: { value: new Color("#8d4dff") },
+          uColor: { value: new Color(SCENE.rimBlue) },
           uTime: { value: 0 },
           uIntensity: { value: 0 },
           uSeed: { value: spec.seed },
@@ -731,10 +732,14 @@ export function createWorld(renderer: WebGLRenderer, quality: SceneQuality): Wor
   };
   particleGeometry.setDrawRange(0, maxParticles);
 
+  /** Where the Hero starts on the page: 0 normally; lower when the engine intro sits above it. The light beams hang from here. */
+  let heroTop = 0;
+
   /** Page pixels -> world, at the page plane. */
   function layout(next: View): void {
     view = next;
     const { width, height, ppu, bands, avatar } = next;
+    heroTop = bands.find((band) => band.key === "home")?.top ?? 0;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     narrow = MathUtils.clamp(width / 1100, 0.45, 1);
@@ -783,7 +788,7 @@ export function createWorld(renderer: WebGLRenderer, quality: SceneQuality): Wor
       const depthScale = (CAMERA_DIST - z) / CAMERA_DIST;
       beam.mesh.position.set(
         (((centre + beam.spec.x * spread) - width / 2) / ppu) * depthScale,
-        -(height * 0.375) / ppu,
+        -(heroTop + height * 0.375) / ppu,
         z,
       );
       beam.mesh.scale.set(beam.spec.w * Math.max(narrow, 0.7), (height * 1.25) / ppu, 1);
@@ -921,7 +926,7 @@ export function createWorld(renderer: WebGLRenderer, quality: SceneQuality): Wor
     (uniforms.uColorA.value as Color).copy(mood.dustA);
     (uniforms.uColorB.value as Color).copy(mood.dustB);
 
-    const heroFade = 1 - smoothstep(height * 0.25, height * 0.95, scrollY);
+    const heroFade = 1 - smoothstep(height * 0.25, height * 0.95, Math.max(0, scrollY - heroTop));
     for (const beam of beams) {
       const strength = heroFade * beam.spec.strength * smoothstep(0.1, 1, intro);
       beam.mesh.visible = strength > 0.01 && !beam.mesh.userData.off;
@@ -945,12 +950,12 @@ export function createWorld(renderer: WebGLRenderer, quality: SceneQuality): Wor
  */
 function buildEnvironment(renderer: WebGLRenderer): { texture: Texture; dispose(): void } {
   const room = new Scene();
-  room.background = new Color("#05040a");
+  room.background = new Color(SCENE.roomFloor);
   const trash: Array<{ dispose(): void }> = [];
 
   const wall = new Mesh(
     new BoxGeometry(24, 24, 24),
-    new MeshBasicMaterial({ color: "#0b0916", side: BackSide }),
+    new MeshBasicMaterial({ color: SCENE.roomWall, side: BackSide }),
   );
   room.add(wall);
   trash.push(wall.geometry, wall.material as Material);
@@ -974,10 +979,10 @@ function buildEnvironment(renderer: WebGLRenderer): { texture: Texture; dispose(
     room.add(mesh);
     trash.push(geometry, material);
   };
-  panel(7, 11, "#8d4dff", 3.2, [-8, 3, -3]); // violet, left
-  panel(6, 11, "#3b82ff", 3.2, [8, 2, -4]); // electric blue, right
+  panel(7, 11, SCENE.rimBlue, 3.2, [-8, 3, -3]); // blue, left
+  panel(6, 11, SCENE.rimBlueDeep, 3.2, [8, 2, -4]); // steel blue, right
   panel(12, 1.4, "#ffffff", 4.5, [0, 9, 2]); // soft white strip on top
-  panel(9, 2.4, "#c06bff", 1.6, [0, -7, 3]); // magenta glow from below
+  panel(9, 2.4, SCENE.accent, 1.6, [0, -7, 3]); // soft blue glow from below
   panel(3.5, 3.5, "#ffe9d6", 2.6, [3, 1, 10]); // warm lamp in front
 
   const generator = new PMREMGenerator(renderer);

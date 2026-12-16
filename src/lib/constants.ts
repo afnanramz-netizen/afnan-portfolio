@@ -40,6 +40,16 @@ export const ASSETS = {
   /** Pixel size of the avatar file (keeps the layout stable while it loads). */
   avatarWidth: 904,
   avatarHeight: 1208,
+  /**
+   * The picture used ONLY in the Hero (the big portrait). The About "me" portrait keeps ASSETS.avatar above.
+   * The Hero file is the same portrait, colour-graded for the titanium palette: the violet and blue rim light is now
+   * neutral silver and the plum tint in the hair and hoodie is natural dark. Shape, face and size are unchanged.
+   * To change the Hero picture, replace this file (or point the path elsewhere) and keep width/height in step
+   * with the new file, and --avatar-ar in globals.css (width / height).
+   */
+  heroAvatar: "/images/avatar/afnan-portrait-hero.webp",
+  heroAvatarWidth: 904,
+  heroAvatarHeight: 1208,
   /** Reserved name for the future interactive 3D avatar. Nothing loads it yet. */
   avatarModel: "/models/avatar/afnan-avatar.glb",
   resume: "/resume/resume.pdf",
@@ -50,6 +60,12 @@ export const ASSETS = {
 } as const;
 
 /** The id of each page section. Sections and the navbar both read from here. */
+/**
+ * The anchor of the avatar Hero ("Hi, I'm AFNAN") when the engine intro sits above it. "home" (below) is the very top
+ * of the page: the engine when it is on, otherwise the Hero.
+ */
+export const INTRO_ID = "intro";
+
 export const SECTION_IDS = {
   home: "home",
   about: "about",

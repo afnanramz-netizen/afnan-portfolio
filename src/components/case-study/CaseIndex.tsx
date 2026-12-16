@@ -50,7 +50,7 @@ export function CaseIndex({ items }: { items: CaseIndexItem[] }) {
                 <a
                   href={`#${item.id}`}
                   aria-current={isActive ? "location" : undefined}
-                  className="group flex items-center gap-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em]"
+                  className="group flex items-center gap-3 py-1.5 text-[12px] font-semibold uppercase tracking-label"
                 >
                   <span
                     className={cn(

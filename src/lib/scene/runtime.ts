@@ -294,6 +294,12 @@ export function startScene(
     const introLinear = Math.min(time / 1.6, 1);
     const intro = 1 - Math.pow(1 - introLinear, 3);
 
+    // While the engine stage is pinned it covers the whole screen, so nothing of this background can be seen: do not
+    // draw it (the smoothing above keeps running, so it is in step when the stage lets go). Exception: the first few
+    // frames (the scene's first draw uploads everything to the graphics card) are drawn right away: the scene starts only
+    // after the engine is live, so that first draw never lands on the engine's setup or on the moment the stage lets go.
+    if (document.documentElement.dataset.engineStage === "pinned" && ready) return;
+
     // the shape under the mouse gets a gentle glow, and the pointer turns into a hand over it
     // (checked every third frame: plenty for a hover, and cheaper)
     if (frames % 3 === 0) {

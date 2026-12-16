@@ -17,14 +17,14 @@ export default function NotFound() {
         className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[50%] w-[min(90vw,48rem)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/15 blur-[140px]"
       />
       <div className="flex max-w-xl flex-col items-center gap-6">
-        <Link href="/" className="text-lg font-extrabold tracking-[0.2em] text-foreground">
+        <Link href="/" className="text-lg font-extrabold tracking-label text-foreground">
           {profile.brand}
         </Link>
         <p className="text-silver text-[clamp(5rem,22vw,11rem)] font-extrabold leading-none tracking-[-0.06em]" aria-hidden="true">
           404
         </p>
-        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">This page does not exist</h1>
-        <p className="text-base font-light leading-relaxed text-secondary">
+        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">This page does not exist</h1>
+        <p className="text-base font-normal leading-relaxed text-secondary">
           The address may be mistyped, or the page may have moved. The home page has everything on the site.
         </p>
         <div className="mt-2 flex flex-wrap items-center justify-center gap-4">

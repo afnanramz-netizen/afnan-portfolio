@@ -15,8 +15,8 @@ const BARS = Array.from({ length: 56 }, (_, i) => ({
 
 /**
  * The world behind a project's page: aviation sky and flight paths, a matte
- * showroom with a slow metallic sheen, an audio room with breathing bars, or
- * deep space. It is only CSS and one small SVG; all colours come from the
+ * showroom with a slow metallic sheen, an audio room with breathing bars,
+ * deep space, or a travel horizon with a low gold sun. It is only CSS and one small SVG; all colours come from the
  * project's theme (--cs-accent, --cs-glow, --cs-ground) set by the page.
  * Decorative, so hidden from screen readers; the motion stops for visitors who
  * ask for less.
@@ -62,6 +62,13 @@ export function ProjectAtmosphere({ kind }: { kind: AtmosphereKind }) {
               />
             ))}
           </div>
+        </>
+      )}
+
+      {kind === "travel" && (
+        <>
+          <div className="atmo-sun" />
+          <div className="atmo-orbit" />
         </>
       )}
 

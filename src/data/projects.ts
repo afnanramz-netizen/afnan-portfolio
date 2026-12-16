@@ -23,31 +23,39 @@
  *   in an address you have not checked.
  *
  * `highlights` lists only features that are really built.
+ *
+ * THE SHOWCASE ON THE HOME PAGE
+ *   `featured: true` gives a project a large full-width panel with its highlights.
+ *   A picture with a short `label` (the last word of aerotrackShot(...) and friends)
+ *   appears in the card's preview row; pictures without one stay in the marquee
+ *   and the case study only. `links.liveNote` is one honest line under the live link.
  */
 
+import { lumiCover, lumiCredits, lumiStrip } from "@/data/lumi";
 import { projectImage } from "@/lib/utils";
 import type { ImageAsset, Project } from "@/types";
 
 /** 16:10 screenshot of AUTOVÉRA's live site. All are 1600 x 1000. */
-function autoveraShot(file: string, alt: string): ImageAsset {
-  return { src: projectImage("autovera", file), alt, width: 1600, height: 1000 };
+function autoveraShot(file: string, alt: string, label?: string): ImageAsset {
+  return { src: projectImage("autovera", file), alt, width: 1600, height: 1000, label };
 }
 
 /** 16:10 screenshot of AeroTrack's live site. All are 1600 x 1000. */
-function aerotrackShot(file: string, alt: string): ImageAsset {
-  return { src: projectImage("aerotrack", file), alt, width: 1600, height: 1000 };
+function aerotrackShot(file: string, alt: string, label?: string): ImageAsset {
+  return { src: projectImage("aerotrack", file), alt, width: 1600, height: 1000, label };
 }
 
 /** 16:10 crop of a frame from the ORBIT film. All are 1600 x 1000. */
-function orbitShot(file: string, alt: string): ImageAsset {
-  return { src: projectImage("orbit", file), alt, width: 1600, height: 1000 };
+function orbitShot(file: string, alt: string, label?: string): ImageAsset {
+  return { src: projectImage("orbit", file), alt, width: 1600, height: 1000, label };
 }
 
 export const projects: Project[] = [
   {
     slug: "aerotrack",
     title: "AeroTrack",
-    category: "Aviation Technology / Flight Tracking",
+    category: "Flight Tracking Platform",
+    featured: true,
     description:
       "A flight-tracking platform designed to bring aviation information, aircraft movements and flight insights into one interactive experience.",
     highlights: [
@@ -65,21 +73,27 @@ export const projects: Project[] = [
       "OpenSky API",
     ],
     status: "live",
-    links: { live: "https://aerotrack-sn7t.onrender.com" },
+    links: {
+      live: "https://aerotrack-sn7t.onrender.com",
+      liveNote: "Runs on a free hosting plan, so the first visit can be slow to wake.",
+    },
     images: {
-      cover: aerotrackShot("home.webp","AeroTrack's live 3D globe showing thousands of tracked aircraft worldwide"),
+      cover: aerotrackShot("home.webp", "AeroTrack's live 3D globe showing thousands of tracked aircraft worldwide", "Live globe"),
       gallery: [
         aerotrackShot(
           "aircraft-detail.webp",
           "AeroTrack flight detail panel showing an aircraft's photo, route and live instrument readouts",
+          "Flight panel",
         ),
         aerotrackShot(
           "airports.webp",
           "AeroTrack Airports page with Frankfurt Airport selected, showing nearby live traffic",
+          "Airports",
         ),
         aerotrackShot(
           "statistics.webp",
           "AeroTrack Statistics dashboard with live worldwide traffic counts and charts",
+          "Statistics",
         ),
       ],
     },
@@ -88,7 +102,8 @@ export const projects: Project[] = [
   {
     slug: "autovera",
     title: "AUTOVÉRA",
-    category: "Luxury Automotive Marketplace / E-commerce",
+    category: "Luxury Automotive Marketplace",
+    featured: true,
     description:
       "A luxury automotive marketplace combining premium vehicle discovery, immersive presentation and modern digital commerce. All vehicles, prices and specifications are demo content.",
     highlights: [
@@ -112,11 +127,13 @@ export const projects: Project[] = [
       cover: autoveraShot(
         "home.webp",
         "AUTOVÉRA home page with a cinematic hero and a menu that reaches every feature",
+        "Home",
       ),
       gallery: [
         autoveraShot(
           "3d-explorer.webp",
           "AUTOVÉRA 3D explorer showing a car in real-time 3D with preset camera views",
+          "3D explorer",
         ),
         autoveraShot(
           "inventory.webp",
@@ -125,6 +142,7 @@ export const projects: Project[] = [
         autoveraShot(
           "3d-configurator.webp",
           "AUTOVÉRA 3D configurator that repaints the car live: colour, finish, wheels and interior",
+          "Configurator",
         ),
         autoveraShot(
           "featured-collection.webp",
@@ -133,10 +151,12 @@ export const projects: Project[] = [
         autoveraShot(
           "car-page.webp",
           "An AUTOVÉRA car page with a photo gallery, key figures and a test-drive booking button",
+          "Car page",
         ),
         autoveraShot(
           "compare-radar.webp",
           "AUTOVÉRA compare page with a radar chart of three cars",
+          "Compare",
         ),
         autoveraShot(
           "car-finder.webp",
@@ -165,7 +185,7 @@ export const projects: Project[] = [
   {
     slug: "sonora",
     title: "SONORA",
-    category: "Music Technology / Social Listening",
+    category: "Social Music Platform",
     description:
       "A collaborative music platform where people can create listening rooms, share music, connect with friends and build playlists together. Still in development.",
     highlights: [
@@ -185,13 +205,23 @@ export const projects: Project[] = [
     ],
     status: "in-development",
     links: {},
-    images: { gallery: [] },
+    images: {
+      // SONORA's public home page (no sign-in needed). Its signed-in screens are not captured yet.
+      cover: {
+        src: projectImage("sonora", "home.webp"),
+        alt: "SONORA's home page: three example listening rooms drawn in 3D under the line 'Every room is a world'",
+        width: 1600,
+        height: 1000,
+        label: "Home",
+      },
+      gallery: [],
+    },
     placeholder: "waveform",
   },
   {
     slug: "orbit",
     title: "ORBIT",
-    category: "Space Exploration / UI/UX Design / Motion Design",
+    category: "Space Exploration Experience",
     description:
       "A premium space-exploration UI/UX and motion-design concept that explores how futuristic interfaces can communicate space missions, planetary discoveries and astronomical information through cinematic storytelling. A 90-second film, not an application.",
     highlights: [
@@ -211,15 +241,16 @@ export const projects: Project[] = [
       cover: orbitShot(
         "home.webp",
         "ORBIT home screen: a photographic Earth behind a glass interface with exploration stats, a featured discovery, an upcoming mission and featured planets",
+        "Home",
       ),
       gallery: [
         orbitShot("opening-earth.webp", "ORBIT opening: the tagline 'Explore Beyond what you know' over a photographic Earth with a sunrise on the limb"),
         orbitShot("solar-system.webp", "ORBIT solar system explorer: the Sun and eight planets on drawn orbits with a planet index and a distance ruler"),
         orbitShot("solar-system-saturn.webp", "ORBIT solar system explorer with Saturn selected: targeting reticle and a panel of facts"),
-        orbitShot("planet-earth.webp", "ORBIT planet page for Earth with key facts and an atmosphere composition chart"),
-        orbitShot("planet-mars.webp", "ORBIT planet page for Mars with key facts and a surface temperature range"),
-        orbitShot("planet-saturn.webp", "ORBIT planet page for Saturn with its rings casting a shadow on the globe, key facts and a ring-structure diagram"),
-        orbitShot("planet-jupiter.webp", "ORBIT planet page for Jupiter with key facts and a surface gravity comparison"),
+        orbitShot("planet-earth.webp", "ORBIT planet page for Earth with key facts and an atmosphere composition chart", "Earth"),
+        orbitShot("planet-mars.webp", "ORBIT planet page for Mars with key facts and a surface temperature range", "Mars"),
+        orbitShot("planet-saturn.webp", "ORBIT planet page for Saturn with its rings casting a shadow on the globe, key facts and a ring-structure diagram", "Saturn"),
+        orbitShot("planet-jupiter.webp", "ORBIT planet page for Jupiter with key facts and a surface gravity comparison", "Jupiter"),
         orbitShot("missions.webp", "ORBIT missions screen: a 3D spacecraft with callouts, mission cards, a launch countdown and a mission profile (illustrative mission)"),
         orbitShot("satellite-tracking.webp", "ORBIT satellite tracking over a night-side Earth with orbit paths, a coverage footprint, telemetry and a ground-track map (simulated)"),
         orbitShot("discoveries-pillars.webp", "ORBIT discoveries: an editorial spread with a Hubble image of the Pillars of Creation, facts and a thumbnail rail"),
@@ -247,6 +278,26 @@ export const projects: Project[] = [
         modified: true,
       },
     ],
+  },
+  {
+    slug: "lumi",
+    title: "LUMI",
+    category: "Premium Travel Experience",
+    description:
+      "A cinematic UI/UX concept for a fictional premium travel app: from discovering a destination to a confirmed booking, presented as a product film. A concept, not a working app.",
+    highlights: [
+      "Six designed screens: Home, Explore, Destination, Hotel, Booking and Confirmation",
+      "A 45-second product film built in code",
+      "Its own mark, colours and typography",
+    ],
+    technologies: ["Remotion", "React", "TypeScript", "CSS 3D"],
+    status: "concept",
+    // No live app exists. The film plays (silently) on the case study itself; the repository is deliberately not linked.
+    links: { film: "/projects/lumi#film" },
+    // `gallery` is what the moving strip shows: landscape pictures, so tall phone screens are never cropped.
+    images: { cover: lumiCover, gallery: lumiStrip },
+    placeholder: "radar",
+    credits: lumiCredits,
   },
 ];
 

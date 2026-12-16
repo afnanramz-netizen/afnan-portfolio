@@ -49,11 +49,11 @@ export function SectionIndicator() {
                   aria-label={`Go to ${LABELS[key]}`}
                   // Only the dot itself reacts to the mouse: the name next to it is invisible until you
                   // hover or focus, and must never swallow clicks meant for the page behind it.
-                  className="group pointer-events-none flex items-center justify-end gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-highlight"
+                  className="group pointer-events-none flex items-center justify-end gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                   <span
                     className={cn(
-                      "text-[11px] font-semibold uppercase tracking-[0.22em] transition-[opacity,transform,color] duration-500",
+                      "rounded-full bg-background/60 px-3 py-1 text-[12px] font-semibold uppercase tracking-label transition-[opacity,transform,color] duration-500 [text-shadow:0_0_10px_var(--background),0_0_3px_var(--background)]",
                       "group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:opacity-100",
                       isActive
                         ? "translate-x-0 text-foreground opacity-0 min-[1700px]:opacity-100"
