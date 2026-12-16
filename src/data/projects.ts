@@ -141,7 +141,7 @@ export const projects: Project[] = [
         ),
         autoveraShot(
           "3d-configurator.webp",
-          "AUTOVÉRA 3D configurator that repaints the car live: colour, finish, wheels and interior",
+          "AUTOVÉRA 3D configurator that repaints the car live: paint colour and finish, wheel colour and interior",
           "Configurator",
         ),
         autoveraShot(
@@ -150,7 +150,7 @@ export const projects: Project[] = [
         ),
         autoveraShot(
           "car-page.webp",
-          "An AUTOVÉRA car page with a photo gallery, key figures and a test-drive booking button",
+          "An AUTOVÉRA car page with a photo gallery, key figures and a test-drive request button",
           "Car page",
         ),
         autoveraShot(
@@ -176,6 +176,25 @@ export const projects: Project[] = [
         author: "jkazulyblanco",
         sourceUrl:
           "https://sketchfab.com/3d-models/lamborghini-huracan-dc5d8c922ada44cc87d4bd4f7d147929",
+        license: "CC BY 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+        modified: true,
+      },
+    ],
+    // The 3D models in the pictures that only the case study shows (its 3D compare picture).
+    caseStudyCredits: [
+      {
+        work: "Ferrari 488GTB 2015",
+        author: "Jayakrishnan Marath",
+        sourceUrl: "https://sketchfab.com/3d-models/ferrari-488gtb-2015-f523b51c1c4a4a8d8b04773aa54efde9",
+        license: "CC BY 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+        modified: true,
+      },
+      {
+        work: "AMG Merc GT",
+        author: "KrystofKlestil",
+        sourceUrl: "https://sketchfab.com/3d-models/amg-merc-gt-a100d545462848549dfb707764e697a4",
         license: "CC BY 4.0",
         licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
         modified: true,

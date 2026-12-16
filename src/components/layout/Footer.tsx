@@ -13,7 +13,7 @@ import { COPYRIGHT_YEAR, NAV_LINKS, SECTION_IDS } from "@/lib/constants";
  */
 export function Footer() {
   const credits = projects.flatMap((project) =>
-    (project.credits ?? []).map((credit) => ({ project: project.title, credit })),
+    [...(project.credits ?? []), ...(project.caseStudyCredits ?? [])].map((credit) => ({ project: project.title, credit })),
   );
 
   return (

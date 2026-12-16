@@ -8,11 +8,11 @@ import { LumiMark } from "@/components/case-study/LumiMark";
 import { NextProject } from "@/components/case-study/NextProject";
 import { PhotoCredit } from "@/components/case-study/PhotoCredit";
 import { ScreenGallery } from "@/components/case-study/ScreenGallery";
-import { Tag } from "@/components/ui/Tag";
 import { getPosition } from "@/lib/projects";
 import { padNumber } from "@/lib/utils";
 import type { Project } from "@/types";
 import type { ConceptCaseStudy } from "@/types/case-study";
+import { ChallengeList, JourneyFlow, PlanningBlock, SectionJump, TechRoles } from "@/components/case-study/StorySections";
 
 const SECTIONS = [
   { id: "overview", label: "Overview" },
@@ -23,6 +23,7 @@ const SECTIONS = [
   { id: "film", label: "The film" },
   { id: "design", label: "Design" },
   { id: "tools", label: "Tools" },
+  { id: "challenges", label: "Challenges" },
   { id: "outcome", label: "Outcome" },
 ];
 
@@ -43,6 +44,7 @@ export function ConceptCaseStudyView({ project, study }: { project: Project; stu
         mark={<LumiMark className="size-16 md:size-20" />}
         coverNote={study.coverNote}
       />
+      <SectionJump items={SECTIONS} />
 
       <div className="px-5 sm:px-8 md:px-12 lg:px-16">
         <div className="mx-auto max-w-[1500px]">
@@ -102,6 +104,7 @@ export function ConceptCaseStudyView({ project, study }: { project: Project; stu
           </CaseSection>
 
           <CaseSection id="features" number="03" label="Features" title="Six screens, one trip">
+            <JourneyFlow steps={[0, 1, 3, 5, 7, 9].map((i) => ({ image: study.screens[i].image, title: study.features[[0, 1, 3, 5, 7, 9].indexOf(i)].title }))} />
             <ol className="grid gap-x-10 md:grid-cols-2 lg:grid-cols-3">
               {study.features.map((feature, i) => (
                 <li key={feature.title} className="border-t border-line py-6">
@@ -114,7 +117,10 @@ export function ConceptCaseStudyView({ project, study }: { project: Project; stu
             <p className="mt-6 max-w-2xl text-[14px] leading-relaxed text-muted">{study.featuresNote}</p>
           </CaseSection>
 
-          <CaseSection id="process" number="04" label="UI/UX design process" title="From brief to storyboard">
+          <CaseSection id="process" number="04" label="Research, planning and design process" title="From brief to storyboard">
+            <div className="mb-14 md:mb-20">
+              <PlanningBlock planning={study.planning} />
+            </div>
             <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
               {study.process.map((step, i) => (
                 <li key={step.title} className="border-t pt-4" style={{ borderColor: "color-mix(in srgb, var(--cs-accent) 45%, transparent)" }}>
@@ -207,25 +213,14 @@ export function ConceptCaseStudyView({ project, study }: { project: Project; stu
           </CaseSection>
 
           <CaseSection id="tools" number="08" label="Technology" title="What it was made with">
-            <dl className="grid gap-x-10 gap-y-8 md:grid-cols-3">
-              {study.stack.map((group) => (
-                <div key={group.label} className="border-t border-line pt-4">
-                  <dt className="text-[12px] font-semibold uppercase tracking-label text-secondary">{group.label}</dt>
-                  <dd className="mt-4">
-                    <ul className="flex flex-wrap gap-2">
-                      {group.items.map((item) => (
-                        <Tag as="li" variant="text" tone="foreground" key={item} className="px-3.5 py-1.5 leading-snug">
-                          {item}
-                        </Tag>
-                      ))}
-                    </ul>
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <TechRoles items={study.techRoles} />
           </CaseSection>
 
-          <CaseSection id="outcome" number="09" label="Outcome and deliverables" title="What was delivered">
+          <CaseSection id="challenges" number="09" label="Challenges and solutions" title="What went wrong, and what was done">
+            <ChallengeList items={study.challenges} />
+          </CaseSection>
+
+          <CaseSection id="outcome" number="10" label="Outcome and deliverables" title="What was delivered">
             <ul className="grid gap-x-10 md:grid-cols-2">
               {study.deliverables.map((item) => (
                 <li key={item} className="border-t border-line py-4 text-[16px] leading-relaxed text-foreground/90">

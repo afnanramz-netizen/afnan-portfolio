@@ -28,9 +28,9 @@ export function NextProject({ current }: { current: string }) {
         transitionTypes={["nav-forward"]}
         data-cursor="label"
         data-cursor-label="EXPLORE"
-        className="group relative mt-6 grid overflow-hidden rounded-card border border-line bg-elevated/70 transition-[border-color] duration-500 hover:border-line-strong md:grid-cols-12 lg:rounded-surface"
+        className="group relative mt-6 grid overflow-hidden rounded-card border border-line bg-elevated/70 transition-[border-color] duration-500 hover:border-line-strong lg:grid-cols-12 lg:rounded-surface"
       >
-        <div className="flex flex-col justify-between gap-12 p-7 sm:p-10 md:col-span-6 lg:p-14">
+        <div className="flex flex-col justify-between gap-12 p-7 sm:p-10 lg:col-span-6 lg:p-14">
           <p className="text-[12px] font-semibold uppercase tracking-label text-secondary">
             Next project · {padNumber(nextIndex + 1)} / {padNumber(projects.length)}
           </p>
@@ -50,14 +50,14 @@ export function NextProject({ current }: { current: string }) {
           </div>
         </div>
         <ViewTransition name={`cover-${next.slug}`} share="morph" default="none">
-          <div className="skeleton relative aspect-[16/10] overflow-hidden md:col-span-6 md:aspect-auto md:min-h-[22rem]">
+          <div className="skeleton relative aspect-[16/10] overflow-hidden lg:col-span-6 lg:aspect-auto lg:min-h-[22rem]">
             {cover ? (
               <Image
                 src={cover.src}
                 alt=""
                 width={cover.width}
                 height={cover.height}
-                sizes="(min-width: 768px) 46vw, 92vw"
+                sizes="(min-width: 1024px) 46vw, 92vw"
                 className="size-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-[1.04]"
               />
             ) : (
@@ -72,7 +72,7 @@ export function NextProject({ current }: { current: string }) {
         <Link
           href={projectPath(previous.slug)}
           transitionTypes={["nav-back"]}
-          className="group inline-flex min-h-8 items-center gap-3 text-[12px] font-semibold uppercase tracking-label text-secondary transition-colors hover:text-foreground"
+          className="group inline-flex min-h-11 items-center gap-3 text-[12px] font-semibold uppercase tracking-label text-secondary transition-colors hover:text-foreground"
         >
           <svg viewBox="0 0 16 16" className="size-4 transition-transform duration-300 group-hover:-translate-x-1" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M13 8H3M7 4L3 8l4 4" />

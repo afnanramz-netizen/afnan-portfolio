@@ -103,6 +103,8 @@ export type Project = {
   /** A featured project gets a large full-width panel in the showcase, with its highlights listed. */
   featured?: boolean;
   credits?: ProjectCredit[];
+  /** Credits for pictures that appear only on the case-study page. Listed there and in the footer, not on the home page card. */
+  caseStudyCredits?: ProjectCredit[];
 };
 
 /** A group of skills, e.g. "Frontend". Edited in src/data/skills.ts. */

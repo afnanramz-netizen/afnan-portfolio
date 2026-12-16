@@ -1,6 +1,6 @@
 # Development progress: AFNAN portfolio
 
-Last updated: 2026-12-15. Real numbers only: everything below was measured or tested, and what was **not** tested is listed under each phase.
+Last updated: 2026-12-16. Real numbers only: everything below was measured or tested, and what was **not** tested is listed under each phase.
 
 ## Phases
 
@@ -13,6 +13,43 @@ Last updated: 2026-12-15. Real numbers only: everything below was measured or te
 | 4 | Projects showcase and four case-study pages (AeroTrack, AUTOVÉRA, SONORA, ORBIT) | Done, live, **approved 2026-12-15** |
 | 5 | Advanced interactions: copper cursor, magnetic buttons, mobile menu, scroll reveals, page transitions | Done, live (pushed 2026-12-15). **Not yet approved by you.** |
 | 6 | Professional optimization (this file, below) | **COMPLETED and APPROVED by you on 2026-12-15.** Not yet committed, pushed or deployed (waiting for your OK to push). |
+| Stages 6.3 to 6.7 | Jet-engine landing, titanium design system, LUMI case study, projects showcase | Live since 2026-12-16 (commit `7278ac3`). Their reports are kept outside this repository, in the `stage-6-audit` folder. |
+| Stage 6.8 | Detailed case studies for all five projects (section below) | **Built and tested locally on 2026-12-16. Not committed, not pushed, not deployed.** Waiting for approval of the build. |
+
+## Stage 6.8: Detailed case studies: built and tested locally (2026-12-16)
+
+Not live. At the time of writing the changes are uncommitted in the working tree and `main` is still `7278ac3`.
+
+### What changed
+- All five case-study pages (`/projects/aerotrack`, `autovera`, `sonora`, `orbit`, `lumi`) gained: a "research and planning" section that says what was written down and where there is no research document; the project’s own colours and type; what each tool does; challenges and what was done, each with its source; a jump list under the top block; "My role" and "Built with" in the top block.
+- One diagram per project that belongs only to it: AeroTrack’s request path, AUTOVÉRA’s car-finder weights, SONORA’s phase timeline, ORBIT’s scene bar drawn to scale, LUMI’s journey.
+- Thirteen new real pictures: seven of AeroTrack (captured signed out from its public live site) and six of AUTOVÉRA (from its own screenshot folder). The Ferrari and Mercedes 3D models in AUTOVÉRA’s compare picture are credited beside it, in the page’s credit list and in the footer.
+- Search title and description per case study (descriptions 140 to 158 characters, were 190 to 282).
+- Links and buttons on these pages made 44 px tall; the next-project picture is no longer cropped at tablet width; gallery and film pictures are served at their full width.
+- The LUMI film is unchanged: the silent copy.
+
+### Where the content lives
+- Words and pictures: `src/data/case-studies.ts`. Shapes: `src/types/case-study.ts`.
+- New building blocks: `src/components/case-study/StorySections.tsx`.
+- A picture listed in `src/data/projects.ts` also joins the home page’s moving strip. Pictures meant only for a case study go in that study’s `extraShots`, and credits for them in the project’s `caseStudyCredits`.
+
+### Measured (Chrome on a Mac, production build, five pages at 1920, 1440, 1280, 768, 390 and 375 px)
+- 30 page loads: 0 with sideways scrolling, text under 12 px, a missing picture description, a cropped picture, a console error or video loaded before play. On the live build 25 of the 30 had at least one such fault.
+- Tap targets under 44 px at widths below 1920: 0 (were 145). At 1920 the side-index dots remain 30 px, 10 or 11 per page.
+- Colour contrast in the changed sections: 2,056 pieces of text, lowest 5.56:1.
+- Reduce motion: no hidden text. Keyboard: no tab stop without a focus ring.
+- The home page has the same pictures, cards and words as the live site; only the footer gains two credit lines.
+- Earlier tests re-run and passing: Stage 6.7 gallery 40/40 and top block 13/13, Stage 6.7A LUMI 40/40 and picture strip 24/24.
+- Type check, lint and production build pass.
+
+### Not tested
+- A real phone or tablet, Safari, Firefox, a screen reader. Lighthouse was not re-run. Nothing was checked on the live site because nothing was published.
+
+### Known limits
+- On the three software pages the first screenshot arrives about five screens down on a laptop.
+- The pages are 15 to 18 screens long on a laptop and 22 to 26 on a phone.
+- SONORA has one picture; its signed-in screens are not pictured.
+- AeroTrack’s account features were not opened; its "installable" feature was not tried on a real phone.
 
 ## Phase 6: Professional Optimization: COMPLETED (approved 2026-12-15)
 

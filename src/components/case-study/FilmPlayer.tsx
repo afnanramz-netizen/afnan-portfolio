@@ -66,7 +66,7 @@ export function FilmPlayer({ video, name }: { video: FilmVideo; name: string }) 
               src={video.poster.src}
               alt={video.poster.alt}
               fill
-              sizes="(min-width: 1280px) 1100px, 92vw"
+              sizes="(min-width: 1600px) 1500px, 92vw"
               className="object-cover"
             />
             <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
@@ -104,7 +104,7 @@ export function FilmPlayer({ video, name }: { video: FilmVideo; name: string }) 
                 type="button"
                 onClick={() => play(chapter.seconds)}
                 className={cn(
-                  "glass inline-flex items-center gap-2 rounded-full px-4 py-2 text-[12px] font-semibold text-secondary transition-colors hover:text-foreground",
+                  "glass inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-2 text-[12px] font-semibold text-secondary transition-colors hover:text-foreground",
                 )}
               >
                 <span className="tabular-nums text-muted">{clock(chapter.seconds)}</span>

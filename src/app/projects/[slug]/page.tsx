@@ -25,8 +25,8 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   const study = getCaseStudy(slug);
   if (!project || !study) return { title: "Project not found" };
 
-  const title = `${project.title}: case study`;
-  const description = `${study.tagline} ${project.description}`;
+  const title = `${project.title}: ${project.category} case study`;
+  const description = study.metaDescription;
   // The share picture for each page comes from opengraph-image.tsx / twitter-image.tsx next to this file.
   return {
     title,
@@ -38,10 +38,10 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
       siteName: SITE.name,
       locale: "en_US",
       title,
-      description: project.description,
+      description,
       authors: [SITE.name],
     },
-    twitter: { card: "summary_large_image", title, description: project.description },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 

@@ -95,8 +95,7 @@ export function Gallery({ shots, label = "Project gallery" }: { shots: GallerySh
                 alt={shot.image.alt}
                 width={shot.image.width}
                 height={shot.image.height}
-                sizes="(min-width: 1280px) 1100px, 92vw"
-                priority={index === 0}
+                sizes="(min-width: 1600px) 1500px, 92vw"
                 className="size-full object-cover"
               />
             </motion.div>

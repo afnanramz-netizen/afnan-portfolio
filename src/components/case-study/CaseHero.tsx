@@ -77,7 +77,7 @@ export function CaseHero({
             <Link
               href="/#projects"
               transitionTypes={["nav-back"]}
-              className="group inline-flex items-center gap-3 py-2 text-[12px] font-semibold uppercase tracking-label text-secondary transition-colors hover:text-foreground"
+              className="group inline-flex min-h-11 items-center gap-3 py-2 text-[12px] font-semibold uppercase tracking-label text-secondary transition-colors hover:text-foreground"
             >
               <svg viewBox="0 0 16 16" className="size-4 transition-transform duration-300 group-hover:-translate-x-1" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M13 8H3M7 4L3 8l4 4" />
@@ -110,7 +110,7 @@ export function CaseHero({
             {study.tagline}
           </motion.p>
 
-          <motion.dl {...rise(0.3)} className="mt-9 grid max-w-lg grid-cols-2 gap-x-8 gap-y-5">
+          <motion.dl {...rise(0.3)} className="mt-9 grid max-w-xl grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-3">
             {study.facts.map((fact) => (
               <div key={fact.label} className="border-t border-line pt-3">
                 <dt className="text-[12px] font-semibold uppercase tracking-label text-muted">{fact.label}</dt>
@@ -137,7 +137,7 @@ export function CaseHero({
             )}
             <a
               href={`#${jumpTo.id}`}
-              className="inline-flex min-h-6 items-center text-[12px] font-semibold uppercase tracking-label text-secondary underline decoration-line-strong underline-offset-4 transition-colors hover:text-foreground"
+              className="inline-flex min-h-11 items-center text-[12px] font-semibold uppercase tracking-label text-secondary underline decoration-line-strong underline-offset-4 transition-colors hover:text-foreground"
             >
               {jumpTo.label}
             </a>

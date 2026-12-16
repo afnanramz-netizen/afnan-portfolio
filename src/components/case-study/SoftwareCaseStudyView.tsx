@@ -4,34 +4,46 @@ import { CaseIndex } from "@/components/case-study/CaseIndex";
 import { CaseSection, GlassPanel } from "@/components/case-study/CaseSection";
 import { Gallery, GalleryPlaceholder, type GalleryShot } from "@/components/case-study/Gallery";
 import { NextProject } from "@/components/case-study/NextProject";
+import { ScreenGallery } from "@/components/case-study/ScreenGallery";
 import { StatusBadge, StatusLegend } from "@/components/case-study/StatusBadge";
+import { ChallengeList, DesignSystemBlock, PlanningBlock, SectionJump, SignatureBlock, Spotlights, TechRoles } from "@/components/case-study/StorySections";
 import { Button } from "@/components/ui/Button";
 import { getPosition } from "@/lib/projects";
 import { padNumber } from "@/lib/utils";
 import type { Project } from "@/types";
 import type { SoftwareCaseStudy } from "@/types/case-study";
-import { Tag } from "@/components/ui/Tag";
 
 const SECTIONS = [
   { id: "overview", label: "Overview" },
   { id: "problem", label: "Goals" },
   { id: "role", label: "My role" },
-  { id: "approach", label: "Approach" },
+  { id: "planning", label: "Planning" },
+  { id: "design", label: "Design" },
   { id: "features", label: "Features" },
-  { id: "stack", label: "Stack" },
   { id: "gallery", label: "Gallery" },
-  { id: "outcomes", label: "Outcomes" },
+  { id: "technology", label: "Technology" },
+  { id: "challenges", label: "Challenges" },
+  { id: "outcomes", label: "Outcome" },
 ];
 
 /**
- * The layout for AeroTrack, AUTOVÉRA and SONORA: hero, overview, problem and
- * objectives, role, approach, features, stack, gallery, outcomes and learnings,
- * then the next project. All of the words come from src/data/case-studies.ts.
+ * The layout for AeroTrack, AUTOVÉRA and SONORA: hero, overview, problem and objectives, role, research and
+ * planning, the project's own design system, features told with their screenshots, the gallery, development and
+ * technology (with the one diagram that belongs to this project), challenges and solutions, the outcome, then the
+ * next project. All of the words come from src/data/case-studies.ts.
  */
 export function SoftwareCaseStudyView({ project, study }: { project: Project; study: SoftwareCaseStudy }) {
-  const shots: GalleryShot[] = [project.images.cover, ...project.images.gallery]
-    .filter((image): image is NonNullable<typeof image> => Boolean(image))
-    .map((image, i) => ({ image, caption: study.galleryCaptions[i] ?? image.alt }));
+  const shots: GalleryShot[] = [
+    ...[project.images.cover, ...project.images.gallery]
+      .filter((image): image is NonNullable<typeof image> => Boolean(image))
+      .map((image, i) => ({ image, caption: study.galleryCaptions[i] ?? image.alt })),
+    // Pictures that only the case study shows.
+    ...(study.extraShots ?? []),
+  ];
+  // The project's own credits, then those for pictures that only this page shows.
+  const credits = [...(project.credits ?? []), ...(project.caseStudyCredits ?? [])];
+  // A project with one real picture shows it once, large, under Features, and says plainly under Screens why there are no more.
+  const onePicture = shots.length === 1;
   // Labels are only shown when features really differ in how real they are.
   const showStatus = study.features.some((feature) => feature.status !== "built");
 
@@ -39,6 +51,7 @@ export function SoftwareCaseStudyView({ project, study }: { project: Project; st
     <>
       <CaseIndex items={SECTIONS} />
       <CaseHero project={project} study={study} position={getPosition(project.slug)} jumpTo={{ id: "features", label: "Jump to the features" }} />
+      <SectionJump items={SECTIONS} />
 
       <div className="px-5 sm:px-8 md:px-12 lg:px-16">
         <div className="mx-auto max-w-[1500px]">
@@ -105,25 +118,22 @@ export function SoftwareCaseStudyView({ project, study }: { project: Project; st
             </GlassPanel>
           </CaseSection>
 
-          <CaseSection id="approach" number="04" label="Design and development approach" title="How it was built">
-            <ol className="grid gap-5 md:grid-cols-2">
-              {study.approach.map((step, i) => (
-                <li key={step.title}>
-                  <FadeIn delay={(i % 2) * 0.08} className="h-full">
-                    <GlassPanel className="h-full">
-                      <p aria-hidden="true" className="text-[12px] font-semibold tabular-nums" style={{ color: "var(--cs-accent)" }}>
-                        {padNumber(i + 1)}
-                      </p>
-                      <h3 className="mt-3 text-xl font-semibold tracking-tight text-foreground">{step.title}</h3>
-                      <p className="mt-3 text-[15px] leading-relaxed text-secondary">{step.text}</p>
-                    </GlassPanel>
-                  </FadeIn>
-                </li>
-              ))}
-            </ol>
+          <CaseSection id="planning" number="04" label="Research and planning" title="What was written down first">
+            <PlanningBlock planning={study.planning} />
           </CaseSection>
 
-          <CaseSection id="features" number="05" label="Key features" title="What it does">
+          <CaseSection id="design" number="05" label="Design system" title="Its own colours and type">
+            <DesignSystemBlock system={study.designSystem} />
+          </CaseSection>
+
+          <CaseSection id="features" number="06" label="Features and functionality" title="What it does">
+            {onePicture ? (
+              <div className="mb-16 md:mb-24">
+                <Gallery shots={shots} label={`${project.title} gallery`} />
+              </div>
+            ) : (
+              <Spotlights items={study.spotlights} variant={study.spotlightStyle} name={project.title} />
+            )}
             {showStatus ? (
               <div className="mb-10">
                 <StatusLegend />
@@ -151,34 +161,61 @@ export function SoftwareCaseStudyView({ project, study }: { project: Project; st
             )}
           </CaseSection>
 
-          <CaseSection id="stack" number="06" label="Technology stack" title="What it is made with">
-            <dl className="grid gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
-              {study.stack.map((group) => (
-                <div key={group.label} className="border-t border-line pt-4">
-                  <dt className="text-[12px] font-semibold uppercase tracking-label text-secondary">{group.label}</dt>
-                  <dd className="mt-4">
-                    <ul className="flex flex-wrap gap-2">
-                      {group.items.map((item) => (
-                        <Tag as="li" variant="text" tone="foreground" key={item} className="px-3.5 py-1.5 leading-snug">
-                          {item}
-                        </Tag>
-                      ))}
-                    </ul>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </CaseSection>
-
-          <CaseSection id="gallery" number="07" label="Project gallery" title="Screens">
-            {shots.length > 0 ? (
+          <CaseSection id="gallery" number="07" label="Screenshots" title="Screens">
+            {onePicture ? (
+              <p className="max-w-3xl text-[15px] leading-relaxed text-secondary">
+                {project.title} has one picture that can be shown publicly so far. It is{" "}
+                <a href="#features" className="font-semibold text-foreground underline decoration-[var(--cs-accent)] underline-offset-4">
+                  above, under Features
+                </a>
+                , and opens full screen there.
+              </p>
+            ) : shots.length > 0 ? (
               <Gallery shots={shots} label={`${project.title} gallery`} />
             ) : (
               <GalleryPlaceholder text={study.galleryPlaceholder ?? "Screenshots are not on this page yet."} />
             )}
+            {study.phoneScreens && study.phoneScreens.length > 0 && (
+              <div className="mt-16 md:mt-24">
+                <h3 className="mb-8 text-[12px] font-semibold uppercase tracking-label text-secondary">On a phone</h3>
+                <div className="max-w-4xl">
+                  <ScreenGallery screens={study.phoneScreens} label={`${project.title} phone screens`} />
+                </div>
+              </div>
+            )}
+            {study.galleryNote && (
+              <p role="note" className="mt-8 max-w-3xl border-l-2 pl-5 text-[14.5px] leading-relaxed text-secondary" style={{ borderColor: "var(--cs-accent)" }}>
+                {study.galleryNote}
+              </p>
+            )}
           </CaseSection>
 
-          <CaseSection id="outcomes" number="08" label="Outcomes and learnings" title="Where it stands, and what I took from it">
+          <CaseSection id="technology" number="08" label="Development and technology" title="How it was built">
+            <SignatureBlock signature={study.signature} />
+            <ol className="grid gap-5 md:grid-cols-2">
+              {study.approach.map((step, i) => (
+                <li key={step.title}>
+                  <FadeIn delay={(i % 2) * 0.08} className="h-full">
+                    <GlassPanel className="h-full">
+                      <p aria-hidden="true" className="text-[12px] font-semibold tabular-nums" style={{ color: "var(--cs-accent)" }}>
+                        {padNumber(i + 1)}
+                      </p>
+                      <h3 className="mt-3 text-xl font-semibold tracking-tight text-foreground">{step.title}</h3>
+                      <p className="mt-3 text-[15px] leading-relaxed text-secondary">{step.text}</p>
+                    </GlassPanel>
+                  </FadeIn>
+                </li>
+              ))}
+            </ol>
+            <h3 className="mb-6 mt-16 text-[12px] font-semibold uppercase tracking-label text-secondary">What each technology does here</h3>
+            <TechRoles items={study.techRoles} />
+          </CaseSection>
+
+          <CaseSection id="challenges" number="09" label="Challenges and solutions" title="What went wrong, and what was done">
+            <ChallengeList items={study.challenges} />
+          </CaseSection>
+
+          <CaseSection id="outcomes" number="10" label="Outcome" title="Where it stands, and what I took from it">
             <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
               <div>
                 <h3 className="text-[12px] font-semibold uppercase tracking-label text-secondary">Where it stands</h3>
@@ -209,9 +246,9 @@ export function SoftwareCaseStudyView({ project, study }: { project: Project; st
                 )}
               </div>
             </div>
-            {project.credits && project.credits.length > 0 && (
+            {credits.length > 0 && (
               <ul className="mt-12 space-y-1 text-[12px] leading-relaxed text-muted" aria-label="Image credits">
-                {project.credits.map((credit) => (
+                {credits.map((credit) => (
                   <li key={credit.work}>
                     {credit.kind ?? "3D model"} “{credit.work}” by {credit.author} ({credit.license}
                     {credit.modified ? ", modified" : ""}),{" "}

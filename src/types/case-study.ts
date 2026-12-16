@@ -6,7 +6,7 @@
  * is checked against them, so a missing field fails the build.
  */
 
-import type { ImageAsset } from "@/types";
+import type { ImageAsset, ProjectCredit } from "@/types";
 
 /** Which painted-with-CSS atmosphere sits behind a project's page. */
 export type AtmosphereKind = "aviation" | "automotive" | "audio" | "space" | "travel";
@@ -44,8 +44,42 @@ export type RoleInfo = {
 
 export type StackGroup = { label: string; items: string[] };
 
+/** One technology and the job it actually does in this project. */
+export type TechRole = { name: string; role: string };
+
+/** Something written down before or during the build, and the record it comes from. */
+export type PlanningItem = { title: string; text: string; record: string };
+
+export type Planning = {
+  /** One or two sentences: how this project was planned. */
+  summary: string;
+  items: PlanningItem[];
+  /** Said plainly: what was not done, or not written down. */
+  notDone: string;
+};
+
+/** A problem met while building, how it was dealt with, and the record that supports both. */
+export type Challenge = { problem: string; solution: string; record: string };
+
+/** One of a software project’s own colours. */
+export type Tone = { name: string; hex: string; use: string };
+
+/** A software project’s own look: its real colours and typefaces, read from its code. */
+export type DesignSystem = { note: string; palette: Tone[]; type: { name: string; role: string }[] };
+
+/** The one diagram that belongs to a single project. Every figure in it comes from that project’s records. */
+export type Signature =
+  | { kind: "data-path"; title: string; note: string; steps: { name: string; where: string; points: string[] }[] }
+  | { kind: "weights"; title: string; note: string; rows: { name: string; before: number; after: number }[] }
+  | { kind: "timeline"; title: string; note: string; rows: { label: string; title: string; status: string; text: string }[] };
+
+/** A feature told with its own screenshot. */
+export type Spotlight = { image: ImageAsset; title: string; text: string; /** 3D models by other makers visible in the picture. */ credits?: ProjectCredit[] };
+
 type CaseStudyBase = {
   slug: string;
+  /** For search engines and link previews: one plain sentence, 160 characters at most. */
+  metaDescription: string;
   /** One line under the title in the hero. */
   tagline: string;
   theme: CaseTheme;
@@ -56,6 +90,11 @@ type CaseStudyBase = {
   objectives: string[];
   role: RoleInfo;
   stack: StackGroup[];
+  /** What each main technology does here. Shown instead of a bare list of names. */
+  techRoles: TechRole[];
+  planning: Planning;
+  /** Only problems and fixes that the project’s own records support. */
+  challenges: Challenge[];
   learnings: string[];
 };
 
@@ -72,6 +111,21 @@ export type SoftwareCaseStudy = CaseStudyBase & {
   galleryCaptions: string[];
   /** Text of the labelled placeholder shown while there are no screenshots. */
   galleryPlaceholder?: string;
+  /** Said under Screens when some screens are not pictured, and why. */
+  galleryNote?: string;
+  /**
+   * Gallery pictures that belong to the case study only. They are kept out of src/data/projects.ts on purpose:
+   * every picture listed there also joins the home page's moving strip.
+   */
+  extraShots?: { image: ImageAsset; caption: string }[];
+  designSystem: DesignSystem;
+  signature: Signature;
+  /** Key features shown large with their own screenshot. */
+  spotlights: Spotlight[];
+  /** How the spotlights are laid out, so the three software pages do not look alike. */
+  spotlightStyle: "console" | "lookbook" | "stage";
+  /** Phone-size screenshots, shown as their own row. */
+  phoneScreens?: { image: ImageAsset; title: string; text: string }[];
 };
 
 export type Swatch = { name: string; hex: string; use: string; share: string };
@@ -79,6 +133,8 @@ export type Swatch = { name: string; hex: string; use: string; share: string };
 /** ORBIT: a design and motion film, so it has its own shape. */
 export type FilmCaseStudy = CaseStudyBase & {
   kind: "film";
+  /** Where the film stands: what is published, and what is not. */
+  outcomes: string[];
   /** Said at the top of the page: what ORBIT is and is not. */
   honesty: string;
   direction: {

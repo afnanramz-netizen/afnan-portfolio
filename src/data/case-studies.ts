@@ -16,11 +16,24 @@
 
 import { lumiFilm, lumiScreens, lumiStoryboard } from "@/data/lumi";
 import { projectImage } from "@/lib/utils";
-import type { ImageAsset } from "@/types";
+import type { ImageAsset, ProjectCredit } from "@/types";
 import type { CaseStudy, ConceptCaseStudy, FilmCaseStudy, SoftwareCaseStudy } from "@/types/case-study";
 
 const AI_ROLE_NOTE =
   "The code was written with Claude Code, an AI coding assistant, working from my briefs and under my review.";
+
+function shot(slug: string, file: string, alt: string): ImageAsset {
+  return { src: projectImage(slug, file), alt, width: 1600, height: 1000 };
+}
+
+function phone(slug: string, file: string, alt: string): ImageAsset {
+  return { src: projectImage(slug, file), alt, width: 780, height: 1688 };
+}
+
+const ccBy4 = { license: "CC BY 4.0", licenseUrl: "https://creativecommons.org/licenses/by/4.0/", modified: true };
+const LAMBORGHINI: ProjectCredit = { ...ccBy4, work: "Lamborghini huracan", author: "jkazulyblanco", sourceUrl: "https://sketchfab.com/3d-models/lamborghini-huracan-dc5d8c922ada44cc87d4bd4f7d147929" };
+const FERRARI: ProjectCredit = { ...ccBy4, work: "Ferrari 488GTB 2015", author: "Jayakrishnan Marath", sourceUrl: "https://sketchfab.com/3d-models/ferrari-488gtb-2015-f523b51c1c4a4a8d8b04773aa54efde9" };
+const MERCEDES: ProjectCredit = { ...ccBy4, work: "AMG Merc GT", author: "KrystofKlestil", sourceUrl: "https://sketchfab.com/3d-models/amg-merc-gt-a100d545462848549dfb707764e697a4" };
 
 function orbitShot(file: string, alt: string): ImageAsset {
   return { src: projectImage("orbit", file), alt, width: 1600, height: 1000 };
@@ -37,6 +50,107 @@ function orbitBoard(file: string, alt: string): ImageAsset {
 const aerotrack: SoftwareCaseStudy = {
   kind: "software",
   slug: "aerotrack",
+  metaDescription:
+    "Case study: a live flight-tracking web app on OpenSky data, with a 3D globe, flight-deck style instruments and honest live or stale data states.",
+  techRoles: [
+    { name: "Next.js 16", role: "The pages, and the API routes that stand between the browser and OpenSky." },
+    { name: "React 19 and TypeScript", role: "The interface: map, panels, charts and tables, with typed data from the API routes." },
+    { name: "Tailwind CSS v4", role: "The ARCTIC GLASS colours and spacing, kept as design tokens." },
+    { name: "Mapbox GL JS v3", role: "Draws the live map, as a globe or a flat map." },
+    { name: "OpenSky Network API", role: "The source of live aircraft, flown tracks and airport arrivals and departures, reached with an OAuth2 client." },
+    { name: "Supabase", role: "Accounts, saved flights with notes, and preferences, each protected by row-level security." },
+    { name: "Render", role: "Hosts the public live copy, on a free plan." },
+  ],
+  planning: {
+    summary:
+      "AeroTrack was shaped by its data source. The decisions that mattered are written in the project’s README; there is no separate brief or research document.",
+    items: [
+      {
+        title: "Sign in to OpenSky the way OpenSky now requires",
+        text: "OpenSky no longer accepts a username and password. The server exchanges a client id and secret for a token that lasts 30 minutes, caches it, renews it before it runs out and retries once on a 401.",
+        record: "README, OpenSky setup",
+      },
+      {
+        title: "Four data states, each one shown",
+        text: "Every piece of traffic on screen is in exactly one state: live, stale, no data or simulated. Each has its own label or banner in the top bar.",
+        record: "README, data honesty",
+      },
+      {
+        title: "Airports from public-domain data",
+        text: "Airport search works from a seed list of 97 major airports, with the full OurAirports data set available through a build step.",
+        record: "README, airports and credits",
+      },
+      {
+        title: "A typeface made for cockpits",
+        text: "Readouts are set in B612, a typeface designed for aircraft cockpit displays.",
+        record: "README, credits",
+      },
+    ],
+    notDone: "No user research, user flows or wireframes are recorded for AeroTrack, so none are shown here.",
+  },
+  designSystem: {
+    note: "Inside the app the interface is called ARCTIC GLASS. These are its own colours and typefaces, read from its code.",
+    palette: [
+      { name: "Ink", hex: "#10243D", use: "Text, tooltips and the instrument cluster" },
+      { name: "Page", hex: "#F2F7FC", use: "Page background" },
+      { name: "Card", hex: "#FFFFFF", use: "Card surfaces" },
+      { name: "Ice blue", hex: "#BCEBFF", use: "Selected pills and segments" },
+      { name: "Accent", hex: "#1769FF", use: "The accent, and the first chart series" },
+      { name: "Live", hex: "#12B886", use: "The live state" },
+      { name: "Caution", hex: "#F59E0B", use: "Warnings" },
+      { name: "Alert", hex: "#E5484D", use: "Errors" },
+    ],
+    type: [
+      { name: "Plus Jakarta Sans", role: "Everyday interface text and controls" },
+      { name: "Fraunces", role: "Page titles and large numbers" },
+      { name: "B612 Mono", role: "Readouts and data" },
+    ],
+  },
+  signature: {
+    kind: "data-path",
+    title: "The path of one request",
+    note: "Redrawn from the data-layer diagram in the project’s README. The browser never talks to OpenSky itself.",
+    steps: [
+      { name: "Browser", where: "/api/flights, /api/flights/search", points: ["Talks only to the app’s own API routes", "Polling pauses while the tab is hidden"] },
+      {
+        name: "Traffic service",
+        where: "src/lib/opensky/service.ts",
+        points: ["One shared cache: one upstream call per area per time window", "A viewport is answered from a fresh global snapshot when possible", "A per-minute budget on upstream calls", "The last good answer is served as “stale” when OpenSky fails"],
+      },
+      { name: "OpenSky client", where: "src/lib/opensky/client.ts", points: ["OAuth2 token, with a refresh and retry on 401", "429 handled per credit bucket, with timeouts"] },
+      { name: "OpenSky Network", where: "opensky-network.org", points: ["Metered in credits: a larger area costs more"] },
+    ],
+  },
+  spotlightStyle: "console",
+  spotlights: [
+    {
+      image: shot("aerotrack", "home.webp", "AeroTrack’s live 3D globe showing thousands of tracked aircraft worldwide"),
+      title: "The live map",
+      text: "Aircraft reported by the OpenSky Network on a globe or a flat map, rotated to their track and coloured by altitude band.",
+    },
+    {
+      image: shot("aerotrack", "aircraft-detail.webp", "AeroTrack flight detail panel showing an aircraft’s photo, route and live instrument readouts"),
+      title: "The flight panel",
+      text: "Pick an aircraft to open its photo and route, with a heading rose and speed and altitude tapes drawn from its reported state.",
+    },
+  ],
+  challenges: [
+    {
+      problem: "Vercel’s servers could not reach OpenSky’s sign-in server, in any region tried.",
+      solution: "A Render deployment was set up to test hosting outside that network. The public live copy runs on Render.",
+      record: "Commit of 10 December 2026 (a014b30)",
+    },
+    {
+      problem: "At first a sign-up dialog stood in front of the whole app: visitors could see the live map behind it but not use it.",
+      solution: "The dialog was removed. The map, dashboard and airports are open to everyone, and only the features that need an account, such as saving a flight, ask for sign-in.",
+      record: "Commits of 10 and 13 December 2026 (63e80e3, 1737956)",
+    },
+    {
+      problem: "The place where the code was written had no access to the npm registry, so the real build and the real services could not be run there.",
+      solution: "It was checked another way before delivery: 96 unit tests, the real API routes against a local fake of OpenSky, and 13 browser scenarios at desktop and phone sizes.",
+      record: "README, what was verified before delivery",
+    },
+  ],
   tagline: "A live flight-tracking map that is honest about its data.",
   theme: {
     atmosphere: "aviation",
@@ -49,6 +163,8 @@ const aerotrack: SoftwareCaseStudy = {
     { label: "Status", value: "Live" },
     { label: "Data", value: "OpenSky Network" },
     { label: "Interface name", value: "ARCTIC GLASS" },
+    { label: "My role", value: "Direction, review and browser testing" },
+    { label: "Built with", value: "Next.js, Mapbox GL JS, Supabase" },
   ],
   overview: [
     "AeroTrack is a live flight-tracking web app. It draws the aircraft reported by the OpenSky Network on an interactive world map, as a globe or a flat map, and opens a flight panel with flight-deck style instruments for any aircraft you pick. (Inside the app the interface is branded ARCTIC GLASS.)",
@@ -83,7 +199,7 @@ const aerotrack: SoftwareCaseStudy = {
     },
     {
       title: "Secrets stay on the server",
-      text: "The OpenSky credentials are read in exactly one server-only file. Only a public Mapbox token reaches the browser. Saved flights and preferences live in Supabase tables with row-level security, so each person can only read and write their own rows, and the service-role key is not used anywhere.",
+      text: "The OpenSky credentials are read in exactly one server-only file. Only a public Mapbox token reaches the browser. Saved flights and preferences live in Supabase tables with row-level security, so each person can only read and write their own rows. One optional admin statistics page uses a service-role key, on the server only.",
     },
     {
       title: "Every piece of traffic says how fresh it is",
@@ -131,6 +247,33 @@ const aerotrack: SoftwareCaseStudy = {
       text: "A navigation rail and side panel on desktop; a tab bar and a bottom sheet on phones.",
       status: "built",
     },
+    {
+      title: "Languages",
+      text: "Seven interface languages, chosen from the top bar: English, Chinese, Italian, French, Portuguese, Dutch and Russian. A few labels, such as the live counter, stay in English.",
+      status: "built",
+    },
+    {
+      title: "Dark mode and settings",
+      text: "A dark mode, and settings kept on the device without an account: units, how often the map updates, and a globe or a flat map.",
+      status: "built",
+    },
+    {
+      title: "Embeddable aircraft card",
+      text: "One aircraft on a small live map with its altitude, speed and heading, at an address of its own, made for placing inside another page.",
+      status: "built",
+    },
+    {
+      title: "Installable",
+      text: "The site serves an install manifest and registers a service worker, so a browser can install it like an app. Not tried on a real phone.",
+      status: "built",
+    },
+  ],
+  featuresNote: "Saved flights, watch alerts and notifications ask for an account, so they are not pictured here.",
+  phoneScreens: [
+    { image: phone("aerotrack", "phone-map.webp", "AeroTrack on a phone: the live globe with a tab bar along the bottom"), title: "Map", text: "The live globe, with a tab bar instead of the side rail." },
+    { image: phone("aerotrack", "phone-list.webp", "AeroTrack list view on a phone: live aircraft in a table with a filter box and sort buttons"), title: "List", text: "The same traffic as a table." },
+    { image: phone("aerotrack", "phone-statistics.webp", "AeroTrack Statistics page on a phone: aircraft tracked, airborne and on the ground"), title: "Statistics", text: "Live worldwide counts." },
+    { image: phone("aerotrack", "phone-airports.webp", "AeroTrack Airports page on a phone: a search box and a list of major airports"), title: "Airports", text: "Search, and the built-in list of major airports." },
   ],
   stack: [
     { label: "Framework", items: ["Next.js 16 (App Router)", "React 19", "TypeScript"] },
@@ -144,6 +287,20 @@ const aerotrack: SoftwareCaseStudy = {
     "The flight panel: the aircraft’s photo, route and live instrument readouts.",
     "The Airports page with Frankfurt selected and its nearby live traffic.",
     "The Statistics dashboard with live worldwide counts and charts.",
+  ],
+  extraShots: [
+    {
+      image: shot("aerotrack", "list-view.webp", "AeroTrack list view: live aircraft in a table that can be filtered, and sorted by altitude, speed or callsign"),
+      caption: "The list view: the same live traffic as a table, filtered and sorted.",
+    },
+    {
+      image: shot("aerotrack", "dark-mode.webp", "AeroTrack’s live globe with the interface switched to dark mode"),
+      caption: "Dark mode, switched from the top bar.",
+    },
+    {
+      image: shot("aerotrack", "settings.webp", "AeroTrack Settings page: units, how often the map updates, and globe or flat projection"),
+      caption: "Settings kept on the device: units, update interval and map projection.",
+    },
   ],
   outcomes: [
     "The app is deployed as a public live copy that anyone can open.",
@@ -164,6 +321,122 @@ const aerotrack: SoftwareCaseStudy = {
 const autovera: SoftwareCaseStudy = {
   kind: "software",
   slug: "autovera",
+  metaDescription:
+    "Case study: a luxury car marketplace concept with real-time 3D, a configurator, a car finder and a back office. All listings are demonstration content.",
+  techRoles: [
+    { name: "Next.js, React, TypeScript", role: "Every page of the shop and the back office. The audit build generated 204 pages." },
+    { name: "Tailwind CSS", role: "The design tokens: colours, type and spacing." },
+    { name: "Three.js with React Three Fiber", role: "The 3D explorer, configurator, showroom and compare stage. It loads only on those pages." },
+    { name: "Draco-compressed glTF", role: "The four car models, 1.1 to 1.9 MB each." },
+    { name: "GSAP, Motion and Lenis", role: "Scroll reveals, interface animation and smooth scrolling." },
+    { name: "Zod and React Hook Form", role: "The rules and validation of every form." },
+    { name: "Supabase", role: "Accounts, the Postgres database with its security rules, and the admin area." },
+    { name: "Vercel", role: "Hosting. A merge into the main branch publishes the site." },
+  ],
+  planning: {
+    summary:
+      "AUTOVÉRA was built in fifteen phases: twelve up to the final quality audit, then three more features. Written documents cover the 3D workflow, the audit and the three later features. There is no separate research document.",
+    items: [
+      {
+        title: "A written route from download to web",
+        text: "Each 3D model follows the same steps: check the licence, reduce detail where it shows least, keep one part per material, and export with Draco compression.",
+        record: "docs/3d-assets/optimization-workflow.md",
+      },
+      {
+        title: "Finder rules written down",
+        text: "Five questions, a weighted score for each car, and budget and riders as must-haves. Every result has to say why the car fits and what speaks against it.",
+        record: "docs/features/car-finder.md",
+      },
+      {
+        title: "A chart axis that was dropped",
+        text: "The compare chart was planned with a size axis. It was left out because size is not recorded for most cars, and a missing figure must never be drawn as zero.",
+        record: "docs/features/compare-3d.md",
+      },
+      {
+        title: "An audit before any fixes",
+        text: "Phase 12 measured the production build first and wrote down its findings. The fixes were then made against that list.",
+        record: "docs/qa/phase-12-audit.md",
+      },
+    ],
+    notDone:
+      "No user research, user flows or wireframes are recorded. A lighter phone version of each 3D model, about 150,000 triangles, is planned and not done.",
+  },
+  designSystem: {
+    note: "AUTOVÉRA’s own colours and typefaces, read from its code: near-black surfaces, ivory type and one gold accent.",
+    palette: [
+      { name: "Obsidian", hex: "#08090B", use: "The darkest ground" },
+      { name: "Charcoal", hex: "#111317", use: "Dark surface" },
+      { name: "Graphite", hex: "#1A1D23", use: "Raised dark surface" },
+      { name: "Gold", hex: "#C6A66B", use: "The accent" },
+      { name: "Silver", hex: "#C5CBD3", use: "Cool light neutral" },
+      { name: "Ivory", hex: "#F5F5F2", use: "Warm white" },
+    ],
+    type: [
+      { name: "Cormorant Garamond", role: "Headings" },
+      { name: "Manrope", role: "Body text and the interface" },
+    ],
+  },
+  signature: {
+    kind: "weights",
+    title: "Four models, made light enough for the web",
+    note: "Original download against the web-ready file, drawn to one scale, from the project’s 3D workflow notes. The Ferrari went from 1,460,376 triangles to 579,382.",
+    rows: [
+      { name: "Porsche 911 Carrera 4S", before: 24.2, after: 1.82 },
+      { name: "Lamborghini Huracán coupé", before: 16.9, after: 1.29 },
+      { name: "Ferrari 488 GTB", before: 79.5, after: 1.94 },
+      { name: "Mercedes-AMG GT R", before: 6.2, after: 1.12 },
+    ],
+  },
+  spotlightStyle: "lookbook",
+  spotlights: [
+    {
+      image: shot("autovera", "3d-explorer.webp", "AUTOVÉRA 3D explorer showing a car in real-time 3D with preset camera views"),
+      title: "A car you can walk around",
+      text: "The 3D explorer: a car in real time with preset camera views. The 3D files load only when a visitor opens it.",
+      credits: [LAMBORGHINI],
+    },
+    {
+      image: shot("autovera", "3d-configurator.webp", "AUTOVÉRA 3D configurator that repaints the car live: paint colour and finish, wheel colour and interior"),
+      title: "Repaint it live",
+      text: "The configurator changes paint colour and finish, wheel colour, calipers and interior, and keeps every choice in the web address.",
+      credits: [LAMBORGHINI],
+    },
+    {
+      image: { src: projectImage("autovera", "photo-mode.webp"), alt: "A picture of an orange Lamborghini Huracán coupé saved with AUTOVÉRA’s photo mode, with the 3D model’s credit printed under it", width: 1600, height: 917 },
+      title: "Photo mode",
+      text: "The 3D view saved as a picture. The site prints the model’s credit on every photo it makes.",
+      credits: [LAMBORGHINI],
+    },
+    {
+      image: shot("autovera", "compare-3d.webp", "AUTOVÉRA compare page with three cars drawn side by side in 3D at the same scale, each with its model credit"),
+      title: "Side by side, at one scale",
+      text: "Up to three cars in 3D on a shared camera. Where the model is not the exact car listed, the page says so under it.",
+      credits: [LAMBORGHINI, FERRARI, MERCEDES],
+    },
+  ],
+  phoneScreens: [
+    { image: phone("autovera", "phone-home.webp", "AUTOVÉRA home page on a phone: the hero and two buttons"), title: "Home", text: "The hero on a phone." },
+    { image: phone("autovera", "phone-menu.webp", "AUTOVÉRA phone menu open, listing every section"), title: "Menu", text: "Every section, one tap away." },
+    { image: phone("autovera", "phone-car-page.webp", "An AUTOVÉRA car page on a phone with a photo gallery and a demonstration-listing label"), title: "Car page", text: "Gallery and key facts, labelled as a demonstration listing." },
+    { image: phone("autovera", "phone-car-finder.webp", "AUTOVÉRA car finder on a phone, the first of five questions"), title: "Car finder", text: "The first of five questions." },
+  ],
+  challenges: [
+    {
+      problem: "The downloaded 3D models were far too heavy for a web page: 6.2 to 79.5 MB each.",
+      solution: "A repeatable workflow reduced detail where it shows least, joined parts by material and compressed the files with Draco. The web-ready files are 1.1 to 1.9 MB.",
+      record: "docs/3d-assets/optimization-workflow.md",
+    },
+    {
+      problem: "After regrouping, the Lamborghini’s centre console, instrument cluster and steering wheel showed a jagged patchwork of two materials.",
+      solution: "The mixed surfaces were moved onto one material, and “check for mixed surfaces” became a step of the workflow.",
+      record: "docs/3d-assets/optimization-workflow.md",
+    },
+    {
+      problem: "The audit of the finished site found sideways scrolling on phones, very small labels and touch targets, and four missing security headers.",
+      solution: "Each finding was written down with its measurement first, and the fixes were made against that list.",
+      record: "docs/qa/phase-12-audit.md",
+    },
+  ],
   tagline: "A luxury car marketplace where you can walk around the cars in 3D.",
   theme: {
     atmosphere: "automotive",
@@ -176,6 +449,8 @@ const autovera: SoftwareCaseStudy = {
     { label: "Status", value: "Live" },
     { label: "Content", value: "Demonstration vehicles and prices" },
     { label: "3D models", value: "Four, Draco-compressed" },
+    { label: "My role", value: "Briefs, review and approval of each phase" },
+    { label: "Built with", value: "Next.js, Three.js, Supabase" },
   ],
   overview: [
     "AUTOVÉRA is a premium automotive marketplace concept built around luxury vehicles, cinematic presentation and interactive 3D. Visitors browse listings, open a car’s page, explore it in real-time 3D, repaint it in a configurator, take a car-finder quiz, compare cars side by side and walk through a virtual showroom.",
@@ -228,9 +503,9 @@ const autovera: SoftwareCaseStudy = {
   ],
   features: [
     { title: "Vehicle listings", text: "Demonstration listings with search, filters and sorting.", status: "built" },
-    { title: "Vehicle pages", text: "A photo gallery, key figures and a test-drive booking.", status: "built" },
+    { title: "Vehicle pages", text: "A photo gallery, key figures and a test-drive request form.", status: "built" },
     { title: "3D explorer", text: "A car in real-time 3D with preset camera views.", status: "built" },
-    { title: "3D configurator", text: "Repaints the car live: colour, finish, wheels and interior, with a share link and photo mode.", status: "built" },
+    { title: "3D configurator", text: "Repaints the car live: paint colour and finish, wheel colour, calipers and interior, with a share link and photo mode.", status: "built" },
     { title: "Virtual showroom", text: "A 3D showroom: go up to each car on its platform, then inspect it or change its colours.", status: "built" },
     { title: "Car finder", text: "Five questions and an explained shortlist of up to five cars.", status: "built" },
     { title: "Compare", text: "Up to three cars side by side, with a radar chart and a shared 3D camera.", status: "built" },
@@ -238,7 +513,7 @@ const autovera: SoftwareCaseStudy = {
     { title: "Admin Command Center", text: "An administrator’s area for the vehicles, bookings, customers and enquiries.", status: "built" },
   ],
   featuresNote:
-    "Every vehicle, price and specification is demonstration content. No real sales happen. One 3D model is a stand-in, and the page for that car says so.",
+    "Every vehicle, price and specification is demonstration content. No real sales happen. Three of the four 3D models are similar models, not the exact cars listed, and the site says so under each one.",
   stack: [
     { label: "Framework", items: ["Next.js", "React", "TypeScript"] },
     { label: "Interface", items: ["Tailwind CSS", "GSAP"] },
@@ -252,7 +527,7 @@ const autovera: SoftwareCaseStudy = {
     "Explore Cars: search, filters and sorting over the demonstration listings.",
     "The 3D configurator repainting the car live.",
     "Featured cars with demonstration prices.",
-    "A car page with a gallery, key figures and a test-drive booking.",
+    "A car page with a gallery, key figures and a test-drive request.",
     "The compare page with a radar chart of three cars.",
     "The car finder, the first of five questions.",
     "The finder’s results: a shortlist with the reasons each car fits.",
@@ -260,8 +535,9 @@ const autovera: SoftwareCaseStudy = {
   outcomes: [
     "The site is live and public.",
     "At the audit, every public page answered as intended, every public page had one main heading, and a signed-out visitor was sent to sign-in from the account and admin areas.",
-    "A set of automated checks tests every form’s rules, the car finder against every set of answers, the compare chart and the database security rules.",
-    "The cars in the pictures include a 3D model that needs a credit (CC BY 4.0), which stays visible on this site.",
+    "A set of automated checks tests every form’s rules, the car finder against every set of answers, the compare chart and the database security rules. The database checks run on a local copy of the database.",
+    "The 3D cars in the pictures are models by three other makers, shared under CC BY 4.0. Their credits stay visible on this site.",
+    "Still open in the project’s own notes: tests on a real phone and in Safari and Firefox, and a lighter phone version of the 3D models.",
   ],
   learnings: [
     "Heavy 3D belongs behind an explicit action, so the rest of the site stays fast.",
@@ -277,6 +553,102 @@ const autovera: SoftwareCaseStudy = {
 const sonora: SoftwareCaseStudy = {
   kind: "software",
   slug: "sonora",
+  metaDescription:
+    "Case study: a social music platform in development, with listening rooms, voice, screen sharing and chat. Every feature is labelled built, checked or planned.",
+  techRoles: [
+    { name: "Next.js, React, TypeScript", role: "The website and the signed-in app, with strict type checking." },
+    { name: "Tailwind CSS and Motion", role: "The design tokens and the interface animation." },
+    { name: "Three.js with React Three Fiber", role: "The 3D listening rooms on the public home page." },
+    { name: "Supabase", role: "Accounts, the Postgres database that owns the rules, private file storage and the Realtime channels for rooms, chat, voice and screen sharing." },
+    { name: "WebRTC", role: "Voice chat and screen sharing, peer to peer, with Supabase used to set the connection up." },
+    { name: "Spotify and YouTube players", role: "The two licensed music sources. Spotify plays on each member’s own account." },
+    { name: "Zod", role: "Checks the app’s settings and inputs." },
+    { name: "Vitest, pglite and Playwright", role: "Automated tests, database tests in an in-memory Postgres, and browser tests." },
+    { name: "Vercel", role: "Hosting." },
+  ],
+  planning: {
+    summary:
+      "SONORA has the most written planning of the five projects: a project plan, research into what music providers allow, an audit before each of the last two phases and a report after every phase.",
+    items: [
+      {
+        title: "A twelve-phase project plan",
+        text: "The vision, who it is for, the phases and the open decisions.",
+        record: "docs/PROJECT_PLAN.md",
+      },
+      {
+        title: "What the music providers allow",
+        text: "Research into the rules of Spotify and YouTube decided how rooms work: one music source per room, Spotify on each member’s own account, and no downloading or re-serving of their audio.",
+        record: "docs/MUSIC_SOURCES.md",
+      },
+      {
+        title: "An audit before hardening",
+        text: "Before the hardening phase, an audit listed what had to change in security, speed and reliability.",
+        record: "docs/PHASE11_AUDIT_AND_PLAN.md",
+      },
+      {
+        title: "A launch audit and a blocker list",
+        text: "The launch phase began with its own audit and ended with a release candidate and a list of seventeen blockers that must close before a public launch.",
+        record: "docs/PHASE12_AUDIT_AND_PLAN.md, docs/RELEASE_SUMMARY.md",
+      },
+    ],
+    notDone: "No user interviews or surveys are recorded. This is product and technical planning, not user research.",
+  },
+  designSystem: {
+    note: "SONORA’s own dark theme, read from its code. The portfolio page borrows its accent and ground colours.",
+    palette: [
+      { name: "Night", hex: "#080E13", use: "Page background" },
+      { name: "Deep", hex: "#13202A", use: "Second background" },
+      { name: "Surface", hex: "#172733", use: "Cards and panels" },
+      { name: "Accent", hex: "#6DAEC8", use: "Links and active states" },
+      { name: "Highlight", hex: "#C4F2FF", use: "Bright accent" },
+      { name: "Ink", hex: "#EAF5FA", use: "Main text" },
+      { name: "Line", hex: "#294451", use: "Borders" },
+    ],
+    type: [
+      { name: "Instrument Serif", role: "Headlines" },
+      { name: "Manrope", role: "The interface" },
+    ],
+  },
+  signature: {
+    kind: "timeline",
+    title: "Built in phases, each with its own verdict",
+    note: "Dates and wording follow SONORA’s own progress table. “Approved” is my approval of a phase; it does not by itself mean a feature was tried by two real people.",
+    rows: [
+      { label: "Phases 1 to 2", title: "Foundation, design system and website", status: "Approved 12 December 2026", text: "" },
+      { label: "Phase 3", title: "Accounts and profiles", status: "Approved 13 December 2026", text: "Tested live: sign-up, sign-in, profile, picture and sign-out." },
+      { label: "Phases 5 to 6", title: "Friends, rooms and the listening engine", status: "Approved 14 December 2026", text: "Seen live: a second account joined a room and was made a moderator." },
+      { label: "Phases 7 to 8", title: "Voice chat and screen sharing", status: "Approved 14 December 2026", text: "Each after a live two-person test." },
+      { label: "Phase 9", title: "Messaging, files, emoji and stickers", status: "Approved 14 December 2026", text: "A second account sending and receiving is not yet confirmed." },
+      { label: "Phase 10", title: "Privacy, listening record, achievements, feed, discovery and notifications", status: "Approved 15 December 2026", text: "Built in six steps, without a reported two-account test." },
+      { label: "Phase 11", title: "Security, database speed, efficiency, reliability and accessibility", status: "Approved 15 December 2026, live", text: "" },
+      { label: "Phase 12", title: "Launch preparation", status: "Release candidate, 16 December 2026", text: "Merged into the main branch. Seventeen launch blockers are open." },
+    ],
+  },
+  spotlightStyle: "stage",
+  spotlights: [
+    {
+      image: shot("sonora", "home.webp", "SONORA’s home page: three example listening rooms drawn in 3D under the line ‘Every room is a world’"),
+      title: "Every room is a world",
+      text: "The public home page: three example listening rooms drawn in 3D. They are examples, not live rooms.",
+    },
+  ],
+  challenges: [
+    {
+      problem: "On a phone, after using the menu, the next page could not be tapped.",
+      solution: "A dialog had stayed open inside a page that was hidden but still present. The fix was published as a follow-up to the listening engine.",
+      record: "docs/DEVELOPMENT_PROGRESS.md, commit 2d0a12e",
+    },
+    {
+      problem: "A page opened before a database change went live kept saying screen sharing was not available until it was reloaded.",
+      solution: "The card now checks again by itself.",
+      record: "docs/PHASE8_SCREEN_SHARING.md, commit 44199d5",
+    },
+    {
+      problem: "Music licensing: a room cannot simply stream one person’s music to everyone. What Spotify and YouTube allow was researched on 13 December 2026, before the rooms were built.",
+      solution: "Each room has one source. Spotify plays on each member’s own account with nothing synchronised, YouTube plays in each member’s own visible player, and SONORA’s own synchronised music waits for licensed audio.",
+      record: "docs/MUSIC_SOURCES.md",
+    },
+  ],
   tagline: "Listen together. Stay connected.",
   theme: {
     atmosphere: "audio",
@@ -290,6 +662,8 @@ const sonora: SoftwareCaseStudy = {
     { label: "Status", value: "In development" },
     { label: "Music", value: "Spotify and YouTube" },
     { label: "Live link", value: "Not shared yet" },
+    { label: "My role", value: "Briefs, live testing and approval of each phase" },
+    { label: "Built with", value: "Next.js, Supabase, WebRTC" },
   ],
   overview: [
     "SONORA is a real-time social platform where friends meet in shared listening rooms: music, voice chat, screen sharing and messaging, on top of accounts, profiles and a social layer.",
@@ -333,7 +707,7 @@ const sonora: SoftwareCaseStudy = {
     },
     {
       title: "Tested, with the limits written down",
-      text: "About 2,700 automated tests ran at the end of the social phase, including database tests that run the real migrations in an in-memory Postgres with several fake accounts. Each phase report states exactly what was only tested that way.",
+      text: "On 16 December 2026 the project’s release summary counted 3,197 automated tests, all passing, and 470 browser tests in Chromium, Firefox and WebKit. The automated tests include database tests that run the real migrations in an in-memory Postgres with several fake accounts. Each phase report states exactly what was only tested that way.",
     },
   ],
   features: [
@@ -354,7 +728,9 @@ const sonora: SoftwareCaseStudy = {
     { title: "SONORA Music", text: "The app’s own music source. It is marked “coming soon” in the app.", status: "planned" },
     { title: "A licensed provider for synchronised playback", text: "Synchronised playback of licensed audio for everyone in a room. No provider is chosen yet.", status: "planned" },
     { title: "Email and push notifications", text: "Notifications today are in the app only.", status: "planned" },
-    { title: "Hardening and launch", text: "The final phase of the plan, including real phone and relay-server tests. Not started.", status: "planned" },
+    { title: "Hardening", text: "Tighter security rules, faster database queries, one live connection per browser tab and health checks. Approved and live.", status: "built" },
+    { title: "Launch preparation", text: "A release candidate: a build that refuses wrong settings, draft legal and help pages, account deletion, data download and reporting. Not yet proven on the live project.", status: "built" },
+    { title: "Public launch", text: "Seventeen launch blockers are open. Real phones are still untested, and the legal pages are drafts.", status: "planned" },
   ],
   featuresNote:
     "“Built” means written and tested on a developer machine, with fake accounts in an in-memory database. The social features in particular have not yet been used by a second real person. Some cards in the app, such as friends online and recommended rooms on the home page, still show sample data and are marked that way.",
@@ -363,17 +739,18 @@ const sonora: SoftwareCaseStudy = {
     { label: "Interface", items: ["Tailwind CSS", "Motion", "Lucide icons"] },
     { label: "3D", items: ["Three.js", "React Three Fiber", "Drei"] },
     { label: "Backend", items: ["Supabase (authentication, Postgres, storage, Realtime)", "WebRTC for voice and screen sharing"] },
-    { label: "Quality", items: ["Zod", "Vitest", "Database tests in an in-memory Postgres"] },
+    { label: "Quality", items: ["Zod", "Vitest", "Playwright", "Database tests in an in-memory Postgres"] },
     { label: "Hosting", items: ["Vercel"] },
   ],
   galleryCaptions: ["The public home page: three example listening rooms drawn in 3D."],
+  galleryNote: "SONORA’s signed-in screens need an account, so they are not pictured here.",
   galleryPlaceholder:
     "Screenshots are not on this page yet. SONORA’s signed-in screens need an account, so I have not captured any I can share. I would rather show an empty frame than an invented one.",
   outcomes: [
     "The core platform is built: accounts, rooms with music, voice, screen sharing and messaging, and a social layer.",
     "Voice chat and screen sharing were each seen working in a live two-person test.",
     "No second real person has yet used the social features, so they are labelled “built”, not “checked”.",
-    "It is not launched. The hardening and launch phase has not been started.",
+    "It is not open to the public. The hardening phase is finished and live, and the launch phase ended in a release candidate with seventeen open blockers.",
   ],
   learnings: [
     "Never call a feature done until it has been seen working, and write down exactly how it was tested.",
@@ -389,6 +766,62 @@ const sonora: SoftwareCaseStudy = {
 const orbit: FilmCaseStudy = {
   kind: "film",
   slug: "orbit",
+  metaDescription:
+    "Case study: a 90-second UI/UX and motion-design film about space exploration, composed entirely in code. A design piece, not an application.",
+  techRoles: [
+    { name: "Remotion", role: "Turns React compositions into frames: the film, the three design boards and the preview." },
+    { name: "React and TypeScript", role: "Every scene and every interface component on screen." },
+    { name: "Three.js with React Three Fiber", role: "The planets, the spacecraft and the star fields." },
+    { name: "GLSL", role: "The planet shader: city lights, clouds, ring shadow and the glow at the limb." },
+    { name: "GSAP", role: "Timelines built paused and moved to each frame, so motion never depends on the clock." },
+    { name: "FFmpeg", role: "Encodes the H.264 files from the master and adds the sound." },
+    { name: "Node.js", role: "Synthesises the score in code, with no samples." },
+  ],
+  planning: {
+    summary:
+      "ORBIT began as a written production plan: an 82-second storyboard in nine scenes. The finished film replaced it with 90 seconds in eight scenes, and the first plan is kept in the project for history.",
+    items: [
+      {
+        title: "The first storyboard",
+        text: "Nine scenes over 82 seconds, 4,920 frames, with the intent, the camera move and the way out written for each scene.",
+        record: "docs/PRODUCTION-PLAN.md",
+      },
+      {
+        title: "What changed",
+        text: "The opening and the Earth reveal became one scene, and the film grew to 90 seconds and 5,400 frames.",
+        record: "docs/PRODUCTION-PLAN.md, src/film/timeline.ts",
+      },
+      {
+        title: "Three boards as stills",
+        text: "Direction, design system and storyboard are part of the same code as the film, labelled as its first phase.",
+        record: "README, src/Root.tsx",
+      },
+    ],
+    notDone: "ORBIT is a self-set creative brief. No user research is recorded, and none is claimed.",
+  },
+  challenges: [
+    {
+      problem: "In some terminals the render browser closed the moment it started, when it was launched through a shortcut command.",
+      solution: "The project’s commands now start it through an explicit interpreter, and the README warns against the shortcut.",
+      record: "README, troubleshooting",
+    },
+    {
+      problem: "Dark gradients, most of this film, show banding easily once compressed.",
+      solution: "Frames are rendered lossless into a ProRes master, and the H.264 encode runs slowly with stronger adaptive quantisation in dark areas.",
+      record: "README, render chain",
+    },
+    {
+      problem: "Would the same frame come out the same every time?",
+      solution: "It was measured: 30 frames rendered two ways. 28 were identical bit for bit, and 2 differed by at most 2 levels in 255 on about 1% of pixels.",
+      record: "README, determinism",
+    },
+  ],
+  outcomes: [
+    "The film is published as a web page with a 720p copy, and the full 1080p file at 60 frames a second is on the project’s release page.",
+    "Ninety seconds, eight scenes and seven transitions, all composed in code.",
+    "A 4K render is scripted. No 4K file has been published.",
+    "No viewer numbers are recorded, so none are given.",
+  ],
   tagline: "Explore beyond what you know.",
   theme: {
     atmosphere: "space",
@@ -403,6 +836,8 @@ const orbit: FilmCaseStudy = {
     { label: "Length", value: "90 s · 1920×1080 · 60 fps" },
     { label: "Scenes", value: "Eight, with seven transitions" },
     { label: "Status", value: "Complete" },
+    { label: "My role", value: "Creative direction and scene review" },
+    { label: "Built with", value: "Remotion, Three.js, GSAP" },
   ],
   overview: [
     "I wanted to show interface design the way it actually lives: moving, lit and spatial. ORBIT treats a fictional space-exploration product as a real one, with navigation, data visualisation, mission control and editorial layouts, and then films it.",
@@ -495,11 +930,11 @@ const orbit: FilmCaseStudy = {
     { time: "0:35–0:50", title: "Planets", text: "Earth, Mars, Saturn and Jupiter chapters, each with facts and one signature data visual." },
     { time: "0:50–1:02", title: "Missions", text: "A procedural spacecraft, mission cards, a launch countdown and a mission profile." },
     { time: "1:02–1:13", title: "Satellite tracking", text: "A night-side Earth, orbit shells, a live swarm, a footprint, a ground track and telemetry." },
-    { time: "1:13–1:23", title: "Discoveries", text: "An editorial spread of Hubble imagery with circular-reveal story changes." },
+    { time: "1:13–1:23", title: "Discoveries", text: "An editorial spread of deep-space photographs, most of them from Hubble, with circular-reveal story changes." },
     { time: "1:23–1:30", title: "Closing", text: "The mark redraws, the tagline lands, the credits roll and the film fades to black." },
   ],
   motion: [
-    { title: "Designed first", text: "Three design boards, direction, system and storyboard, were made before any scene was built." },
+    { title: "Designed first", text: "Three design boards, direction, system and storyboard, are the film’s first phase." },
     { title: "One scene at a time", text: "Each scene is a React composition authored at 1920×1080 and 60 fps, 5,400 frames in all, with the timing of every scene kept in one timeline file." },
     { title: "Every frame is a pure function", text: "Each frame depends only on its frame number. Stars use a seeded random generator, GSAP timelines are built paused and moved to the exact frame, and nothing reads the clock, so the film re-renders the same every time." },
     { title: "Seven designed transitions", text: "Circular reveals, depth pushes and a fade through black join the scenes." },
@@ -554,6 +989,55 @@ const orbit: FilmCaseStudy = {
 const lumi: ConceptCaseStudy = {
   kind: "concept",
   slug: "lumi",
+  metaDescription:
+    "Case study: a design concept for a fictional premium travel app, from discovering a destination to a confirmed booking, told as a product film.",
+  techRoles: [
+    { name: "Remotion 4", role: "Turns the React scenes into the film, and previews it while working." },
+    { name: "React and TypeScript", role: "The six screens, built as components that every scene shares." },
+    { name: "CSS 3D", role: "The phone itself, with depth and shadows, instead of a flat picture." },
+    { name: "Chrome", role: "The browser that renders each frame." },
+    { name: "FFmpeg", role: "Checks the finished files." },
+    { name: "Node.js", role: "Generates the score and sound effects in code, and fetches the photographs with their credits." },
+  ],
+  planning: {
+    summary:
+      "LUMI started from a creative brief: a fictional luxury travel brand, six screens, a six-scene storyboard and the film’s format. Reference screenshots came with the brief and were used for art direction only.",
+    items: [
+      {
+        title: "The storyboard as a timeline",
+        text: "Six scenes with fixed times, from the brand intro at 0 seconds to the finale at 37.",
+        record: "README, timeline",
+      },
+      {
+        title: "One scripted journey",
+        text: "Home, Explore, a destination, a hotel, a reservation and a confirmation, played as a single demonstration.",
+        record: "README, src/data/demo.ts",
+      },
+      {
+        title: "Photographs chosen with their licences",
+        text: "The photographs come from Wikimedia Commons, each recorded with its author, licence and source. Five are CC BY and are credited beside every picture that shows them.",
+        record: "CREDITS.md",
+      },
+    ],
+    notDone: "This was a design brief, not a researched user problem: no interviews, surveys or user testing were carried out.",
+  },
+  challenges: [
+    {
+      problem: "The render tool’s own browser could not start on the development Mac.",
+      solution: "The project falls back to the installed Google Chrome automatically.",
+      record: "README, setup",
+    },
+    {
+      problem: "Long renders could, very rarely, lose a frame: a phone screen that paints nothing.",
+      solution: "The film is rendered in 5-second pieces and joined without loss. The result is scanned for such frames, and only the affected pieces are rendered again until the scan is clean.",
+      record: "README, rendering",
+    },
+    {
+      problem: "Full-size photographs on every screen made 4K renders drop a phone’s screen now and then.",
+      solution: "The phone screens use 2000-pixel copies of the photographs. Only the opening scene uses the full-size file.",
+      record: "README, replacing an image",
+    },
+  ],
   tagline: "The art of getting away.",
   // LUMI's own navy and champagne gold.
   theme: {
@@ -569,6 +1053,8 @@ const lumi: ConceptCaseStudy = {
     { label: "Screens", value: "Six, shown here at ten moments" },
     { label: "Film", value: "45 s, shown here without sound" },
     { label: "Status", value: "Complete concept, not a product" },
+    { label: "My role", value: "Creative brief, direction and review" },
+    { label: "Built with", value: "Remotion, React, TypeScript" },
   ],
   overview: [
     "LUMI is a premium travel app that does not exist, designed to be filmed. It follows one trip from start to finish: find a destination, open it, choose a hotel and a room, book it, and read the confirmation.",
