@@ -45,6 +45,11 @@ function aerotrackShot(file: string, alt: string, label?: string): ImageAsset {
   return { src: projectImage("aerotrack", file), alt, width: 1600, height: 1000, label };
 }
 
+/** A picture of SONORA's public pages, captured signed out from its live site. All are 1600 x 1000. */
+function sonoraShot(file: string, alt: string, label?: string): ImageAsset {
+  return { src: projectImage("sonora", file), alt, width: 1600, height: 1000, label };
+}
+
 /** 16:10 crop of a frame from the ORBIT film. All are 1600 x 1000. */
 function orbitShot(file: string, alt: string, label?: string): ImageAsset {
   return { src: projectImage("orbit", file), alt, width: 1600, height: 1000, label };
@@ -206,8 +211,9 @@ export const projects: Project[] = [
     title: "SONORA",
     category: "Social Music Platform",
     description:
-      "A collaborative music platform where people can create listening rooms, share music, connect with friends and build playlists together. Still in development.",
+      "A collaborative music platform where people can create listening rooms, share music, connect with friends and build playlists together. Its 3D home page is open to visit; the app behind it is still in development.",
     highlights: [
+      "A 3D home page travelled by scrolling, live on the public site",
       "Accounts and profiles, seen working live",
       "Listening rooms with a shared queue (Spotify and YouTube)",
       "Voice chat and screen sharing, seen working in a two-person test",
@@ -223,17 +229,34 @@ export const projects: Project[] = [
       "WebRTC",
     ],
     status: "in-development",
-    links: {},
+    links: {
+      live: "https://sonora-qyc5.vercel.app",
+      liveLabel: "Visit the public site",
+      liveNote: "Early access: the public pages are open, but a visitor cannot yet confirm a new account.",
+    },
     images: {
-      // SONORA's public home page (no sign-in needed). Its signed-in screens are not captured yet.
+      // SONORA's public pages (no sign-in needed), captured from the live site on 17 December 2026.
+      // Its signed-in screens are not captured yet.
+      // The cover has its own file name on purpose: optimised pictures are cached for 30 days by name
+      // (next.config.ts), so a new picture saved over home.webp would keep showing the old one.
+      // The pictures with a label make the row of small previews on the card, as on the other projects.
       cover: {
-        src: projectImage("sonora", "home.webp"),
-        alt: "SONORA's home page: three example listening rooms drawn in 3D under the line 'Every room is a world'",
+        src: projectImage("sonora", "home-universe.webp"),
+        alt: "SONORA's home page: three example listening rooms drawn in 3D under the line 'Every room is a world', with the list of the journey's seven stations at the right edge",
         width: 1600,
         height: 1000,
         label: "Home",
       },
-      gallery: [],
+      // In the order of the home page's journey. All of them also join the home page's moving strip.
+      gallery: [
+        sonoraShot("journey-discover.webp", "The Discover station of SONORA's home page journey: tall panels showing cover art around a dark sphere on a round stage", "Discover"),
+        sonoraShot("journey-friends.webp", "The Friends station of SONORA's home page journey: figures standing in a circle on a round stage", "Friends"),
+        sonoraShot("journey-library.webp", "The Library station of SONORA's home page journey: curved shelves of records around a dark round floor"),
+        sonoraShot("journey-listening.webp", "The Listening station of SONORA's home page journey: figures gathered around a glowing sphere inside a listening room", "Listening"),
+        sonoraShot("journey-universe.webp", "The last station of SONORA's home page journey: the three rooms, Discover, Friends and Library seen together as one world"),
+        sonoraShot("finale.webp", "The final scene of SONORA's home page switched on: rings turning around a sphere above a round stage with a power control", "Final scene"),
+        sonoraShot("finale-off.webp", "The final scene of SONORA's home page switched off: a dark stage where only the power control is lit"),
+      ],
     },
     placeholder: "waveform",
   },

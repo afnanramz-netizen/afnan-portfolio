@@ -558,7 +558,7 @@ const sonora: SoftwareCaseStudy = {
   techRoles: [
     { name: "Next.js, React, TypeScript", role: "The website and the signed-in app, with strict type checking." },
     { name: "Tailwind CSS and Motion", role: "The design tokens and the interface animation." },
-    { name: "Three.js with React Three Fiber", role: "The 3D listening rooms on the public home page." },
+    { name: "Three.js with React Three Fiber", role: "The 3D universe on the public home page, its camera journey and final scene, and the 3D headers inside the app." },
     { name: "Supabase", role: "Accounts, the Postgres database that owns the rules, private file storage and the Realtime channels for rooms, chat, voice and screen sharing." },
     { name: "WebRTC", role: "Voice chat and screen sharing, peer to peer, with Supabase used to set the connection up." },
     { name: "Spotify and YouTube players", role: "The two licensed music sources. Spotify plays on each member’s own account." },
@@ -568,7 +568,7 @@ const sonora: SoftwareCaseStudy = {
   ],
   planning: {
     summary:
-      "SONORA has the most written planning of the five projects: a project plan, research into what music providers allow, an audit before each of the last two phases and a report after every phase.",
+      "SONORA has the most written planning of the five projects: a project plan, research into what music providers allow, an audit before each of the last two phases and a report after every phase. The redesign that followed has its own nine-stage roadmap and a final audit.",
     items: [
       {
         title: "A twelve-phase project plan",
@@ -589,6 +589,16 @@ const sonora: SoftwareCaseStudy = {
         title: "A launch audit and a blocker list",
         text: "The launch phase began with its own audit and ended with a release candidate and a list of seventeen blockers that must close before a public launch.",
         record: "docs/PHASE12_AUDIT_AND_PLAN.md, docs/RELEASE_SUMMARY.md",
+      },
+      {
+        title: "A nine-stage roadmap for the redesign",
+        text: "The public site and the app’s main places were redesigned as one 3D world, the Social Sound Universe, in nine stages. Each stage had a brief, a report and my approval.",
+        record: "docs/sonora-redesign/IMPLEMENTATION_ROADMAP.md",
+      },
+      {
+        title: "A final audit before publishing",
+        text: "The last stage audited security, the database rules, accessibility, loading and error states and the cost of every 3D scene. It found no critical problem, fixed fifteen findings and lists what is still open.",
+        record: "docs/sonora-redesign/STAGE_9_REPORT.md",
       },
     ],
     notDone: "No user interviews or surveys are recorded. This is product and technical planning, not user research.",
@@ -622,15 +632,30 @@ const sonora: SoftwareCaseStudy = {
       { label: "Phase 10", title: "Privacy, listening record, achievements, feed, discovery and notifications", status: "Approved 15 December 2026", text: "Built in six steps, without a reported two-account test." },
       { label: "Phase 11", title: "Security, database speed, efficiency, reliability and accessibility", status: "Approved 15 December 2026, live", text: "" },
       { label: "Phase 12", title: "Launch preparation", status: "Release candidate, 16 December 2026", text: "Merged into the main branch. Seventeen launch blockers are open." },
+      { label: "Redesign", title: "The Social Sound Universe: a 3D home page, a camera journey, the app’s places in 3D and a final scene", status: "Approved 17 December 2026, live", text: "Built in nine stages. The public pages were seen working on the live site in an automated browser; real phones are still untested." },
     ],
   },
   spotlightStyle: "stage",
   spotlights: [
     {
-      image: shot("sonora", "home.webp", "SONORA’s home page: three example listening rooms drawn in 3D under the line ‘Every room is a world’"),
+      image: shot("sonora", "home-universe.webp", "SONORA’s home page: three example listening rooms drawn in 3D under the line ‘Every room is a world’"),
       title: "Every room is a world",
       text: "The public home page: three example listening rooms drawn in 3D. They are examples, not live rooms.",
     },
+    {
+      image: shot("sonora", "journey-universe.webp", "The last station of SONORA’s home page journey: the three rooms, Discover, Friends and Library seen together as one world under the line ‘One universe’"),
+      title: "One journey through seven places",
+      text: "Scrolling moves one camera through seven stations: the universe, the rooms, Discover, Friends, Library, a listening room and the whole world at once. A list at the edge jumps to any of them. With ‘Pause motion’ on, the camera stands at each station instead of flying.",
+    },
+    {
+      image: shot("sonora", "finale.webp", "The end of SONORA’s home page: a sound sculpture of rings around a sphere above a round stage, with a power control and the word SONORA below"),
+      title: "A last scene you can switch off",
+      text: "The page ends in a sound sculpture with a power control. Pressing it winds the scene down until only the control stays lit, and pressing it again restores it.",
+    },
+  ],
+  phoneScreens: [
+    { image: phone("sonora", "phone-home.webp", "SONORA’s home page on a phone: the headline and two buttons above a still picture of the three listening rooms"), title: "Home", text: "A phone gets a still picture of the universe first. The 3D code is only downloaded when ‘View in 3D’ is pressed." },
+    { image: phone("sonora", "phone-finale.webp", "The end of SONORA’s home page on a phone: the sound sculpture with its power control, a ‘View in 3D’ button and the footer links below"), title: "The final scene", text: "The same closing scene as a picture, with its power control and a ‘View in 3D’ button." },
   ],
   challenges: [
     {
@@ -648,6 +673,16 @@ const sonora: SoftwareCaseStudy = {
       solution: "Each room has one source. Spotify plays on each member’s own account with nothing synchronised, YouTube plays in each member’s own visible player, and SONORA’s own synchronised music waits for licensed audio.",
       record: "docs/MUSIC_SOURCES.md",
     },
+    {
+      problem: "The mirror floor of one room made the computer draw the whole 3D scene a second time on every frame.",
+      solution: "The other rooms and the journey’s far places are now left out of that second drawing, and shapes finer than the eye can see were trimmed. The opening view went from 317,000 triangles to 160,000 with no visible difference.",
+      record: "docs/sonora-redesign/STAGE_9_REPORT.md, commit ac748a6",
+    },
+    {
+      problem: "A phone should not download a 3D scene it may never show.",
+      solution: "Phones, data savers and computers without a graphics chip get a still picture, and the 3D code is only fetched when ‘View in 3D’ is pressed. In the lab, the phone home page weighs 491.8 KB against a budget of 500 KB.",
+      record: "docs/sonora-redesign/STAGE_9_REPORT.md",
+    },
   ],
   tagline: "Listen together. Stay connected.",
   theme: {
@@ -661,13 +696,14 @@ const sonora: SoftwareCaseStudy = {
     { label: "Type", value: "Social web platform" },
     { label: "Status", value: "In development" },
     { label: "Music", value: "Spotify and YouTube" },
-    { label: "Live link", value: "Not shared yet" },
+    { label: "Live link", value: "Public pages, early access" },
     { label: "My role", value: "Briefs, live testing and approval of each phase" },
     { label: "Built with", value: "Next.js, Supabase, WebRTC" },
   ],
   overview: [
     "SONORA is a real-time social platform where friends meet in shared listening rooms: music, voice chat, screen sharing and messaging, on top of accounts, profiles and a social layer.",
     "It is still in development, so this page is deliberate about three things: what is built and was seen working live, what is built but has not yet been used by a second real person, and what is only planned.",
+    "In December 2026 its public site was redesigned as a 3D ‘Social Sound Universe’: the home page is one scene you travel through by scrolling, and it ends in a scene you can switch off.",
   ],
   problem: [
     "SONORA’s idea is to put the room, the music, the voices and the people in one place, so that listening together does not mean switching between a music app, a call and a chat.",
@@ -706,11 +742,19 @@ const sonora: SoftwareCaseStudy = {
       text: "Each room has one source. Spotify rooms play on each person’s own account, with nothing synchronised. YouTube rooms are private, and members can choose to follow the host. A SONORA Music source is marked “coming soon”.",
     },
     {
+      title: "One 3D world, sized to the device",
+      text: "The home page, the places inside the app and the final scene share one 3D scene system and one camera controller. Capable computers get reflections and bloom, lighter ones a simpler scene, and phones a still picture until 3D is asked for.",
+    },
+    {
       title: "Tested, with the limits written down",
-      text: "On 16 December 2026 the project’s release summary counted 3,197 automated tests, all passing, and 470 browser tests in Chromium, Firefox and WebKit. The automated tests include database tests that run the real migrations in an in-memory Postgres with several fake accounts. Each phase report states exactly what was only tested that way.",
+      text: "On 16 December 2026 the project’s release summary counted 3,197 automated tests, all passing, and 470 browser tests in Chromium, Firefox and WebKit. The automated tests include database tests that run the real migrations in an in-memory Postgres with several fake accounts. Each phase report states exactly what was only tested that way. After the redesign, on 17 December 2026, the count was 3,312 automated tests, with 230 browser tests in Chromium and 337 in Firefox and WebKit.",
     },
   ],
   features: [
+    { title: "The Social Sound Universe home page", text: "The public home page is one 3D scene: a music core and three example listening rooms. They are examples, not live rooms, and the page says so. Seen working on the live site in an automated browser.", status: "checked" },
+    { title: "The camera journey", text: "Scrolling moves the camera through seven stations, with a list to jump between them, a ‘Skip the journey’ link and a ‘Pause motion’ control. Seen working on the live site in an automated browser; not yet tried on a real phone or tablet.", status: "checked" },
+    { title: "The final scene", text: "The home page ends in a sound sculpture with a power control that switches it off and on. Seen working on the live site in an automated browser.", status: "checked" },
+    { title: "3D places inside the app", text: "For a signed-in member the three 3D environments hold real public rooms, Discover, Friends and Library each open with a 3D band on a computer, and a room page has its own 3D header. Built and covered by automated tests; joining a real room from the universe with a real account has not been tried.", status: "built" },
     { title: "Accounts and profiles", text: "Sign-up with email confirmation, sign-in, password reset, protected pages and an editable profile with a picture. Seen working live: sign-up, sign-in, profile, picture and sign-out.", status: "checked" },
     { title: "Music search", text: "Search across Spotify and YouTube. Spotify search works for a member who has connected their own Spotify account; YouTube search needs a server-side API key.", status: "checked" },
     { title: "Listening rooms and a shared queue", text: "Public and private rooms, a shared queue, moderators and invitation links. Seen live: a second account joining a room and being made a moderator.", status: "checked" },
@@ -742,20 +786,32 @@ const sonora: SoftwareCaseStudy = {
     { label: "Quality", items: ["Zod", "Vitest", "Playwright", "Database tests in an in-memory Postgres"] },
     { label: "Hosting", items: ["Vercel"] },
   ],
-  galleryCaptions: ["The public home page: three example listening rooms drawn in 3D."],
+  // One caption per picture, in the order of src/data/projects.ts: the cover, then the journey and the final scene.
+  galleryCaptions: [
+    "The public home page: three example listening rooms drawn in 3D.",
+    "The journey’s Discover station. The 3D view is an illustration; the real Discover page is behind the button.",
+    "The Friends station. The figures are placeholders, not real people.",
+    "The Library station: liked songs, playlists, saved albums and followed artists, kept together.",
+    "The Listening station: inside a room there is one queue.",
+    "The last station: rooms, music, friends and the library as places in the same world.",
+    "The final scene, switched on.",
+    "The final scene, switched off. The control brings it back.",
+  ],
   galleryNote: "SONORA’s signed-in screens need an account, so they are not pictured here.",
   galleryPlaceholder:
     "Screenshots are not on this page yet. SONORA’s signed-in screens need an account, so I have not captured any I can share. I would rather show an empty frame than an invented one.",
   outcomes: [
     "The core platform is built: accounts, rooms with music, voice, screen sharing and messaging, and a social layer.",
+    "The public site was redesigned as a 3D ‘Social Sound Universe’ in nine stages and published on 17 December 2026.",
     "Voice chat and screen sharing were each seen working in a live two-person test.",
     "No second real person has yet used the social features, so they are labelled “built”, not “checked”.",
-    "It is not open to the public. The hardening phase is finished and live, and the launch phase ended in a release candidate with seventeen open blockers.",
+    "It is not launched. The public pages can be visited, but a visitor cannot yet confirm a new account. The hardening phase is finished and live, and the launch phase ended in a release candidate with seventeen open blockers.",
   ],
   learnings: [
     "Never call a feature done until it has been seen working, and write down exactly how it was tested.",
     "Letting the database own the rules makes a real-time, multi-person app much easier to keep safe.",
     "Honest empty states, with no sample data pretending to be activity, are part of the design.",
+    "A 3D scene has to be measured, not judged by eye: counting what each view draws showed that half of the work could go.",
   ],
 };
 
