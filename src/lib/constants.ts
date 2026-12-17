@@ -41,17 +41,28 @@ export const ASSETS = {
   avatarWidth: 904,
   avatarHeight: 1208,
   /**
-   * The picture used ONLY in the Hero (the big portrait). The About "me" portrait keeps ASSETS.avatar above.
-   * The Hero file is the same portrait, colour-graded for the titanium palette: the violet and blue rim light is now
-   * neutral silver and the plum tint in the hair and hoodie is natural dark. Shape, face and size are unchanged.
-   * To change the Hero picture, replace this file (or point the path elsewhere) and keep width/height in step
-   * with the new file, and --avatar-ar in globals.css (width / height).
+   * The still picture of the approved 3D avatar, shown in the Hero (big) and in the About section (small).
+   * It is a snapshot of the 3D model itself in its rest pose, with the same camera and lamps, so in the Hero the
+   * picture and the live model that fades in over it line up exactly. The picture is what a visitor sees first,
+   * and all they see with reduced motion, on a modest device, without 3D in the browser, or if a download fails.
+   * The previous Hero picture (afnan-portrait-hero.webp) is still in the folder, unused and untouched.
+   *
+   * If this picture is ever taken again (the camera or lamps in src/lib/avatar/stage.ts changed), give the new
+   * file a NEW NAME: the site keeps optimised pictures for 30 days (next.config.ts), so a changed picture under
+   * an old name goes on being served in its old form. Keep width/height in step with the new file, and
+   * --avatar-ar in globals.css (width / height).
    */
-  heroAvatar: "/images/avatar/afnan-portrait-hero.webp",
+  heroAvatar: "/images/avatar/afnan-avatar-3d-still-v2.webp",
   heroAvatarWidth: 904,
   heroAvatarHeight: 1208,
-  /** Reserved name for the future interactive 3D avatar. Nothing loads it yet. */
-  avatarModel: "/models/avatar/afnan-avatar.glb",
+  /**
+   * The approved 3D avatar: the .gltf description (200,000 triangles). Its shape file and its three pictures
+   * sit beside it in /public/models/avatar and are named inside it. Loaded only in the Hero, and only after the
+   * jet engine has left the screen (see src/components/avatar/AvatarModelView.tsx).
+   */
+  avatarModel: "/models/avatar/avatar-200k.gltf",
+  /** Folder that holds draco_decoder.js (the plain-JavaScript Draco decoder); null = the copy beside three.js's own loader. */
+  avatarDracoPath: null as string | null,
   resume: "/resume/resume.pdf",
   /** Project screenshots go in <projectImagesDir>/<project slug>/. */
   projectImagesDir: "/images/projects",

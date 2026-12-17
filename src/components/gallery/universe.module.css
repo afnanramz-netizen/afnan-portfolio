@@ -1,0 +1,270 @@
+/* THE AVATAR'S SPACE (Stage 08, revised). Two looks from one piece of page:
+   .space  the 3D scene fills the stage: the avatar at the centre, twelve screens floating round him;
+   .flat   no 3D: the same twelve links as a grid of framed pictures.
+   Colours come from the design system's own names (globals.css, section 9). Copper is for small lines only. */
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  overflow: hidden;
+  background: var(--lx-obsidian);
+  color: var(--lx-fg);
+}
+
+/* Before the page's script has started nobody knows which look it will be. On a window with room for the 3D
+   scene the flat grid stays out of sight for that moment, so it does not flash by. */
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  .waiting .list,
+  .waiting .host {
+    visibility: hidden;
+  }
+}
+
+/* ------------------------------------------------------------------ the 3D scene */
+.space {
+  height: 100svh;
+  min-height: 640px;
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+.space[data-ready="true"] .canvas {
+  opacity: 1;
+}
+.space[data-over="true"] .canvas {
+  cursor: pointer;
+}
+/* the avatar's still picture, shown until the scene has drawn its first picture */
+.poster {
+  position: absolute;
+  left: 50%;
+  bottom: 10%;
+  z-index: 1;
+  height: 44%;
+  aspect-ratio: 0.748;
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: opacity 500ms ease;
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 98%);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent 98%);
+}
+.poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+}
+.space[data-ready="true"] .poster {
+  opacity: 0;
+}
+/* The twelve links are real links, each kept lying over its own screen, reachable by keyboard and read by screen
+   readers. They are not painted: what a keyboard user sees is the copper frame the 3D scene draws round the
+   screen in focus, and the caption. The mouse goes through them to the scene, which knows what is in front of what. */
+.space .list {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  pointer-events: none;
+}
+.space .item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+.space .screen {
+  position: absolute;
+  inset: 0;
+  display: block;
+  outline: none; /* the scene draws the focus frame itself, round the screen's real shape */
+}
+.space .plate {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* the caption: one quiet band along the bottom, so the room above stays free */
+.caption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.5fr) auto;
+  align-items: end;
+  gap: clamp(1.25rem, 3vw, 3rem);
+  min-height: 8.5rem;
+  padding: 3.25rem clamp(1.25rem, 4.4vw, 4rem) clamp(1.1rem, 3vh, 1.75rem);
+  background: linear-gradient(to top, color-mix(in srgb, var(--lx-obsidian) 94%, transparent) 38%, transparent);
+  pointer-events: none;
+}
+.caption > * {
+  animation: caption-in 300ms ease both;
+}
+@keyframes caption-in {
+  from {
+    opacity: 0;
+  }
+}
+.count {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+  margin-bottom: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--lx-fg-quiet);
+}
+.number {
+  font-variant-numeric: tabular-nums;
+  color: var(--lx-mark);
+}
+.status {
+  margin-left: 0.9em;
+  padding-left: 0.9em;
+  border-left: 1px solid var(--lx-line-strong);
+}
+.title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.625rem, 2.5vw, 2.375rem);
+  line-height: 1.05;
+  color: var(--lx-fg-strong);
+}
+.kind {
+  margin-bottom: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lx-fg);
+}
+.about {
+  max-width: 62ch;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--lx-fg);
+}
+.hint {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--lx-fg-quiet);
+}
+.credit {
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--lx-fg-quiet);
+}
+.open {
+  gap: 0.75em;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ the flat grid */
+.flat {
+  padding: clamp(2rem, 6vw, 4.5rem) clamp(1.25rem, 4.4vw, 4rem) clamp(2.5rem, 6vw, 5rem);
+}
+.flat .host {
+  position: relative;
+  height: min(46svh, 420px);
+  aspect-ratio: 0.748;
+  margin: 0 auto clamp(1.5rem, 4vw, 3rem);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 74%, transparent 99%);
+  mask-image: linear-gradient(to bottom, #000 74%, transparent 99%);
+}
+.flat .list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: clamp(1.25rem, 2.4vw, 2rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 1100px) {
+  .flat .list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.flat .item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.flat .screen {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  outline-offset: 6px;
+}
+/* a display in its dark metal frame, with the one copper line under the picture. Phone screens stand upright inside it. */
+.frame {
+  display: block;
+  aspect-ratio: 16 / 10;
+  padding: 5px 5px 9px;
+  border-radius: 3px;
+  background: linear-gradient(#1f1d1d, #141313);
+  box-shadow:
+    inset 0 -3px 0 -2px var(--lx-copper),
+    var(--lx-shadow-raised);
+}
+.picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 1px;
+  filter: brightness(0.84);
+  transition: filter 320ms ease;
+}
+.flat .screen:is(:hover, :focus-visible) .picture {
+  filter: brightness(1);
+}
+.plate {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6em;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--lx-fg-strong);
+}
+.category {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--lx-fg-quiet);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas,
+  .poster,
+  .picture {
+    transition: none;
+  }
+  .caption > * {
+    animation: none;
+  }
+}

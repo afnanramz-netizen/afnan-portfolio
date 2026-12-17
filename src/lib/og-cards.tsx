@@ -1,13 +1,14 @@
 import { ImageResponse } from "next/og";
+import { readLuxuryColors } from "@/lib/design/luxury-values";
 import { PALETTE } from "@/lib/design/palette";
 import { SITE } from "@/lib/constants";
 
 /** The picture shown when a link to the site is shared: 1200 x 630. */
 export const OG_SIZE = { width: 1200, height: 630 } as const;
 
-const FOREGROUND = PALETTE.cloud;
-const SECONDARY = PALETTE.titanium;
-const COPPER = PALETTE.copper;
+/** The text colours of a card. A case-study card keeps the ones it has always had. */
+type CardInk = { foreground: string; secondary: string; copper: string };
+const TITANIUM_INK: CardInk = { foreground: PALETTE.cloud, secondary: PALETTE.titanium, copper: PALETTE.copper };
 
 type CardProps = {
   eyebrow: string;
@@ -16,9 +17,18 @@ type CardProps = {
   ground: string;
   accent: string;
   glow: string;
+  ink?: CardInk;
 };
 
-function Card({ eyebrow, title, lines, ground, accent, glow }: CardProps) {
+/** "#rrggbb" and a strength from 0 to 1, as the rgba() text this picture renderer understands. */
+function rgba(hex: string, alpha: number): string {
+  const value = hex.replace("#", "");
+  const [r, g, b] = [0, 2, 4].map((start) => parseInt(value.slice(start, start + 2), 16));
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function Card({ eyebrow, title, lines, ground, accent, glow, ink = TITANIUM_INK }: CardProps) {
+  const { foreground: FOREGROUND, secondary: SECONDARY, copper: COPPER } = ink;
   return (
     <div
       style={{
@@ -66,16 +76,20 @@ function Card({ eyebrow, title, lines, ground, accent, glow }: CardProps) {
   );
 }
 
+/** The site's own card, in the luxury palette: Obsidian, one Garnet wall-wash, a Copper mark. */
 export function homeCard(): ImageResponse {
+  // read from the stylesheet when the site is built, so the card can never drift from the page
+  const lx = readLuxuryColors();
   return new ImageResponse(
     (
       <Card
         eyebrow="Portfolio"
         title="Afnan Ramz"
         lines={["Software Engineer · Creative Developer", "UI/UX Enthusiast · 3D Web Experiences"]}
-        ground={PALETTE.obsidian}
-        accent={PALETTE.blueLight}
-        glow="rgba(142,172,194,0.28)"
+        ground={lx.obsidian}
+        accent={lx.copper}
+        glow={rgba(lx.garnet, 0.5)}
+        ink={{ foreground: lx.bone, secondary: lx.smoke, copper: lx.copper }}
       />
     ),
     OG_SIZE,

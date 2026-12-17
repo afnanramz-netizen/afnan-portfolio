@@ -18,7 +18,8 @@ import { cn } from "@/lib/utils";
  *  - transparent at the top of the page, a little more solid once you scroll;
  *  - slides away while you scroll down and returns the moment you scroll up
  *    (or when something in it takes keyboard focus);
- *  - a copper underline glides from link to link as you move through sections;
+ *  - a thin line glides from link to link as you move through sections (Garnet Light; copper over
+ *    the engine landing, where the bar keeps its titanium look: see globals.css 1c);
  *  - on phones the links collapse into a Menu button that opens a full-screen menu.
  */
 export function Navbar() {
@@ -51,7 +52,7 @@ export function Navbar() {
     <>
       <a
         href="#main"
-        className="sr-only z-[60] rounded-full bg-foreground px-5 py-3 text-sm font-semibold text-background focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        className="skip-link sr-only z-[60] rounded-full bg-foreground px-5 py-3 text-sm font-semibold text-background focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
         Skip to content
       </a>
@@ -62,7 +63,7 @@ export function Navbar() {
         onFocusCapture={() => setHidden(false)}
         className={cn(
           "site-header fixed inset-x-0 top-0 z-50 border-b backdrop-blur-md transition-[background-color,border-color] duration-500",
-          scrolled || menuOpen ? "border-line bg-background/65" : "border-transparent bg-background/0",
+          scrolled || menuOpen ? "border-line bg-[var(--header-fill)]" : "border-transparent bg-background/0",
         )}
       >
         <nav
@@ -107,7 +108,7 @@ export function Navbar() {
                           aria-hidden="true"
                           layoutId="nav-current"
                           transition={{ duration: reducedMotion ? 0 : 0.55, ease: EASE.out }}
-                          className="absolute inset-x-0 bottom-0.5 h-px bg-copper"
+                          className="absolute inset-x-0 bottom-0.5 h-px bg-[var(--nav-current)]"
                         />
                       )}
                     </ScrollLink>

@@ -28,13 +28,13 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
           <button
             type="button"
             onClick={reset}
-            className="inline-flex h-12 items-center rounded-full bg-brand px-8 text-[12px] font-semibold uppercase tracking-label text-ink transition-[filter,transform] duration-300 hover:brightness-110 active:scale-[0.97]"
+            className="lx-btn lx-btn-primary"
           >
             Try again
           </button>
           <Link
             href="/"
-            className="glass inline-flex h-12 items-center rounded-full px-8 text-[12px] font-semibold uppercase tracking-label transition-colors hover:bg-white/[0.1]"
+            className="lx-btn lx-btn-secondary"
           >
             Back to home
           </Link>

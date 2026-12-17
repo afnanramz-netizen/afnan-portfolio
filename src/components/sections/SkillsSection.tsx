@@ -24,15 +24,11 @@ export function SkillsSection() {
       id={SECTION_IDS.skills}
       className="relative isolate overflow-hidden px-5 py-section sm:px-8 md:px-12 lg:px-16"
     >
-      {/* the solid panel of this section, revealed through an opening circle */}
+      {/* the raised plane of this section, revealed through an opening circle */}
       <SectionBackdrop variant="surface" />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-40 top-0 -z-10 size-[36rem] rounded-full bg-accent/10 blur-[140px]"
-      />
       <SectionStage className="mx-auto max-w-[1500px]">
-        <SectionHeading eyebrow="Skills & capabilities" tone="silver">
-          What I work with
+        <SectionHeading eyebrow="Skills & capabilities">
+          What I <em>work with</em>
         </SectionHeading>
 
         {/* five panels: two per row on desktop (wide + narrow), the tools strip across the bottom */}

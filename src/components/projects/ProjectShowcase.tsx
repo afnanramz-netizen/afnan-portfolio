@@ -42,9 +42,10 @@ export function ProjectShowcase({ projects }: { projects: Project[] }) {
           <ShowcaseCard
             project={project}
             index={index}
+            total={projects.length}
             variant={layout[index].variant}
             flip={layout[index].flip}
-            theme={getCaseStudy(project.slug)?.theme}
+            motif={getCaseStudy(project.slug)?.theme.atmosphere}
           />
         </li>
       ))}

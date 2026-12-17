@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 type ButtonProps = {
   children: ReactNode;
-  /** "primary" = filled brand gradient, "ghost" = frosted glass. */
+  /** "primary" = the main button (Garnet), "ghost" = the second button (an Ash Rose outline). */
   variant?: "primary" | "ghost";
   size?: "md" | "lg";
   /** Id of a page section to glide to, e.g. "contact". */
@@ -24,33 +24,34 @@ type ButtonProps = {
   className?: string;
 };
 
-const base =
-  "group/btn relative inline-flex select-none items-center justify-center gap-3 rounded-full font-semibold uppercase tracking-label whitespace-nowrap transition-[transform,box-shadow,background-color,border-color,filter] duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus";
-
+/** The two looks and the two sizes are the luxury design system's buttons (globals.css, section 9.5). */
 const variants = {
-  primary:
-    "bg-brand text-ink shadow-[0_12px_40px_-12px_var(--glow-accent)] hover:brightness-110 hover:shadow-[0_16px_50px_-10px_var(--glow-accent)]",
-  ghost: "glass text-foreground hover:border-line-strong hover:bg-white/[0.08]",
+  primary: "lx-btn-primary",
+  ghost: "lx-btn-secondary",
 } as const;
 
 const sizes = {
-  md: "h-12 pl-7 pr-3 text-[12px]",
-  lg: "h-16 pl-10 pr-4 text-[13px] md:h-[4.5rem] md:text-sm",
+  md: "",
+  lg: "lx-btn-lg",
 } as const;
-
-const disabledStyles =
-  "cursor-not-allowed border border-line bg-white/[0.03] text-muted shadow-none";
 
 function Arrow({ external }: { external?: boolean }) {
   return (
-    <span
+    <svg
       aria-hidden="true"
-      className="grid size-7 place-items-center rounded-full bg-black/20 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 md:size-8"
+      viewBox="0 0 16 16"
+      className={cn(
+        "size-3.5 shrink-0 transition-transform duration-300 ease-out",
+        external ? "group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" : "group-hover/btn:translate-x-1",
+      )}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        {external ? <path d="M4.5 11.5l7-7M5.5 4.5h6v6" /> : <path d="M3 8h10M9 4l4 4-4 4" />}
-      </svg>
-    </span>
+      {external ? <path d="M4.5 11.5l7-7M5.5 4.5h6v6" /> : <path d="M3 8h10M9 4l4 4-4 4" />}
+    </svg>
   );
 }
 
@@ -70,13 +71,7 @@ export function Button({
   cursorLabel,
   className,
 }: ButtonProps) {
-  const classes = cn(
-    base,
-    sizes[size],
-    disabled ? disabledStyles : variants[variant],
-    !disabled && "hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97]",
-    className,
-  );
+  const classes = cn("lx-btn group/btn", sizes[size], variants[variant], className);
 
   const content = (
     <>

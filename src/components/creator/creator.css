@@ -1,0 +1,206 @@
+/* THE HOME PAGE'S DESIGN ("3D Creator"): dark #0C0C0C, Kanit, steel-gradient headings.
+   Everything here applies only inside .creator-root (the home page), so the case-study pages keep their own look. */
+
+html:has(.creator-root),
+body:has(.creator-root) {
+  background: #0c0c0c;
+}
+html:has(.creator-root) {
+  scroll-behavior: smooth;
+}
+.creator-root {
+  background: #0c0c0c;
+  color: #d7e2ea;
+  font-family: var(--font-kanit), "Kanit", sans-serif;
+  overflow-x: clip;
+}
+.creator-root *,
+.creator-root *::before,
+.creator-root *::after {
+  box-sizing: border-box;
+}
+.creator-root :focus-visible {
+  outline: 2px solid #d7e2ea;
+  outline-offset: 4px;
+}
+.hero-heading {
+  background: linear-gradient(180deg, #646973 0%, #bbccd7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* The site's earlier stylesheet also has a .hero-heading rule (a position and a size for the old Hero). These undo it
+   here and set the new hero name's size: the brief's sizes were set for a four-letter name, this one has five, so each is
+   a little smaller to fill the same width. */
+.creator-root .hero-heading {
+  top: auto;
+}
+.creator-root h1.hero-heading {
+  font-size: 12.2vw;
+}
+@media (min-width: 640px) {
+  .creator-root h1.hero-heading {
+    font-size: 13vw;
+  }
+}
+@media (min-width: 768px) {
+  .creator-root h1.hero-heading {
+    font-size: 13.9vw;
+  }
+}
+@media (min-width: 1024px) {
+  .creator-root h1.hero-heading {
+    font-size: 15.2vw;
+  }
+}
+
+/* The footer is the site's existing one (it carries the picture credits). Its "Custom cursor" switch belongs to the
+   earlier design: the home page has no custom cursor any more, so the switch would do nothing here. */
+.creator-root footer [role="switch"] {
+  display: none !important;
+}
+
+/* ---- The opening (IntroCurtain.tsx): red velvet curtains that draw apart ----
+   One 2.6 s timeline (percentages of 2.6 s):
+     0 to 0.8 s     (0-30 %)   closed: the curtain fills the screen while the page puts itself together behind it;
+     0.8 to 2.0 s   (30-78 %)  the two halves draw apart from the middle, gathering toward the sides (squeezed toward
+                               their outer edges, so the velvet bunches like real cloth);
+     2.0 to 2.5 s   (78-96 %)  the gathered curtains slide out of view;
+     2.6 s                     the layer is hidden (and IntroCurtain.tsx removes it). It never takes a click. */
+.intro-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: hidden;
+  pointer-events: none;
+  animation: intro-curtain-done 0s linear 2.6s forwards;
+}
+/* each half is a little more than half the screen, so there is never a gap down the middle while closed */
+.intro-curtain__half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  overflow: hidden;
+  background: #140003;
+  will-change: transform;
+}
+.intro-curtain__half--left {
+  left: 0;
+  transform-origin: 0 50%;
+  animation: intro-curtain-left 2.6s linear forwards;
+}
+.intro-curtain__half--right {
+  right: 0;
+  transform-origin: 100% 50%;
+  animation: intro-curtain-right 2.6s linear forwards;
+}
+/* the whole picture, screen-wide, inside each half: the left half shows its left side, the right half its right side */
+.intro-curtain__cloth {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 198.02%;
+}
+.intro-curtain__half--left .intro-curtain__cloth { left: 0; }
+.intro-curtain__half--right .intro-curtain__cloth { right: 0; }
+/* a soft shadow where the two halves meet, and along each one's leading edge as it moves */
+.intro-curtain__half::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 12%;
+}
+.intro-curtain__half--left::after { right: 0; background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.5)); }
+.intro-curtain__half--right::after { left: 0; background: linear-gradient(270deg, transparent, rgba(0, 0, 0, 0.5)); }
+@keyframes intro-curtain-left {
+  0%, 30% { transform: none; animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1); }
+  78% { transform: scaleX(0.26); animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0); }
+  96%, 100% { transform: translateX(-100%) scaleX(0.26); }
+}
+@keyframes intro-curtain-right {
+  0%, 30% { transform: none; animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1); }
+  78% { transform: scaleX(0.26); animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0); }
+  96%, 100% { transform: translateX(100%) scaleX(0.26); }
+}
+@keyframes intro-curtain-done {
+  to { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-curtain { display: none; }
+}
+
+/* The footer's big name ("AFNAN"), on the home page only: instead of the earlier design's faint grey outline, solid
+   letters in warm champagne gold that deepen to rose and melt into the page at the bottom, with a soft candle-like glow
+   (look "A", chosen by Afnan on 2026-12-18 from three tried on this page). Set here because Footer.tsx is one of the
+   protected Stage 6.8 files; the case-study pages keep their footer as it was. */
+.creator-root footer > p:first-child {
+  -webkit-text-stroke: 0 !important;
+  background: linear-gradient(180deg, #fff3e2 0%, #f4cf98 28%, #dd9466 55%, rgba(160, 70, 90, 0.55) 80%, rgba(12, 12, 12, 0) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 30px rgba(244, 175, 115, 0.22));
+}
+
+/* ---- the living portrait: the brief's own styles, as given ---- */
+/* Hero portrait with magnet */
+.hero-portrait-wrap {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  width: 400px;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  touch-action: pan-y;
+}
+.hero-portrait-inner {
+  transition: transform 0.6s ease-in-out;
+  will-change: transform;
+}
+.hero-portrait-inner { position: relative; }
+.hero-portrait-inner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+#faceGl { position: absolute; left: -35%; top: -35%; width: 170%; height: 170%; pointer-events: none; }
+#faceProps { position: absolute; inset: 0; pointer-events: none; }
+#faceFly, #faceHand { position: absolute; opacity: 0; transition: opacity .2s; transform: translate(-50%, -50%); }
+#faceFly { width: 6%; fill: #111; }
+#faceFly .wing { fill: rgba(220, 235, 255, .7); transform-origin: 16px 15px; animation: flap .05s linear infinite alternate; }
+#faceFly .wing.r { animation-direction: alternate-reverse; }
+@keyframes flap { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+#faceHand { width: 11%; fill: #fff; stroke: #0c0c0c; stroke-width: 1.4; stroke-linejoin: round; }
+#faceHand .grab { display: none; }
+#faceHand.shut .open { display: none; }
+#faceHand.shut .grab { display: block; }
+
+/* the portrait's width at each screen size (from the brief) */
+@media (min-width: 640px) {
+  .hero-portrait-wrap {
+    width: 500px;
+  }
+}
+@media (min-width: 768px) {
+  .hero-portrait-wrap {
+    width: 600px;
+  }
+}
+@media (min-width: 1024px) {
+  .hero-portrait-wrap {
+    width: clamp(640px, 78vh, 46vw);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.creator-root) {
+    scroll-behavior: auto;
+  }
+}

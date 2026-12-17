@@ -30,12 +30,12 @@ export function ProjectsSection() {
       aria-labelledby="projects-heading"
       className="relative isolate px-5 pt-section pb-[calc(var(--section-y)*0.9)] sm:px-8 md:px-12 lg:px-16"
     >
-      <SectionBackdrop variant="wash" tone="titanium" />
+      <SectionBackdrop variant="wash" side="right" />
       <div className="mx-auto max-w-[1500px]">
         <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
           <div>
             <SectionHeading eyebrow="Selected work" headingId="projects-heading">
-              Projects &amp; Case Studies
+              Projects &amp; <em>Case Studies</em>
             </SectionHeading>
             <WordReveal
               as="p"

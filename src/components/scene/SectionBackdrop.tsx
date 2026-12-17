@@ -6,23 +6,28 @@ import { useHydrated } from "@/hooks/useHydrated";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
 
-type Tone = "titanium" | "blue" | "ice";
+/** Where the hidden lamp of a wall-wash sits: above the left edge, the right edge or the middle. */
+type Side = "left" | "right" | "centre";
 
 type SectionBackdropProps = {
   /**
-   * "surface": the solid panel of a section (rounded top, hairline border).
-   * "wash": a wide soft glow of colour.
+   * "surface": the solid raised plane of a section (Surface 1 with a hairline along its top).
+   * "wash": the one soft Garnet wall-wash a section may have.
    */
   variant: "surface" | "wash";
-  tone?: Tone;
+  side?: Side;
   className?: string;
 };
 
-const WASH: Record<Tone, string> = {
-  titanium:
-    "bg-[radial-gradient(70%_55%_at_50%_30%,color-mix(in_srgb,var(--blue-light)_13%,transparent),transparent_72%),radial-gradient(45%_40%_at_85%_80%,color-mix(in_srgb,var(--blue)_10%,transparent),transparent_70%)]",
-  blue: "bg-[radial-gradient(70%_55%_at_50%_35%,color-mix(in_srgb,var(--blue)_16%,transparent),transparent_72%),radial-gradient(40%_40%_at_10%_80%,color-mix(in_srgb,var(--blue-light)_9%,transparent),transparent_70%)]",
-  ice: "bg-[radial-gradient(70%_55%_at_50%_30%,color-mix(in_srgb,var(--ice)_9%,transparent),transparent_72%)]",
+/**
+ * One light per section. Its colour and strength are set once (--lx-wash-garnet). The pool of light has a
+ * fixed size and sits a little below the section's top edge, so it fades out before it reaches any edge
+ * and a tall section is not lit all the way down.
+ */
+const WASH: Record<Side, string> = {
+  left: "bg-[radial-gradient(min(52rem,105vw)_42rem_at_0%_27rem,var(--lx-wash-garnet),transparent_72%)]",
+  right: "bg-[radial-gradient(min(52rem,105vw)_42rem_at_100%_25rem,var(--lx-wash-garnet),transparent_72%)]",
+  centre: "bg-[radial-gradient(min(56rem,130vw)_38rem_at_50%_24rem,var(--lx-wash-garnet),transparent_72%)]",
 };
 
 /**
@@ -33,7 +38,7 @@ const WASH: Record<Tone, string> = {
  *
  * Without JavaScript, or with reduced motion, it is simply shown in full.
  */
-export function SectionBackdrop({ variant, tone = "titanium", className }: SectionBackdropProps) {
+export function SectionBackdrop({ variant, side = "left", className }: SectionBackdropProps) {
   const ref = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   const hydrated = useHydrated();
@@ -48,9 +53,8 @@ export function SectionBackdrop({ variant, tone = "titanium", className }: Secti
       style={hydrated && !reducedMotion ? { clipPath } : undefined}
       className={cn(
         "pointer-events-none absolute inset-0 -z-10",
-        variant === "surface"
-          ? "rounded-t-[2rem] border-t border-line bg-surface/80 md:rounded-t-[3rem]"
-          : WASH[tone],
+        // the two class names are hooks only: the hall behind the home page addresses them (globals.css, 6h)
+        variant === "surface" ? "section-surface border-t border-line bg-surface" : `section-wash ${WASH[side]}`,
         className,
       )}
     />

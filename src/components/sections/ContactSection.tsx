@@ -19,15 +19,11 @@ export function ContactSection() {
       id={SECTION_IDS.contact}
       className="relative isolate overflow-hidden px-5 py-section sm:px-8 md:px-12 lg:px-16"
     >
-      <SectionBackdrop variant="wash" tone="titanium" />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[60%] w-[min(90vw,64rem)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/20 blur-[150px]"
-      />
+      <SectionBackdrop variant="wash" side="centre" />
 
       <SectionStage className="mx-auto flex max-w-[1500px] flex-col items-center text-center">
         <SectionHeading eyebrow="Contact" align="center">
-          Let’s build something.
+          Let’s build <em>something.</em>
         </SectionHeading>
 
         <WordReveal
@@ -76,7 +72,7 @@ export function ContactSection() {
                       rel="noopener noreferrer"
                       data-cursor="label"
                       data-cursor-label="OPEN"
-                      className="group/social glass inline-flex h-11 items-center gap-3 rounded-full px-6 text-xs font-semibold uppercase tracking-label text-secondary transition-[color,border-color,transform] duration-300 hover:border-copper/60 hover:text-foreground active:scale-[0.97]"
+                      className="group/social lx-btn lx-btn-secondary"
                     >
                       {link.label}
                       <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3 transition-transform duration-300 ease-out group-hover/social:-translate-y-0.5 group-hover/social:translate-x-0.5 group-hover/social:rotate-12 group-hover/social:text-copper" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

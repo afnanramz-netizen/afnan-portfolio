@@ -137,7 +137,7 @@ function MarqueeTile({ tile, decorative }: { tile: Tile; decorative: boolean }) 
         <ProjectPlaceholder kind={tile.project.placeholder} title={tile.project.title} />
       )}
       {project && (
-        <Tag tone="foreground" className="absolute left-3 top-3">
+        <Tag tone="foreground" className="absolute left-3 top-3 bg-background/85">
           {project.title}
         </Tag>
       )}
@@ -161,7 +161,7 @@ function MarqueeTile({ tile, decorative }: { tile: Tile; decorative: boolean }) 
       aria-label={`Open the ${project.title} case study. ${tile.kind === "image" ? tile.image.alt : ""}`.trim()}
       data-cursor="label"
       data-cursor-label="VIEW"
-      className={cn(frame, "transition-[border-color] duration-300 hover:border-[var(--copper-line)] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-focus")}
+      className={cn(frame, "transition-[border-color] duration-300 hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-focus")}
     >
       {content}
     </Link>

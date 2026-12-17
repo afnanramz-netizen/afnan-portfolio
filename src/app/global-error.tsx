@@ -18,7 +18,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
           <button
             type="button"
             onClick={reset}
-            className="inline-flex h-12 items-center rounded-full bg-brand px-8 text-[12px] font-semibold uppercase tracking-label text-ink active:scale-[0.97]"
+            className="lx-btn lx-btn-primary"
           >
             Try again
           </button>

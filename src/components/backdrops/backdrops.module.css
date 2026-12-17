@@ -1,0 +1,188 @@
+/*
+ * THE HALL (the home page's background), and the depth layers of the hidden comparison page.
+ */
+
+/* ---- the fixed layer a background sits in: behind the page, never in the way of a click.
+   It has no colour of its own, so while its content is invisible the page's own ground shows. ---- */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  height: 100lvh;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ---- the real-time hall ----
+   Invisible until it has drawn and the engine landing is off the screen; then it comes up slowly. When the
+   engine comes back it leaves in a third of a second, and it is at rest (not drawing) from that moment. */
+.host {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s linear;
+}
+.layer[data-shown="true"] .host {
+  opacity: 1;
+  transition: opacity 1.4s var(--lx-ease-out);
+}
+
+/* ---- comparison page only, option C: depth without a 3D engine ----
+   Flat layers at different distances, back to front: the far wall with its light, a distant row of columns,
+   the floor, the near row's reflection in the floor, the near row of columns, and two columns at the edges of
+   the screen. Scrolling moves the visitor forward (--p runs from 0 at the top of the page to 1 at the bottom):
+   near things grow faster than far things. The pointer shifts them a little (--mx, --my, from -1 to 1). */
+.depth {
+  --p: 0;
+  --mx: 0;
+  --my: 0;
+  /* one column pattern for the near row and for its reflection, so the two always line up */
+  --near-row: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent 17%,
+    #111010 17.05%,
+    #111010 19.3%,
+    #080808 19.35%,
+    #080808 20.6%,
+    transparent 20.65%,
+    transparent 25%
+  );
+  --near-move: translate3d(calc(var(--mx) * -24px), calc(var(--my) * -8px), 0) scale(calc(1 + var(--p) * 0.3));
+}
+.depth > div {
+  position: absolute;
+  will-change: transform;
+}
+.far {
+  inset: -8%;
+  background:
+    radial-gradient(34% 40% at 60% 28%, color-mix(in srgb, var(--lx-garnet) 24%, transparent), transparent 72%),
+    linear-gradient(to bottom, var(--lx-surface-1), var(--lx-obsidian) 62%);
+  transform: translate3d(calc(var(--mx) * -6px), calc(var(--my) * -4px), 0) scale(calc(1 + var(--p) * 0.04));
+  transform-origin: 60% 36%;
+}
+/* the distant row: thin columns, close together, standing where the floor meets the wall */
+.rowFar {
+  inset: 0 -10% 40% -10%;
+  opacity: 0.85;
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent 5.6%,
+    #0d0c0c 5.65%,
+    #0d0c0c 6.5%,
+    #080808 6.55%,
+    #080808 7%,
+    transparent 7.05%,
+    transparent 8%
+  );
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 34%, #000 90%, transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 34%, #000 90%, transparent);
+  transform: translate3d(calc(var(--mx) * -12px), calc(var(--my) * -5px), 0) scale(calc(1 + var(--p) * 0.1));
+  transform-origin: 60% 100%;
+}
+/* the polished floor, carrying a soft reflection of the wall light. It has no hard far edge: it comes up out
+   of the dark, so no line cuts across the page behind the text */
+.floor {
+  inset: 58% -10% -6% -10%;
+  background:
+    radial-gradient(46% 70% at 60% 14%, color-mix(in srgb, var(--lx-garnet) 14%, transparent), transparent 72%),
+    linear-gradient(to bottom, color-mix(in srgb, var(--lx-surface-2) 40%, var(--lx-obsidian)), var(--lx-obsidian) 74%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%);
+  mask-image: linear-gradient(to bottom, transparent, #000 30%);
+  transform: translate3d(calc(var(--mx) * -12px), 0, 0);
+}
+/* the near row: wider columns, further apart, each with a lit face and a shaded face, rising into darkness */
+.rowNear {
+  inset: -4% -14% 30% -14%;
+  background-image: var(--near-row);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 2%, #000 28%);
+  mask-image: linear-gradient(to bottom, transparent 2%, #000 28%);
+  transform: var(--near-move);
+  transform-origin: 60% 100%;
+}
+/* its reflection: the same columns below the line they stand on, fading as they go down */
+.mirror {
+  inset: 70% -14% -10% -14%;
+  opacity: 0.5;
+  background-image: var(--near-row);
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 55%);
+  mask-image: linear-gradient(to bottom, #000, transparent 55%);
+  transform: var(--near-move);
+  transform-origin: 60% 0%;
+}
+/* two columns at the edges of the screen, nearest of all, each with one hairline of caught light */
+.near {
+  inset: -10% -4%;
+  background:
+    linear-gradient(90deg, #070707 0, #070707 5.4%, rgb(128 108 115 / 0.14) 5.5%, transparent 5.7%),
+    linear-gradient(270deg, #070707 0, #070707 4.8%, rgb(128 108 115 / 0.1) 4.9%, transparent 5.1%);
+  transform: translate3d(calc(var(--mx) * -34px), calc(var(--my) * -10px), 0) scale(calc(1 + var(--p) * 0.55));
+}
+@media (max-width: 767px) {
+  /* on a phone the edge columns would crowd the text, and the rows are drawn wider so a column keeps some body */
+  .near {
+    display: none;
+  }
+  .rowFar {
+    inset: 0 -40% 40% -40%;
+  }
+  .rowNear {
+    inset: -4% -60% 30% -60%;
+  }
+  .mirror {
+    inset: 70% -60% -10% -60%;
+  }
+}
+
+/* ---- the switch, bottom left ---- */
+.switch {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.35rem;
+  border: 1px solid var(--lx-line-strong);
+  border-radius: var(--lx-radius-panel);
+  background: var(--lx-surface-2);
+  box-shadow: var(--lx-shadow-raised);
+}
+.switchLabel {
+  padding: 0 0.6rem 0 0.5rem;
+}
+.option {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.8rem;
+  border: 1px solid transparent;
+  border-radius: var(--lx-radius-control);
+  font-size: var(--lx-size-label);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--lx-fg-quiet);
+  cursor: pointer;
+  transition:
+    background-color var(--lx-dur-quick) var(--lx-ease-out),
+    color var(--lx-dur-quick) var(--lx-ease-out);
+}
+.option:hover {
+  color: var(--lx-fg-strong);
+}
+.option[aria-pressed="true"] {
+  background: var(--lx-accent);
+  color: var(--lx-on-accent);
+}
+.optionName {
+  display: none;
+}
+@media (min-width: 640px) {
+  .optionName {
+    display: inline;
+  }
+}

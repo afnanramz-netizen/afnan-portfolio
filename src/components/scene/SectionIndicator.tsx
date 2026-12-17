@@ -22,6 +22,10 @@ const LABELS: Record<SectionKey, string> = {
  * itself on very wide screens (below that it would sit on top of the page's
  * text; the navbar underline still names the current section). Every dot
  * glides to its section.
+ *
+ * Colours come from tokens (globals.css 1b): a Garnet progress line, Ash Rose
+ * dots and a Copper dot for the current section. Over the engine landing the
+ * same tokens hold their titanium values (1c), so nothing changes there.
  */
 export function SectionIndicator() {
   const active = useActiveSection();
@@ -33,11 +37,11 @@ export function SectionIndicator() {
       <motion.div
         aria-hidden="true"
         style={{ scaleX: progress }}
-        className="pointer-events-none fixed inset-x-0 top-0 z-[55] h-[2px] origin-left bg-brand"
+        className="site-progress pointer-events-none fixed inset-x-0 top-0 z-[55] h-[2px] origin-left bg-brand"
       />
       <nav
         aria-label="Page sections"
-        className="fixed right-3 top-1/2 z-40 hidden -translate-y-1/2 lg:block xl:right-5"
+        className="site-dots fixed right-3 top-1/2 z-40 hidden -translate-y-1/2 lg:block xl:right-5"
       >
         <ul className="flex flex-col items-end gap-1">
           {SECTION_ORDER.map((key, index) => {
@@ -70,8 +74,8 @@ export function SectionIndicator() {
                         // One fixed size that scales, so the dot never animates its width or height.
                         "block size-2.5 rounded-full transition-[transform,background-color,box-shadow] duration-500",
                         isActive
-                          ? "scale-100 bg-brand shadow-[0_0_14px_var(--glow-accent)]"
-                          : "scale-[0.6] bg-white/30 group-hover:bg-white/70",
+                          ? "scale-100 [background-image:var(--dot-active)] shadow-[0_0_14px_var(--glow-accent)]"
+                          : "scale-[0.6] bg-[var(--dot-rest)] group-hover:bg-[var(--dot-hover)]",
                       )}
                     />
                   </span>

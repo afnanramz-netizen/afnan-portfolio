@@ -22,7 +22,7 @@ export function SectionRule({ className }: { className?: string }) {
         initial={reducedMotion ? false : { scaleX: 0 }}
         animate={{ scaleX: inView || reducedMotion ? 1 : 0 }}
         transition={{ duration: 1.2, ease: EASE.inOut }}
-        className="h-full w-full bg-[linear-gradient(to_right,transparent,var(--copper-line),rgb(255_255_255/0.14),var(--copper-line),transparent)]"
+        className="h-full w-full bg-[linear-gradient(to_right,transparent,var(--line-strong),transparent)]"
       />
     </div>
   );

@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { PALETTE } from "@/lib/design/palette";
 import { Manrope } from "next/font/google";
-import { CustomCursor } from "@/components/animations/CustomCursor";
-import { BackToTop } from "@/components/motion/BackToTop";
+import { OldPageExtras } from "@/components/layout/OldPageExtras";
 import { profile } from "@/data/profile";
 import { SITE } from "@/lib/constants";
+import { kanit } from "@/lib/creator/fonts";
+import { displaySerif } from "@/lib/design/fonts";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -70,11 +71,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${manrope.variable} h-full antialiased`}>
+    <html lang="en" className={`${manrope.variable} ${displaySerif.variable} ${kanit.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col font-sans">
         {children}
-        <BackToTop />
-        <CustomCursor />
+        <OldPageExtras />
       </body>
     </html>
   );

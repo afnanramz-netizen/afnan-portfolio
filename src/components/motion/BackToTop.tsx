@@ -31,7 +31,7 @@ export function BackToTop() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.8 }}
           transition={{ duration: 0.45, ease: EASE.out }}
-          className="fixed bottom-5 right-5 z-40 sm:bottom-8 sm:right-8"
+          className="back-to-top fixed bottom-5 right-5 z-40 sm:bottom-8 sm:right-8"
         >
           <MagneticButton strength={0.3} max={8}>
             <button
@@ -40,10 +40,10 @@ export function BackToTop() {
               aria-label="Back to top"
               data-cursor="label"
               data-cursor-label="TOP"
-              className="glass group relative grid size-12 place-items-center rounded-full text-foreground transition-[background-color,transform] duration-300 hover:bg-white/[0.1] active:scale-95 sm:size-14"
+              className="glass group relative grid size-12 place-items-center rounded-full text-foreground transition-[background-color,transform] duration-300 hover:bg-[var(--glass-hover)] active:scale-95 sm:size-14"
             >
               <svg viewBox="0 0 36 36" className="absolute inset-0 size-full -rotate-90" aria-hidden="true">
-                <circle cx="18" cy="18" r="16" fill="none" stroke="rgb(255 255 255 / 0.1)" strokeWidth="1" />
+                <circle cx="18" cy="18" r="16" fill="none" stroke="var(--track)" strokeWidth="1" />
                 <circle
                   ref={ring}
                   cx="18"

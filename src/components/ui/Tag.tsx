@@ -3,9 +3,9 @@ import { cn } from "@/lib/utils";
 
 type TagProps = {
   children: ReactNode;
-  /** "label" = uppercase and wide-tracked (status, category); "text" = plain wording (technologies, features). */
+  /** "label" = uppercase and wide-tracked (a category, a count); "text" = plain wording (technologies, features). */
   variant?: "label" | "text";
-  /** "sm" = compact chip; "md" = roomier pill (the Hero availability note). */
+  /** "sm" = compact; "md" = roomier. */
   size?: "sm" | "md";
   tone?: "secondary" | "foreground";
   /** The element to draw: a span, a list item, a paragraph... */
@@ -14,9 +14,10 @@ type TagProps = {
 };
 
 /**
- * The one small frosted pill used for tags, badges and status notes. It
- * replaces the several hand-written copies the site used to have, so the
- * size, spacing, weight and colour of a tag are decided here only.
+ * The one small tag used for technologies, counts and names on pictures: the
+ * luxury design system's tag (globals.css, section 9.6), a hairline box with
+ * nearly square corners. The size, spacing, weight and colour of a tag are
+ * decided here only.
  */
 export function Tag({
   children,
@@ -29,10 +30,10 @@ export function Tag({
   return (
     <Component
       className={cn(
-        "glass inline-flex items-center rounded-full",
-        size === "sm" ? "gap-2 px-3 py-1" : "gap-3 px-4 py-2",
-        variant === "label" ? "text-label whitespace-nowrap" : "text-[12px] font-semibold tracking-wide",
-        tone === "foreground" ? "text-foreground" : "text-secondary",
+        "lx-tag gap-2",
+        size === "md" && "px-4 py-2",
+        variant === "label" ? "whitespace-nowrap" : "text-[12px] normal-case tracking-[0.02em]",
+        tone === "foreground" && "text-foreground",
         className,
       )}
     >

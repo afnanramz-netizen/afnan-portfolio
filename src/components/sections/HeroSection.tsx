@@ -10,12 +10,11 @@ import { useMousePosition } from "@/hooks/useMousePosition";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { DURATION, EASE, HERO_TIMELINE, POINTER_SPRING } from "@/lib/animations";
 import { INTRO_ID, SECTION_IDS } from "@/lib/constants";
-import { Tag } from "@/components/ui/Tag";
 
 /**
- * The cinematic opening screen. Layers, back to front:
- *   glow  ->  oversized heading  ->  avatar (overlapping the heading)  ->  text
- * Sizes and the amount of overlap are set once in globals.css (".hero").
+ * The portrait screen. Layers, back to front:
+ *   wall-wash  ->  oversized name in the display serif  ->  portrait (under the name, never over a letter)  ->  text
+ * Sizes and positions are set once in globals.css (".hero").
  */
 export function HeroSection({ afterIntro = false }: { afterIntro?: boolean }) {
   const reducedMotion = useReducedMotion();
@@ -29,7 +28,7 @@ export function HeroSection({ afterIntro = false }: { afterIntro?: boolean }) {
   const smoothX = useSpring(x, POINTER_SPRING);
   // The heading drifts the opposite way to the avatar, which adds depth.
   const headingX = useTransform(smoothX, [-1, 1], [12, -12]);
-  const glowX = useTransform(smoothX, [-1, 1], [-26, 26]);
+  const washX = useTransform(smoothX, [-1, 1], [-26, 26]);
 
   // As the visitor scrolls away, the opening screen recedes in layers: the
   // heading lags behind, the portrait shrinks and dims, and the text melts away.
@@ -55,29 +54,35 @@ export function HeroSection({ afterIntro = false }: { afterIntro?: boolean }) {
       aria-label="Introduction"
       className="hero relative isolate w-full overflow-hidden"
     >
-      {/* Purple and violet light behind the character */}
+      {/* The hand-over from the engine landing: its blue-black fades into the page's neutral black over
+          the first quarter of the screen, so the seam between the two has no line. */}
+      {afterIntro && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[25svh] bg-[linear-gradient(to_bottom,var(--obsidian),transparent)]"
+        />
+      )}
+
+      {/* One soft Garnet wall-wash behind the figure, as if from a lamp hidden above it */}
       <motion.div
         aria-hidden="true"
-        style={reducedMotion ? undefined : { x: glowX }}
-        className="pointer-events-none absolute inset-0 -z-10"
-      >
-        <div className="absolute bottom-[6%] left-1/2 h-[72%] w-[min(95vw,78svh)] -translate-x-1/2 rounded-full bg-accent/30 blur-[130px]" />
-        <div className="absolute bottom-[-8%] left-1/2 h-[46%] w-[min(120vw,110svh)] -translate-x-1/2 rounded-full bg-accent-deep/40 blur-[150px]" />
-      </motion.div>
+        style={reducedMotion ? undefined : { x: washX }}
+        className="hero-wash pointer-events-none absolute inset-0 -z-10"
+      />
 
       <ScrollHint />
 
-      {/* Oversized heading */}
+      {/* Oversized name */}
       <div className="hero-heading absolute inset-x-0 z-10 flex justify-center px-3">
         <motion.div
           style={reducedMotion ? undefined : { x: headingX, y: headingY }}
-          className="overflow-hidden pb-[0.1em]"
+          className="overflow-hidden pb-[0.14em] pt-[0.04em]"
         >
           <Heading
             initial={reducedMotion ? false : { y: "112%" }}
             animate={{ y: play ? 0 : "112%" }}
             transition={{ duration: DURATION.slow, delay: HERO_TIMELINE.heading, ease: EASE.out }}
-            className="text-gradient w-fit whitespace-nowrap text-center font-extrabold uppercase leading-[0.92] tracking-[-0.05em] [word-spacing:0.08em]"
+            className="hero-name w-fit whitespace-nowrap text-center"
           >
             Hi, I’m{" "}
             <br className="md:hidden" />
@@ -87,7 +92,7 @@ export function HeroSection({ afterIntro = false }: { afterIntro?: boolean }) {
         </motion.div>
       </div>
 
-      {/* The portrait: centred, hanging from the heading (its hair overlaps the heading) */}
+      {/* The portrait: centred, hanging just under the name */}
       <motion.div
         style={
           reducedMotion
@@ -96,7 +101,7 @@ export function HeroSection({ afterIntro = false }: { afterIntro?: boolean }) {
         }
         className="hero-avatar pointer-events-none absolute bottom-0 left-1/2 z-20 -translate-x-1/2"
       >
-        <Avatar3D variant="hero" playEntrance={play} />
+        <Avatar3D variant="hero" live playEntrance={play} />
       </motion.div>
 
       {/* Supporting text and button */}
@@ -110,13 +115,15 @@ export function HeroSection({ afterIntro = false }: { afterIntro?: boolean }) {
         />
 
         <motion.div {...rise(HERO_TIMELINE.supporting)} className="max-w-[22rem] md:max-w-[20rem] xl:max-w-[21rem]">
-          <Tag as="p" size="md" tone="foreground" className="mb-5 bg-background/70!">
+          {/* availability: words and a small copper mark, no box */}
+          <p className="lx-label mb-5 flex items-center gap-3 text-foreground">
             <span className="relative flex size-2" aria-hidden="true">
               <span className="absolute inline-flex size-full animate-[status-ping_2.4s_ease-out_infinite] rounded-full bg-accent" />
-              <span className="relative inline-flex size-2 rounded-full bg-highlight" />
+              <span className="relative inline-flex size-2 rounded-full bg-accent" />
             </span>
             {profile.availability}
-          </Tag>
+          </p>
+          <span aria-hidden="true" className="lx-rule mb-5 block w-full" />
           <p className="pr-14 text-[13px] font-semibold uppercase leading-relaxed tracking-label-tight text-foreground sm:text-sm md:pr-0">
             {profile.tagline}
           </p>
@@ -125,7 +132,8 @@ export function HeroSection({ afterIntro = false }: { afterIntro?: boolean }) {
           </p>
         </motion.div>
 
-        <motion.div {...rise(HERO_TIMELINE.button)} className="md:pb-1">
+        {/* the right margin keeps the button clear of the round back-to-top button in the corner */}
+        <motion.div {...rise(HERO_TIMELINE.button)} className="md:mr-[4.5rem] md:pb-1">
           <Button scrollTo={SECTION_IDS.contact} size="lg">
             Contact Me
           </Button>

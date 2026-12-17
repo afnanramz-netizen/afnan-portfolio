@@ -1,8 +1,9 @@
 "use client";
 
 import { motion, useMotionTemplate, useSpring, useTransform, type MotionValue } from "motion/react";
-import type { CSSProperties } from "react";
+import { useCallback, useState, type CSSProperties } from "react";
 import Image from "next/image";
+import { AvatarModelView } from "@/components/avatar/AvatarModelView";
 import { profile } from "@/data/profile";
 import { useLowPower } from "@/hooks/useLowPower";
 import { useMousePosition } from "@/hooks/useMousePosition";
@@ -19,10 +20,10 @@ const PORTRAIT: AvatarPicture = { ...profile.avatar, width: ASSETS.avatarWidth, 
  * AvatarImageView: the avatar as a transparent picture. This is the ONLY part
  * that knows the avatar is an image.
  *
- * FUTURE GLB MODEL: write an `AvatarModelView` (a React Three Fiber <Canvas>
- * that loads ASSETS.avatarModel) and render it here instead. The floating
- * motion, pointer reaction and entrance animation below all keep working.
- * Today this is NOT a real-time 3D model: it is a picture that moves like one.
+ * THE 3D MODEL: in the Hero, `AvatarModelView` draws the approved bust live over this
+ * picture, in the same frame. This picture stays: it is what the visitor sees first, and
+ * what remains where the model is not shown (reduced motion, a modest device, no 3D in the
+ * browser, a failed download). The floating motion and the entrance below keep working.
  */
 function AvatarImageView({ priority, picture }: { priority: boolean; picture: AvatarPicture }) {
   return (
@@ -76,12 +77,16 @@ function AvatarLight({ x, y, picture, neutral }: { x: MotionValue<number>; y: Mo
  *   3. pointer: leans and shifts a little towards the mouse, then eases back
  *   4. light: a soft warm highlight that slides across the figure as the mouse
  *      moves (only over the figure itself, never the empty space around it)
- * The picture is flat, so there is no gaze or face movement: it only moves and
- * is lit like a layered object. Everything is switched off for visitors who
- * prefer reduced motion, and the light also on modest devices.
+ * In the Hero the live 3D bust takes over from the picture once it is ready: then the pointer
+ * really turns the bust (and the head a little more) instead of tilting a flat picture, and its
+ * own lamps replace the painted highlight. The model has no facial rig, so there is no gaze or
+ * face movement. Everything is switched off for visitors who prefer reduced motion, and the
+ * model and the light also on modest devices: they keep the still picture.
  *
  * The parent decides the size (this fills its parent).
  *
+ * `live` (default false) asks for the real-time 3D bust over the picture. Only the Hero asks for it: the page
+ * must never hold two live models, and the small About portrait stays a still picture.
  * `variant` picks the picture: "portrait" (default: the small About portrait) or "hero" (the big Hero picture, kept separate so the two can differ).
  * `playEntrance` (default true) lets a parent hold the entrance back: the portrait stays hidden until it turns true.
  * `priority` (default true, which is what the hero needs) asks the browser to fetch the picture at once; the smaller
@@ -92,8 +97,11 @@ export function Avatar3D({
   priority = true,
   playEntrance = true,
   variant = "portrait",
+  live = false,
 }: {
   variant?: "portrait" | "hero";
+  /** true draws the approved 3D bust live over the picture (Hero only) */
+  live?: boolean;
   entranceDelay?: number;
   priority?: boolean;
   /** false keeps the portrait hidden until true (the Hero uses it to play its entrance when it arrives on screen) */
@@ -111,6 +119,17 @@ export function Avatar3D({
   const rotateY = useTransform(smoothX, [-1, 1], [-6, 6]);
   const rotateX = useTransform(smoothY, [-1, 1], [4, -4]);
 
+  // The live model: Hero only, and only where it is welcome. Otherwise the still picture stays.
+  const [drawn, setDrawn] = useState(false); // its first picture is drawn
+  const [gone, setGone] = useState(false); // it gave up (no 3D here, download failed, device too slow)
+  const model = live && !reducedMotion && !lowPower && !gone;
+  const onReady = useCallback(() => setDrawn(true), []);
+  const onGone = useCallback(() => {
+    setDrawn(false);
+    setGone(true);
+  }, []);
+  const showModel = model && drawn;
+
   return (
     // The entrance is a plain CSS animation (".avatar-enter" in globals.css) instead of a script one,
     // so the portrait appears as soon as the page paints, without waiting for the JavaScript to load.
@@ -127,12 +146,32 @@ export function Avatar3D({
           style={
             reducedMotion
               ? undefined
-              : { x: moveX, y: moveY, rotateX, rotateY, transformPerspective: 1100 }
+              : showModel
+                ? { x: moveX, y: moveY } // the bust itself turns in 3D, so the frame only shifts
+                : { x: moveX, y: moveY, rotateX, rotateY, transformPerspective: 1100 }
           }
           className="relative size-full origin-bottom will-change-transform"
         >
-          <AvatarImageView priority={priority} picture={picture} />
-          {!reducedMotion && !lowPower && <AvatarLight x={smoothX} y={smoothY} picture={picture} neutral={variant === "hero"} />}
+          {/* the still picture: shown first, and fades out when the live model has drawn its first picture */}
+          <div style={{ opacity: showModel ? 0 : 1 }} className="size-full transition-opacity duration-700 ease-out">
+            <AvatarImageView priority={priority} picture={picture} />
+          </div>
+          {model && (
+            <div style={{ opacity: showModel ? 1 : 0 }} className="absolute inset-0 transition-opacity duration-700 ease-out">
+              <AvatarModelView
+                modelUrl={ASSETS.avatarModel}
+                dracoPath={ASSETS.avatarDracoPath}
+                x={x}
+                y={y}
+                still={reducedMotion}
+                onReady={onReady}
+                onGone={onGone}
+              />
+            </div>
+          )}
+          {!reducedMotion && !lowPower && !model && (
+            <AvatarLight x={smoothX} y={smoothY} picture={picture} neutral={variant === "hero"} />
+          )}
         </motion.div>
       </motion.div>
     </div>

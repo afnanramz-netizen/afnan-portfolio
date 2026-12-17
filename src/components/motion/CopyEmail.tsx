@@ -41,10 +41,8 @@ export function CopyEmail({ email, className }: { email: string; className?: str
         type="button"
         onClick={copy}
         className={cn(
-          "glass inline-flex h-11 items-center gap-3 rounded-full px-5 text-[12px] font-semibold uppercase tracking-label transition-[border-color,color,transform] duration-300 active:scale-[0.97]",
-          state === "copied" && "border-copper text-foreground",
-          state === "error" && "border-line-strong text-foreground",
-          state === "idle" && "text-secondary hover:border-copper/60 hover:text-foreground",
+          "lx-btn lx-btn-secondary",
+          state === "copied" && "border-copper",
           className,
         )}
       >

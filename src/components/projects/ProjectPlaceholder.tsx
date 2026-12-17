@@ -26,7 +26,7 @@ function RadarArt() {
           className="absolute inset-0 animate-[radar-sweep_7s_linear_infinite] rounded-full"
           style={{
             background:
-              "conic-gradient(from 0deg, transparent 0deg, transparent 280deg, color-mix(in srgb, var(--blue-light) 50%, transparent) 360deg)",
+              "conic-gradient(from 0deg, transparent 0deg, transparent 280deg, color-mix(in srgb, var(--lx-ash-rose) 50%, transparent) 360deg)",
           }}
         />
         {/* a few "contacts" */}
@@ -57,7 +57,7 @@ function WaveformArt() {
       {bars.map((bar, index) => (
         <span
           key={index}
-          className="w-full max-w-2 origin-center animate-[bar-pulse_2.2s_ease-in-out_infinite] rounded-full bg-gradient-to-t from-accent-deep via-accent to-highlight"
+          className="w-full max-w-2 origin-center animate-[bar-pulse_2.2s_ease-in-out_infinite] rounded-full bg-[var(--lx-ash-rose)]"
           style={{
             height: `${bar.height}%`,
             animationDelay: `${bar.delay.toFixed(2)}s`,
@@ -75,7 +75,7 @@ function ShowroomArt() {
         className="absolute inset-x-0 top-0 h-3/4"
         style={{
           background:
-            "radial-gradient(ellipse 55% 70% at 50% 0%, color-mix(in srgb, var(--ice) 28%, transparent), transparent 70%)",
+            "radial-gradient(ellipse 55% 70% at 50% 0%, color-mix(in srgb, var(--lx-bone) 20%, transparent), transparent 70%)",
         }}
       />
       <div

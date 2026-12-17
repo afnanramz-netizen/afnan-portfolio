@@ -3,7 +3,7 @@
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, ViewTransition, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, ViewTransition, type PointerEvent as ReactPointerEvent } from "react";
 import { PhotoCreditLine } from "@/components/case-study/PhotoCredit";
 import { ProjectMotif } from "@/components/projects/ProjectMotif";
 import { ProjectPlaceholder } from "@/components/projects/ProjectPlaceholder";
@@ -14,10 +14,12 @@ import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { projectPath } from "@/lib/projects";
 import { cn, padNumber } from "@/lib/utils";
-import type { CaseTheme } from "@/types/case-study";
+import type { AtmosphereKind } from "@/types/case-study";
 import type { ImageAsset, Project, ProjectCredit } from "@/types";
 
 const STATUS_LABEL = { live: "Live", "in-development": "In development", concept: "Concept" } as const;
+/** The mark beside the status word differs in shape, not only in colour: a filled dot, an open ring, a dashed ring. */
+const STATUS_MARK = { live: "lx-status-live", "in-development": "lx-status-development", concept: "lx-status-concept" } as const;
 
 /**
  * How a card is built:
@@ -29,8 +31,8 @@ export type ShowcaseVariant = "feature" | "wide" | "card";
 
 const FLOAT_SPRING = { stiffness: 120, damping: 20, mass: 0.7 } as const;
 
-const ACTION =
-  "relative z-[4] inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 text-[12px] font-semibold uppercase tracking-label text-secondary transition-colors duration-300 hover:border-[var(--copper-line)] hover:text-foreground";
+/** The second button of a card ("Live demo", "Watch the film"). It sits above the card's stretched link. */
+const ACTION = "lx-btn lx-btn-secondary relative z-[4]";
 
 /** One line for work whose licence asks for a credit, when it is not a photograph inside the picture. */
 function creditLine(credits: ProjectCredit[] | undefined): string | null {
@@ -43,8 +45,9 @@ function creditLine(credits: ProjectCredit[] | undefined): string | null {
 /**
  * One project in the showcase.
  *
- * The picture sits on a "stage" painted in the project's own colours, with a
- * line drawing behind it. Under the picture is a row of small previews: point
+ * The picture hangs in a niche of the gallery wall (bare Obsidian, one soft
+ * Garnet wash), with a quiet line drawing behind it; the project's own colours
+ * live in its pictures. Under the picture is a row of small previews: point
  * at one, tap it or press it, and the big picture changes to that view. Only
  * the cover is downloaded at first; a preview's full picture is fetched the
  * first time it is asked for.
@@ -64,15 +67,18 @@ export function ShowcaseCard({
   index,
   variant,
   flip = false,
-  theme,
+  total,
+  motif,
 }: {
   project: Project;
   index: number;
+  /** How many projects there are, for the "01 / 05" index. */
+  total: number;
   variant: ShowcaseVariant;
   /** Side-by-side cards only: put the words on the left and the picture on the right. */
   flip?: boolean;
-  /** The project's own colours (from its case study), passed in so this card does not carry every case study's text. */
-  theme?: CaseTheme;
+  /** Which line drawing sits behind the picture (the project's kind, from its case study). */
+  motif?: AtmosphereKind;
 }) {
   const reducedMotion = useReducedMotion();
   const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
@@ -139,11 +145,6 @@ export function ShowcaseCard({
   const feature = variant === "feature";
   const live = project.links.live;
   const credit = cover?.credits ? null : creditLine(project.credits);
-  const colours = {
-    "--sc-accent": theme?.accent ?? "var(--accent)",
-    "--sc-glow": theme?.glow ?? "transparent",
-    "--sc-ground": theme?.ground ?? "var(--surface)",
-  } as CSSProperties;
 
   return (
     <article
@@ -155,9 +156,8 @@ export function ShowcaseCard({
       data-variant={variant}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
-      style={colours}
       className={cn(
-        "sc group relative isolate flex h-full flex-col overflow-hidden rounded-card border border-line bg-elevated/80 shadow-[0_50px_100px_-50px_var(--shadow-deep)] transition-[border-color,box-shadow] duration-500 hover:border-[var(--copper-line)] focus-within:border-[var(--copper-line)] lg:rounded-surface",
+        "sc group relative isolate flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface shadow-[var(--lx-shadow-raised)] transition-[border-color,box-shadow] duration-500 hover:border-line-strong focus-within:border-line-strong",
         sideBySide && "lg:grid",
         sideBySide && (flip ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.62fr)]" : "lg:grid-cols-[minmax(0,1.62fr)_minmax(0,1fr)]"),
       )}
@@ -173,13 +173,13 @@ export function ShowcaseCard({
         )}
       >
         <motion.div style={floatOn ? { x: motifX, y: motifY } : undefined} className="absolute -inset-4">
-          <ProjectMotif kind={theme?.atmosphere} />
+          <ProjectMotif kind={motif} />
         </motion.div>
 
         {/* which view is showing (a project with no picture yet says so inside its frame instead) */}
         {cover && (
           <div data-rise className="relative mb-3 flex items-center justify-between gap-4 sm:mb-4">
-            <p className="flex min-w-0 items-center gap-2.5 text-label text-secondary" aria-live="polite">
+            <p className="lx-label flex min-w-0 items-center gap-2.5" aria-live="polite">
               <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-[var(--sc-accent)]" />
               <span className="truncate">{current?.label ?? "Preview"}</span>
             </p>
@@ -194,7 +194,7 @@ export function ShowcaseCard({
         <motion.div data-rise style={{ ...(floatOn ? { x: screenX, y: screenY } : {}), ["--rise" as string]: 1 }} className="relative">
           <ViewTransition name={`cover-${project.slug}`} share="morph" default="none">
             <div
-              className="sc-screen relative overflow-hidden rounded-panel border border-white/10 bg-surface"
+              className="sc-screen relative overflow-hidden rounded-panel border border-line bg-surface"
               style={{ aspectRatio: cover ? `${cover.width} / ${cover.height}` : "16 / 10" }}
             >
               {cover ? (
@@ -250,7 +250,7 @@ export function ShowcaseCard({
                 onPointerEnter={(event) => event.pointerType === "mouse" && show(i)}
                 className="sc-thumb group/thumb flex min-w-0 flex-1 flex-col gap-2 text-left"
               >
-                <span className="sc-thumb-frame relative block aspect-[16/10] min-h-11 w-full overflow-hidden rounded-[10px] border border-white/10 bg-surface">
+                <span className="sc-thumb-frame relative block aspect-[16/10] min-h-11 w-full overflow-hidden rounded-panel border border-line bg-surface">
                   <Image src={image.src} alt="" width={image.width} height={image.height} sizes="(min-width: 1024px) 150px, 22vw" className="size-full object-cover" />
                 </span>
                 <span className="hidden truncate text-[12px] font-semibold tracking-wide text-muted transition-colors duration-300 group-hover/thumb:text-foreground group-aria-pressed/thumb:text-foreground sm:block">
@@ -270,32 +270,22 @@ export function ShowcaseCard({
           sideBySide && flip && "lg:order-1",
         )}
       >
-        <div data-rise style={{ ["--rise" as string]: 1 }} className="flex items-start justify-between gap-4">
-          <div className="flex flex-col gap-3">
-            {feature && (
-              <p className="flex items-center gap-3 whitespace-nowrap text-label text-secondary">
-                {/* the short rule is left out where the column is too narrow for it and the status tag on one line */}
-                <span aria-hidden="true" className="hidden h-px w-8 bg-[var(--copper-line)] sm:block lg:hidden xl:block" />
-                Featured project
-              </p>
-            )}
-            <span aria-hidden="true" className="text-silver text-5xl font-extrabold leading-none tracking-[-0.05em] md:text-6xl">
-              {padNumber(index + 1)}
+        {/* the index in copper ("01 / 05"), and the status as words with a small mark */}
+        <div data-rise style={{ ["--rise" as string]: 1 }} className="flex items-center justify-between gap-4 border-b border-line pb-4">
+          <p className="lx-index flex items-center gap-3 whitespace-nowrap">
+            <span aria-hidden="true">
+              {padNumber(index + 1)} / {padNumber(total)}
             </span>
-          </div>
-          {project.status && (
-            <Tag tone="foreground">
-              <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--sc-accent)]" />
-              {STATUS_LABEL[project.status]}
-            </Tag>
-          )}
+            {feature && <span className="text-muted">Featured project</span>}
+          </p>
+          {project.status && <p className={cn("lx-status whitespace-nowrap", STATUS_MARK[project.status])}>{STATUS_LABEL[project.status]}</p>}
         </div>
 
         <div data-rise style={{ ["--rise" as string]: 2 }} className="flex flex-col gap-3">
-          <p className="text-label text-secondary">{project.category}</p>
+          <p className="lx-label">{project.category}</p>
           <h3
             id={`showcase-${project.slug}`}
-            className={cn("font-extrabold uppercase leading-[0.95] tracking-[-0.04em]", feature ? "text-[clamp(2.25rem,3.4vw,3.75rem)]" : "text-[clamp(2rem,3vw,3.25rem)]")}
+            className={cn("lx-display", feature ? "text-[clamp(2.75rem,4.4vw,4.75rem)]" : "text-[clamp(2.5rem,3.8vw,4rem)]")}
           >
             <span className="inline-block transition-transform duration-500 ease-out group-hover:translate-x-2">{project.title}</span>
           </h3>
@@ -309,7 +299,7 @@ export function ShowcaseCard({
           <ul data-rise style={{ ["--rise" as string]: 4 }} aria-label="Highlights" className="hidden flex-col gap-2.5 border-t border-line pt-5 md:flex">
             {project.highlights.map((highlight) => (
               <li key={highlight} className="flex gap-3 text-[14px] leading-snug text-secondary">
-                <span aria-hidden="true" className="mt-[0.5em] size-[5px] shrink-0 rounded-full bg-[var(--sc-accent)]" />
+                <span aria-hidden="true" className="mt-[0.55em] h-px w-3 shrink-0 bg-[var(--lx-ash-rose)]" />
                 {highlight}
               </li>
             ))}
@@ -334,14 +324,15 @@ export function ShowcaseCard({
             href={projectPath(project.slug)}
             transitionTypes={["nav-forward"]}
             aria-label={`View case study: ${project.title}`}
-            className="inline-flex min-h-11 items-center gap-3 text-[12px] font-semibold uppercase tracking-label text-foreground after:absolute after:inset-0 after:z-[3] after:content-['']"
+            // the main button of the card. It must not move when pressed: a moved box would shrink the stretched link's reach
+            className="lx-btn lx-btn-primary active:[transform:none] after:absolute after:inset-0 after:z-[3] after:content-['']"
           >
             View Case Study
             <motion.span
               ref={arrowRef}
               aria-hidden="true"
               style={{ x: arrow.x, y: arrow.y }}
-              className="relative grid size-9 place-items-center overflow-hidden rounded-full bg-brand text-ink transition-transform duration-500 group-hover:scale-110"
+              className="relative grid size-4 place-items-center overflow-hidden"
             >
               {/* two arrows: the first leaves to the right as the second arrives from the left */}
               <svg viewBox="0 0 16 16" className="size-3.5 transition-transform duration-500 ease-out group-hover:translate-x-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

@@ -3,17 +3,22 @@
 /*
   GLOBAL STYLES. Every colour, font and shared effect is defined once here,
   so the look of the whole site can be changed from this one file.
-  Sections: 1. Design tokens  2. Base  3. Shared effects  4. Hero layout
-            6. Animations  6b. Cinematic background layers
-            7. Smooth scroll  8. Accessibility
+  Sections: 1. Design tokens (1a titanium, kept for the engine landing; 1b roles; 1c over the engine)
+            2. Base  3. Shared effects  4. Hero layout  6. Animations and page parts
+            7. Smooth scroll  8. Accessibility  9. Luxury design system (the palette the roles point at)
 */
 
 /* ---- 1. Design tokens ------------------------------------------------- */
+/* 1a. THE TITANIUM PALETTE, kept for the jet-engine landing only.
+   Until Stage 04 this was the whole site's palette. The site now reads the luxury palette (section 9)
+   through the role names in 1b. These values stay for one reason: while the engine is on screen, the
+   header, cursor, section dots and back-to-top button must look exactly as they always did, and 1c
+   gives them these values back. The engine's own files carry their own copy and read nothing from
+   here. src/lib/design/palette.ts holds the same values (the engine's placeholder reads `obsidian`
+   there). Do not change them. */
 :root {
   color-scheme: dark;
 
-  /* The Aerospace Titanium palette: graphite surfaces, titanium metals, aviation blue.
-     The same values live in src/lib/design/palette.ts for the 3D scene (WebGL cannot read these). */
   --obsidian: #090d11;
   --graphite: #111820;
   --graphite-up: #171f27;
@@ -22,24 +27,32 @@
   --titanium: #aab4be;
   --blue: #668ba5; /* aviation blue */
   --blue-light: #8eacc2;
+  --titanium-muted: #8d9aa7;
+  --titanium-copper: #c98a5e;
+  --titanium-metal: linear-gradient(120deg, #f2f3f3 0%, #dce3e8 40%, #aab4be 72%, #8eacc2 100%);
+}
 
-  --background: var(--obsidian); /* main background */
-  --surface: var(--graphite); /* secondary background */
-  --elevated: var(--graphite-up); /* elevated surface (cards) */
+/* 1b. ROLES: what a colour is FOR. Components read these names, never a palette name.
+   Since Stage 04 every role points at the luxury palette (section 9.1), so the whole site is
+   recoloured from this one list. Contrast figures are worked out on /design-system. */
+:root {
+  --background: var(--lx-bg); /* the page ground: Obsidian */
+  --surface: var(--lx-surface-1); /* a raised plane: the Skills floor, the ground behind a picture */
+  --elevated: var(--lx-surface-2); /* cards and panels */
 
-  --foreground: var(--cloud); /* primary text */
-  --text-bright: var(--ice); /* bright headings and key figures */
-  --secondary: var(--titanium); /* secondary text (9.3:1 on the page, 7.9:1 on cards) */
-  --muted: #8d9aa7; /* muted text (6.8:1 on the page black, 5.8:1 on cards: passes WCAG AA) */
-  --ink: var(--obsidian); /* text on light metal fills (buttons): 8.2:1 or better on every fill */
+  --foreground: var(--lx-fg-strong); /* headings and key text: Bone (17.5:1 on the page) */
+  --text-bright: var(--lx-fg-strong);
+  --secondary: var(--lx-fg); /* body text: Mist (13.3:1) */
+  --muted: var(--lx-fg-quiet); /* captions, credits, quiet labels: Smoke (9.6:1) */
+  --ink: var(--lx-on-accent); /* text on a Garnet fill: Bone (9.3:1) */
 
-  --accent: var(--blue-light); /* primary accent: labels, active states (8.2:1 on the page) */
-  --accent-deep: var(--blue); /* secondary accent: gradient ends, fills; as text only 4.6:1 on cards */
-  --highlight: var(--ice); /* highlight */
-  --focus: var(--ice); /* keyboard focus ring (12.8:1 or better on every surface) */
+  --accent: var(--lx-mark); /* small marks only: index numbers. Copper (5.2:1) */
+  --accent-deep: var(--lx-accent); /* Garnet: a surface or a light, never text */
+  --highlight: var(--lx-fg-strong);
+  --focus: var(--lx-focus); /* keyboard focus ring: Copper */
 
-  --line: rgb(170 180 190 / 0.16); /* borders and dividers */
-  --line-strong: rgb(170 180 190 / 0.3); /* hovered borders */
+  --line: var(--lx-line); /* borders and dividers */
+  --line-strong: var(--lx-line-strong); /* hovered borders */
 
   /* Status colours. Defined so the system is complete; nothing on the site uses them yet. */
   --success: #6dcf9a;
@@ -47,41 +60,42 @@
   --error: #f08a80;
 
   /* Effects built from the colours above, written once so no component types its own. */
-  --accent-soft: rgb(142 172 194 / 0.4); /* highlighted (selected) text */
-  --glow-accent: rgb(142 172 194 / 0.9); /* glow on the active section dot */
-  --glow-highlight: rgb(220 227 232 / 0.7); /* glow on the small "contact" dots */
+  --accent-soft: var(--lx-garnet); /* highlighted (selected) text: Bone on Garnet */
+  --glow-accent: transparent; /* nothing glows any more. The two names stay because 1c needs them over the engine */
+  --glow-highlight: transparent;
   --shadow-deep: rgb(0 0 0 / 0.9); /* big soft shadow under cards */
   --sheen: rgb(255 255 255 / 0.06); /* faint corner light on cards */
-  --stroke-faint: rgb(255 255 255 / 0.09); /* outline of the big footer word */
-  --vignette: rgb(0 0 0 / 0.34); /* darkened screen edges */
-  --placeholder-top: color-mix(in srgb, var(--blue) 20%, var(--obsidian)); /* "preview coming soon" backdrop, light end */
-  --placeholder-bottom: var(--obsidian); /* "preview coming soon" backdrop, dark end */
+  --stroke-faint: var(--lx-line-strong); /* outline of the big footer word */
+  --vignette: rgb(0 0 0 / 0.34); /* darkened screen edges (the old background layer, not shown now) */
+  --placeholder-top: var(--lx-surface-3); /* "preview coming soon" backdrop, light end */
+  --placeholder-bottom: var(--lx-obsidian); /* "preview coming soon" backdrop, dark end */
 
-  /* Soft colour washes behind each section (a = top left, b = bottom right) */
-  --wash-about-a: rgb(102 139 165 / 0.15);
-  --wash-about-b: rgb(142 172 194 / 0.09);
-  --wash-skills-a: rgb(102 139 165 / 0.13);
-  --wash-skills-b: rgb(142 172 194 / 0.1);
-  --wash-projects-a: rgb(102 139 165 / 0.09);
-  --wash-projects-b: rgb(142 172 194 / 0.06);
-  --wash-contact-a: rgb(142 172 194 / 0.15);
-  --wash-contact-b: rgb(102 139 165 / 0.12);
+  /* Copper: small metal only. Index numbers, link underlines, the focus ring, short inlay lines. */
+  --copper: var(--lx-copper);
+  --copper-soft: color-mix(in srgb, var(--lx-copper) 16%, transparent);
+  --copper-line: color-mix(in srgb, var(--lx-copper) 50%, transparent);
 
-  /* Copper: the one warm accent (the engine's scroll tick uses it too): cursor, card borders, link underlines, small rules. */
-  --copper: #c98a5e;
-  --copper-soft: rgb(201 138 94 / 0.16);
-  --copper-line: rgb(201 138 94 / 0.5);
+  /* The fill of main buttons and of the progress line. A flat Garnet; the name is older than the colour. */
+  --gradient-brand: linear-gradient(var(--lx-garnet), var(--lx-garnet));
 
-  /* One titanium metal for display type, section titles, big numerals and the primary button
-     (written once as a stop list; the two gradients only differ in angle). */
-  --metal-stops: #f2f3f3 0%, #dce3e8 40%, #aab4be 72%, #8eacc2 100%;
-  --gradient-brand: linear-gradient(120deg, var(--metal-stops));
-  --gradient-titanium: linear-gradient(165deg, var(--metal-stops));
+  /* Values of the parts that are drawn over every page. Each has a titanium twin in 1c. */
+  --header-fill: color-mix(in srgb, var(--lx-obsidian) 88%, transparent); /* the header once the page has scrolled */
+  --nav-current: var(--lx-garnet-light); /* the line under the current section's link */
+  --dot-rest: var(--lx-ash-rose); /* a section dot at rest */
+  --dot-hover: var(--lx-smoke);
+  --dot-active: linear-gradient(var(--lx-copper), var(--lx-copper)); /* the dot of the section you are in */
+  --track: var(--lx-line); /* the unfilled part of a small gauge */
+  --glass-fill: var(--lx-surface-2); /* small solid panels (the class is still called "glass") */
+  --glass-blur: none;
+  --glass-edge: none;
+  --glass-hover: var(--lx-surface-3);
+  --cursor-ring: var(--lx-ash-rose);
+  --cursor-plate: color-mix(in srgb, var(--lx-obsidian) 82%, transparent); /* behind the cursor's word */
 
-  /* Shape and rhythm: three corner steps (plus the pill) and one section height. */
-  --radius-panel: 1.25rem; /* small panels, thumbnails, inputs */
-  --radius-card: 1.75rem; /* cards and case-study panels */
-  --radius-surface: 2.25rem; /* large surfaces and frames */
+  /* Shape and rhythm: nearly square corners (section 9.1) and one section height. */
+  --radius-panel: var(--lx-radius-chip); /* thumbnails, small panels */
+  --radius-card: var(--lx-radius-panel); /* cards and case-study panels */
+  --radius-surface: var(--lx-radius-panel); /* large surfaces and frames */
   --section-y: 7rem; /* top and bottom padding of a section (phones) */
 }
 
@@ -89,6 +103,75 @@
   :root {
     --section-y: 10rem;
   }
+}
+
+/* In the header and the phone menu, links at rest are the quiet text colour; the current one is Bone. */
+.site-header,
+[data-mobile-menu] {
+  --secondary: var(--lx-fg-quiet);
+}
+
+/* 1c. OVER THE ENGINE LANDING: every role gets its titanium value back.
+   This holds for the engine block itself (its small "Scroll" cue is a site part) and, while that
+   block is on screen, for the parts drawn over it: header, phone menu, progress line, section dots,
+   custom cursor and back-to-top button. <EngineWatch> marks the page with data-engine="past" once
+   the engine has scrolled fully out of view. Until then, and with scripts switched off, the engine
+   counts as on screen. On pages without the engine none of this applies. */
+[data-intro-engine],
+html:has([data-intro-engine]):not([data-engine="past"])
+  :is(.site-header, .skip-link, [data-mobile-menu], .site-progress, .site-dots, .cursor-layer, .back-to-top) {
+  --background: var(--obsidian);
+  --surface: var(--graphite);
+  --elevated: var(--graphite-up);
+  --foreground: var(--cloud);
+  --text-bright: var(--ice);
+  --secondary: var(--titanium);
+  --muted: var(--titanium-muted);
+  --ink: var(--obsidian);
+  --accent: var(--blue-light);
+  --accent-deep: var(--blue);
+  --highlight: var(--ice);
+  --focus: var(--ice);
+  --line: rgb(170 180 190 / 0.16);
+  --line-strong: rgb(170 180 190 / 0.3);
+  --accent-soft: rgb(142 172 194 / 0.4);
+  --glow-accent: rgb(142 172 194 / 0.9);
+  --glow-highlight: rgb(220 227 232 / 0.7);
+  --stroke-faint: rgb(255 255 255 / 0.09);
+  --copper: var(--titanium-copper);
+  --copper-soft: rgb(201 138 94 / 0.16);
+  --copper-line: rgb(201 138 94 / 0.5);
+  --gradient-brand: var(--titanium-metal);
+  --header-fill: color-mix(in oklab, var(--obsidian) 65%, transparent);
+  --nav-current: var(--titanium-copper);
+  --dot-rest: color-mix(in oklab, var(--color-white) 30%, transparent);
+  --dot-hover: color-mix(in oklab, var(--color-white) 70%, transparent);
+  --dot-active: var(--titanium-metal);
+  --track: rgb(255 255 255 / 0.1);
+  --glass-fill: rgb(255 255 255 / 0.04);
+  --glass-blur: blur(16px);
+  --glass-edge: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --glass-hover: color-mix(in oklab, var(--color-white) 10%, transparent);
+  --cursor-ring: rgb(255 255 255 / 0.32);
+  --cursor-plate: rgb(9 13 17 / 0.72);
+  --placeholder-top: color-mix(in srgb, var(--blue) 20%, var(--obsidian));
+  --placeholder-bottom: var(--obsidian);
+  --radius-panel: 1.25rem;
+  --radius-card: 1.75rem;
+  --radius-surface: 2.25rem;
+}
+/* Text colour is inherited from <body>, which is Bone now: the same parts take their own colour back.
+   In the base layer, so a part that sets its own text colour with a class still wins. */
+@layer base {
+  [data-intro-engine],
+  html:has([data-intro-engine]):not([data-engine="past"])
+    :is(.site-header, [data-mobile-menu], .site-progress, .site-dots, .cursor-layer, .back-to-top) {
+    color: var(--foreground);
+  }
+}
+/* the colour behind the page, seen when a touch screen is pulled past the top of the engine */
+html:has([data-intro-engine]):not([data-engine="past"]) {
+  background: var(--obsidian);
 }
 
 /* Makes the tokens usable as Tailwind classes: bg-surface, text-secondary, border-line ... */
@@ -101,9 +184,6 @@
   --color-muted: var(--muted);
   --color-text-bright: var(--text-bright);
   --color-ink: var(--ink);
-  --color-titanium: var(--titanium);
-  --color-blue: var(--blue);
-  --color-blue-light: var(--blue-light);
   --color-focus: var(--focus);
   --color-success: var(--success);
   --color-warning: var(--warning);
@@ -142,25 +222,6 @@ body {
 }
 
 /* ---- 3. Shared effects ------------------------------------------------ */
-/* Text filled with the brand gradient. */
-@utility text-gradient {
-  background-image: var(--gradient-brand);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
-
-/* Text filled with a cool silver: pearl at the top, ice blue, then steel blue.
-   A quiet, premium alternative to the purple brand gradient. */
-@utility text-silver {
-  background-image: var(--gradient-titanium);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
-
 /* The vertical padding every full section shares. */
 @utility py-section {
   padding-block: var(--section-y);
@@ -178,18 +239,19 @@ body {
   text-transform: uppercase;
 }
 
-/* Solid brand-gradient background (buttons). */
+/* The fill of main buttons and of the progress line (flat Garnet; see --gradient-brand). */
 @utility bg-brand {
   background-image: var(--gradient-brand);
 }
 
-/* Frosted glass: soft fill, hairline border, blur. */
+/* A small panel: a fill and a hairline border. It is solid now; the class keeps its old name because
+   protected case-study files use it. Over the engine landing it is still the frosted glass it was (1c). */
 @utility glass {
-  background-color: rgb(255 255 255 / 0.04);
+  background-color: var(--glass-fill);
   border: 1px solid var(--line);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge);
 }
 
 /* Fades the left and right edges of a strip into the background. */
@@ -213,11 +275,12 @@ body {
 
 /* ---- 4. Hero layout --------------------------------------------------- */
 /* The heading, the portrait and the text share a few measurements, so the
-   portrait always overlaps the heading by the same amount on every screen.
+   portrait always sits the same way under the heading on every screen.
    The portrait is a head-and-shoulders picture, 904 x 1208 (keep --avatar-ar
    in step with ASSETS.heroAvatarWidth / heroAvatarHeight in src/lib/constants.ts).
    It hangs from the heading: its top edge sits --hero-overlap of the heading
-   above the heading's lower edge, and its bottom melts into the page. */
+   above the heading's lower edge. That overlap is now nothing (or nearly), so the
+   hair never covers a letter of the name, and the bottom melts into the page. */
 .hero {
   --avatar-ar: 0.748; /* picture width / height */
   /* phones: the heading is two lines and the text sits under the portrait
@@ -225,7 +288,7 @@ body {
   --hero-font: min(30vw, 15svh);
   --hero-lines: 2;
   --hero-top: max(84px, 11svh);
-  --hero-overlap: 0.5; /* how much of the heading's height the hair covers */
+  --hero-overlap: 0.02; /* how much of the heading's height the hair may enter. Next to nothing: the whole name stays readable */
   --avatar-w: min(90vw, 480px);
   --avatar-h: calc(var(--avatar-w) / var(--avatar-ar));
   --avatar-top: calc(
@@ -238,13 +301,15 @@ body {
 @media (min-width: 768px) {
   .hero {
     --hero-h: min(max(100svh, 640px), 1200px);
-    --hero-font: min(15.4vw, 31svh); /* one line, as wide as the screen allows */
+    --hero-font: min(19vw, 31svh); /* one line. The serif is narrower than the old sans, so it is set larger */
     --hero-lines: 1;
-    --hero-top: max(80px, 11.5svh);
-    --hero-overlap: 0.6;
-    /* as tall as the room under the heading allows, but never wider than 70% of the screen */
+    --hero-top: max(76px, 9svh);
+    --hero-overlap: 0; /* the hair starts under the name and covers none of it */
+    /* The portrait keeps the height it had when its hair overlapped the name (the room under a heading that
+       started at max(80px, 11.5svh) and was overlapped by 0.6 of its size), and is never wider than 70% of the
+       screen. It now starts lower, so on wide screens its shoulders run past the bottom and melt away there. */
     --avatar-h: min(
-      calc(var(--hero-h) - var(--avatar-top)),
+      calc(var(--hero-h) - max(80px, 11.5svh) - var(--hero-font) * 0.32),
       calc(min(70vw, 760px) / var(--avatar-ar))
     );
   }
@@ -254,12 +319,31 @@ body {
   top: var(--hero-top);
   font-size: var(--hero-font);
 }
+/* The name, in the display serif. Its size is the hero's own measure (--hero-font), because the portrait hangs from it. */
+.hero-name {
+  font-family: var(--font-lx-serif, Georgia, "Times New Roman", serif);
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+/* One soft Garnet wall-wash behind the figure: light from a lamp hidden above, landing on the wall. Not a glow. */
+.hero-wash {
+  background-image: radial-gradient(44% 58% at 50% 62%, color-mix(in srgb, var(--lx-garnet) 58%, transparent), transparent 74%);
+}
 
 .hero-avatar {
   top: var(--avatar-top);
   bottom: auto;
   height: var(--avatar-h);
   width: min(100vw, calc(var(--avatar-h) * var(--avatar-ar)));
+  /* Where the portrait runs past the bottom of the hero it fades out instead of ending in a line. The fade never
+     starts above 70% of the picture's height, which is just under the chin, so the face itself stays solid. */
+  --avatar-seen: calc(var(--hero-h) - var(--avatar-top));
+  --avatar-fade: max(calc(var(--avatar-h) * 0.7), calc(var(--avatar-seen) - 11rem));
+  -webkit-mask-image: linear-gradient(to bottom, #000 var(--avatar-fade), transparent var(--avatar-seen));
+  mask-image: linear-gradient(to bottom, #000 var(--avatar-fade), transparent var(--avatar-seen));
 }
 
 /* ---- 6. Animations ---------------------------------------------------- */
@@ -296,6 +380,21 @@ body {
    Back to front: the 3D scene, a colour wash that follows the section you are in,
    and a vignette. The wash and the vignette are pure CSS, so they work even where
    3D is switched off. */
+/* NOT SHOWN since Stage 04. The home page no longer renders <CinematicBackdrop>, because its 3D scene is
+   built from particles, glass shapes and glow; each section carries one Garnet wall-wash instead
+   (SectionBackdrop). The component, its code in src/lib/scene and these rules are left exactly as they
+   were, titanium colours included, so the layer can be switched back on by adding it to src/app/page.tsx. */
+:root {
+  /* Soft colour washes behind each section (a = top left, b = bottom right) */
+  --wash-about-a: rgb(102 139 165 / 0.15);
+  --wash-about-b: rgb(142 172 194 / 0.09);
+  --wash-skills-a: rgb(102 139 165 / 0.13);
+  --wash-skills-b: rgb(142 172 194 / 0.1);
+  --wash-projects-a: rgb(102 139 165 / 0.09);
+  --wash-projects-b: rgb(142 172 194 / 0.06);
+  --wash-contact-a: rgb(142 172 194 / 0.15);
+  --wash-contact-b: rgb(102 139 165 / 0.12);
+}
 @property --wash-a {
   syntax: "<color>";
   inherits: false;
@@ -729,10 +828,15 @@ html[data-section="contact"] .scene-wash {
 }
 
 /* ---- 6g. Projects showcase ------------------------------------------------ */
-/* Each card's picture sits on a "stage" painted in that project's own colours.
-   The card sets three values: --sc-ground (the stage), --sc-glow (a soft wash
-   from one corner) and --sc-accent (the line drawing, the dots, the selected
-   preview). The card's frame, type, tags and buttons stay the site's own. */
+/* Each card's picture hangs in a niche of the gallery wall: bare Obsidian with one soft Garnet
+   wash from a corner. The project's own colours live in its pictures, not in the frame.
+   --sc-accent marks the small dot and the selected preview; --sc-line draws the quiet line drawing. */
+.sc {
+  --sc-ground: var(--lx-obsidian);
+  --sc-glow: color-mix(in srgb, var(--lx-garnet) 18%, transparent);
+  --sc-accent: var(--lx-copper);
+  --sc-line: var(--lx-ash-rose);
+}
 .sc-stage {
   background-color: var(--sc-ground);
   background-image: radial-gradient(95% 75% at 82% 0%, var(--sc-glow), transparent 70%);
@@ -740,7 +844,7 @@ html[data-section="contact"] .scene-wash {
 .sc-motif {
   position: absolute;
   inset: 0;
-  color: var(--sc-accent);
+  color: var(--sc-line);
   pointer-events: none;
 }
 .sc-motif > svg {
@@ -789,7 +893,7 @@ html[data-section="contact"] .scene-wash {
   transform-origin: bottom;
   transform: scaleY(var(--bar-max, 0.8));
   border-radius: 999px 999px 0 0;
-  background: linear-gradient(to top, color-mix(in srgb, var(--sc-accent) 60%, transparent), transparent);
+  background: linear-gradient(to top, color-mix(in srgb, var(--sc-line) 60%, transparent), transparent);
   animation: bar-breathe 3.4s ease-in-out infinite;
   animation-play-state: paused;
 }
@@ -911,7 +1015,7 @@ html.has-custom-cursor * {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1px solid rgb(255 255 255 / 0.32);
+  border: 1px solid var(--cursor-ring);
   transition:
     transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.3s ease,
@@ -943,7 +1047,7 @@ html.has-custom-cursor * {
 .cursor-layer[data-kind="drag"] .cursor-ring::before {
   transform: scale(3.1);
   border-color: var(--copper);
-  background: color-mix(in srgb, var(--copper) 18%, rgb(9 13 17 / 0.72));
+  background: color-mix(in srgb, var(--copper) 18%, var(--cursor-plate));
 }
 .cursor-layer[data-kind="label"] .cursor-dot,
 .cursor-layer[data-kind="drag"] .cursor-dot {
@@ -964,6 +1068,28 @@ html.has-custom-cursor * {
 .cursor-layer[data-pressed="true"][data-kind="label"] .cursor-ring::before,
 .cursor-layer[data-pressed="true"][data-kind="drag"] .cursor-ring::before {
   transform: scale(2.8);
+}
+
+/* ---- 6h. The 3D hall behind the home page -------------------------------- */
+/* The hall (src/components/backdrops/HallBackdrop.tsx) marks <html> with data-hall="on" while it is showing:
+   that is, once it has drawn and the engine landing is off the screen. It brings its own Garnet light, so
+   the page's painted washes step back and the solid plane behind Skills lets a little of the hall through.
+   Whenever the hall is not showing (the engine is on screen, the browser has no 3D, the device is too slow
+   for it) the flag is absent and the page looks exactly as it does without the hall.
+   data-bg="c" belongs to the hidden comparison page (/background-preview) only. */
+.hero-wash,
+.section-wash {
+  transition: opacity 1.2s var(--lx-ease-out);
+}
+.section-surface {
+  transition: background-color 1.2s var(--lx-ease-out);
+}
+html[data-hall="on"] :is(.hero-wash, .section-wash) {
+  opacity: 0;
+}
+html[data-hall="on"] .section-surface,
+html[data-bg="c"] .section-surface {
+  background-color: color-mix(in srgb, var(--surface) 84%, transparent);
 }
 
 /* ---- 7. Smooth scroll (rules required by the Lenis library) ----------- */
@@ -1004,5 +1130,556 @@ html.lenis body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ==== 9. LUXURY DESIGN SYSTEM =============================================
+   Stage 03 of the luxury 3D redesign. ADDED BESIDE everything above: nothing
+   above this line reads anything below it, and no public page uses any of it
+   yet (the visible colour change is Stage 04).
+
+   - Every name starts with "lx", so nothing here can collide with a token or
+     a class above.
+   - None of it reaches the jet engine, which keeps its own tokens in
+     src/components/aerospace/engine-story.module.css.
+   - The colour values in 9.1 are written HERE AND NOWHERE ELSE. Code that
+     needs them reads this file when the site is built, through
+     src/lib/design/luxury-values.ts, so there is no second list to keep in step.
+     The see-through lines, the wall-wash and the caption plate are mixed from
+     those same variables, so a colour is never typed twice in this file either.
+
+   Guide: docs/LUXURY_DESIGN_SYSTEM.md. Live preview: /design-system.
+   Sections: 9.1 Tokens  9.2 Tailwind classes  9.3 The luxury ground
+             9.4 Type  9.5 Controls  9.6 Surfaces  9.7 Case-study parts
+   ========================================================================== */
+
+/* ---- 9.1 Tokens ------------------------------------------------------- */
+/* Keep every colour as one line of the form  --lx-name: #rrggbb;
+   luxury-values.ts reads these lines, and the build stops with a plain message
+   if one is missing, written twice, or not listed in luxury.ts. */
+:root {
+  /* The four approved colours. */
+  --lx-obsidian: #0c0c0c; /* the building: page ground, stone, shadow */
+  --lx-garnet: #781e35; /* lacquer, main buttons, one hidden wall light per room */
+  --lx-ash-rose: #806c73; /* plaster, felt, quiet borders */
+  --lx-copper: #b8734e; /* small metal only: inlay lines, index numbers, the focus ring */
+
+  /* Tints: an approved colour mixed with white or with Obsidian. No new hue enters.
+     Contrast figures are WCAG ratios, calculated on /design-system from these values. */
+  --lx-bone: #f4f2f2; /* white + 9% Ash Rose: headings, main text (17.5:1 on Obsidian) */
+  --lx-mist: #d9d3d5; /* white + 30% Ash Rose: body text (13.3:1) */
+  --lx-smoke: #bdb3b6; /* white + 52% Ash Rose: captions, labels (9.6:1) */
+  --lx-surface-1: #131212; /* Obsidian + 6% Ash Rose: raised panels */
+  --lx-surface-2: #1a1818; /* Obsidian + 12% Ash Rose: cards, menus */
+  --lx-surface-3: #231f21; /* Obsidian + 20% Ash Rose: hovered cards */
+  --lx-garnet-deep: #4d1725; /* Garnet + 40% Obsidian: pressed buttons */
+  --lx-garnet-lit: #8b3e51; /* Garnet + 14% white: hovered buttons */
+  --lx-garnet-light: #a66b7a; /* Garnet + 34% white: small marks that must show on black */
+
+  /* Roles: what a colour is FOR. Components read these, not the names above. */
+  --lx-bg: var(--lx-obsidian);
+  --lx-fg-strong: var(--lx-bone); /* headings, key text */
+  --lx-fg: var(--lx-mist); /* body text */
+  --lx-fg-quiet: var(--lx-smoke); /* captions, labels */
+  --lx-accent: var(--lx-garnet); /* a surface or a light. Never text on black (1.9:1) */
+  --lx-accent-hover: var(--lx-garnet-lit);
+  --lx-accent-pressed: var(--lx-garnet-deep);
+  --lx-on-accent: var(--lx-bone); /* text on Garnet (9.3:1) */
+  --lx-mark: var(--lx-copper); /* index numbers, the active dot. Not on Surface 3 (4.3:1) */
+  --lx-focus: var(--lx-copper); /* keyboard focus ring on dark surfaces (5.2:1 on Obsidian) */
+  --lx-focus-on-accent: var(--lx-bone); /* focus ring drawn over Garnet (Copper there is 2.8:1) */
+  /* Lines: Ash Rose let through at a given strength. Mixed from the colour above, so they follow it. */
+  --lx-line-faint: color-mix(in srgb, var(--lx-ash-rose) 14%, transparent); /* hairlines: dividers inside a panel */
+  --lx-line: color-mix(in srgb, var(--lx-ash-rose) 24%, transparent); /* panel borders */
+  --lx-line-strong: color-mix(in srgb, var(--lx-ash-rose) 45%, transparent); /* hovered borders, the reading-progress track */
+  --lx-line-control: var(--lx-ash-rose); /* the outline that makes a control visible (the second button): solid, 4.0:1 on Obsidian, 3.3:1 or more on every surface. Never on Garnet (2.1:1) */
+
+  /* Light and depth. Light lands on a surface; nothing glows. */
+  --lx-wash-garnet: color-mix(in srgb, var(--lx-garnet) 34%, transparent); /* the one soft wall-wash a section may have: Garnet at 34% */
+  --lx-plate: linear-gradient(to top, color-mix(in srgb, var(--lx-obsidian) 92%, transparent), color-mix(in srgb, var(--lx-obsidian) 62%, transparent) 55%, transparent); /* behind text laid over a picture or a 3D view: Obsidian fading out */
+  --lx-shadow-raised: 0 28px 56px -36px rgb(0 0 0 / 0.85); /* a soft contact shadow. Never a coloured halo */
+
+  /* Type sizes. The smallest text on the site is 11.5 px; nothing goes below it. */
+  --lx-size-hero: clamp(4rem, 11.5vw, 13rem); /* the hero name: about 9 to 14% of the screen width */
+  --lx-size-section: clamp(2.75rem, 6.4vw, 6.25rem); /* the heading of a home page section: 44 to 100 px */
+  --lx-size-display: clamp(2.5rem, 5vw, 4.5rem); /* room and project titles: 40 to 72 px */
+  --lx-size-title: clamp(1.875rem, 3.2vw, 3rem); /* chapter titles in the serif: 30 to 48 px */
+  --lx-size-editorial: clamp(1.375rem, 2vw, 1.75rem); /* an italic line set apart: 22 to 28 px */
+  --lx-size-heading: clamp(1.75rem, 3vw, 2.75rem); /* section headings in Manrope: 28 to 44 px */
+  --lx-size-subheading: clamp(1.125rem, 1.5vw, 1.375rem); /* 18 to 22 px */
+  --lx-size-lead: clamp(1.0625rem, 1.3vw, 1.25rem); /* opening paragraphs: 17 to 20 px */
+  --lx-size-body: clamp(0.9375rem, 0.895rem + 0.18vw, 1.0625rem); /* 15 to 17 px */
+  --lx-size-small: 0.8125rem; /* captions: 13 px */
+  --lx-size-label: 0.75rem; /* labels, navigation, buttons: 12 px */
+  --lx-size-micro: 0.71875rem; /* credit lines: 11.5 px, the floor */
+
+  --lx-leading-hero: 0.92;
+  --lx-leading-display: 1.04;
+  --lx-leading-heading: 1.16;
+  --lx-leading-body: 1.7;
+  --lx-tracking-display: -0.015em; /* the serif at large sizes */
+  --lx-tracking-heading: -0.01em;
+  --lx-tracking-label: 0.2em; /* capitals: the spacing the site's labels use today */
+
+  /* Shape and space. */
+  --lx-radius-control: 2px; /* buttons */
+  --lx-radius-chip: 4px; /* tags, thumbnails */
+  --lx-radius-panel: 6px; /* panels and picture frames */
+  --lx-space-1: 0.25rem;
+  --lx-space-2: 0.5rem;
+  --lx-space-3: 0.75rem;
+  --lx-space-4: 1rem;
+  --lx-space-5: 1.5rem;
+  --lx-space-6: 2rem;
+  --lx-space-7: 3rem;
+  --lx-space-8: 4.5rem;
+  --lx-space-9: 7rem;
+  --lx-section-y: 7rem; /* top and bottom of a section: 7rem on phones, 10rem from 768 px (as today) */
+  --lx-gutter: 2rem; /* side padding: 2rem, 3rem from 768 px, 4rem from 1024 px (as today) */
+  --lx-content: 93.75rem; /* widest content: 1500 px (as today) */
+  --lx-measure: 62ch; /* longest comfortable line of body text */
+
+  /* Motion. One thing moves at a time, and the visitor caused it. */
+  --lx-ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* arrive quickly, settle softly (the curve the engine's captions use) */
+  --lx-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* for things that travel and stop */
+  --lx-dur-quick: 160ms; /* colour under the pointer */
+  --lx-dur-base: 260ms; /* underlines, borders, small moves */
+  --lx-dur-slow: 520ms; /* panels and pictures arriving */
+  --lx-dur-light: 2400ms; /* lights coming up in a scene */
+}
+
+@media (min-width: 768px) {
+  :root {
+    --lx-section-y: 10rem;
+    --lx-gutter: 3rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --lx-gutter: 4rem;
+  }
+}
+
+/* ---- 9.2 Tailwind classes --------------------------------------------- */
+/* Makes the colours and the display face usable as classes:
+   bg-lx-garnet, text-lx-bone, border-lx-line, font-lx-display ... */
+@theme inline {
+  --color-lx-obsidian: var(--lx-obsidian);
+  --color-lx-garnet: var(--lx-garnet);
+  --color-lx-ash-rose: var(--lx-ash-rose);
+  --color-lx-copper: var(--lx-copper);
+  --color-lx-bone: var(--lx-bone);
+  --color-lx-mist: var(--lx-mist);
+  --color-lx-smoke: var(--lx-smoke);
+  --color-lx-surface-1: var(--lx-surface-1);
+  --color-lx-surface-2: var(--lx-surface-2);
+  --color-lx-surface-3: var(--lx-surface-3);
+  --color-lx-garnet-deep: var(--lx-garnet-deep);
+  --color-lx-garnet-lit: var(--lx-garnet-lit);
+  --color-lx-garnet-light: var(--lx-garnet-light);
+  --color-lx-line-faint: var(--lx-line-faint);
+  --color-lx-line: var(--lx-line);
+  --color-lx-line-strong: var(--lx-line-strong);
+  --color-lx-line-control: var(--lx-line-control);
+  --font-lx-display: var(--font-lx-serif); /* Instrument Serif, declared in src/lib/design/fonts.ts */
+}
+
+/* ---- 9.3 The luxury ground -------------------------------------------- */
+/* Wrap a page or a region in .lx-scope to stand it on Obsidian with the new
+   text colours, selection colour and focus ring. Everything outside the
+   wrapper keeps the current look. */
+.lx-scope {
+  background-color: var(--lx-bg);
+  color: var(--lx-fg);
+  font-size: var(--lx-size-body);
+  line-height: var(--lx-leading-body);
+}
+
+.lx-scope::selection,
+.lx-scope ::selection {
+  background: var(--lx-accent);
+  color: var(--lx-on-accent);
+}
+
+@layer base {
+  /* Keyboard focus: Copper on dark surfaces, Bone on anything Garnet. */
+  .lx-scope :where(a, button, [role="button"], summary, input, textarea, select):focus-visible {
+    outline-color: var(--lx-focus);
+  }
+  .lx-on-accent :where(a, button, [role="button"], summary, input, textarea, select):focus-visible {
+    outline-color: var(--lx-focus-on-accent);
+  }
+}
+
+@layer components {
+  /* ---- 9.4 Type ------------------------------------------------------- */
+  /* The serif: display headings and selected editorial moments only. One weight. */
+  .lx-hero,
+  .lx-section-title,
+  .lx-display,
+  .lx-title,
+  .lx-editorial {
+    font-family: var(--font-lx-serif, Georgia, "Times New Roman", serif);
+    font-weight: 400;
+    font-synthesis: none; /* the family has no bold: never let the browser fake one */
+    color: var(--lx-fg-strong);
+    text-wrap: balance;
+  }
+  .lx-hero {
+    font-size: var(--lx-size-hero);
+    line-height: var(--lx-leading-hero);
+    letter-spacing: -0.02em;
+  }
+  .lx-section-title {
+    font-size: var(--lx-size-section);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .lx-display {
+    font-size: var(--lx-size-display);
+    line-height: var(--lx-leading-display);
+    letter-spacing: var(--lx-tracking-display);
+  }
+  .lx-title {
+    font-size: var(--lx-size-title);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+  .lx-editorial {
+    font-size: var(--lx-size-editorial);
+    font-style: italic;
+    line-height: 1.35;
+  }
+
+  /* Manrope: everything else. */
+  .lx-heading {
+    font-size: var(--lx-size-heading);
+    font-weight: 600;
+    line-height: var(--lx-leading-heading);
+    letter-spacing: var(--lx-tracking-heading);
+    color: var(--lx-fg-strong);
+    text-wrap: balance;
+  }
+  .lx-subheading {
+    font-size: var(--lx-size-subheading);
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--lx-fg-strong);
+  }
+  .lx-lead {
+    max-width: var(--lx-measure);
+    font-size: var(--lx-size-lead);
+    line-height: 1.6;
+    color: var(--lx-fg-strong);
+  }
+  .lx-body {
+    max-width: var(--lx-measure);
+    font-size: var(--lx-size-body);
+    line-height: var(--lx-leading-body);
+    color: var(--lx-fg);
+  }
+  .lx-small {
+    font-size: var(--lx-size-small);
+    line-height: 1.55;
+    color: var(--lx-fg-quiet);
+  }
+  /* Small capitals for eyebrows, navigation and technical labels. */
+  .lx-label,
+  .lx-index {
+    font-size: var(--lx-size-label);
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: var(--lx-tracking-label);
+    text-transform: uppercase;
+    color: var(--lx-fg-quiet);
+  }
+  /* Index numbers ("01", "01 / 05"): the one place Copper is text. Obsidian, Surface 1 or Surface 2 only. */
+  .lx-index {
+    font-variant-numeric: tabular-nums;
+    color: var(--lx-mark);
+  }
+
+  /* ---- 9.5 Controls --------------------------------------------------- */
+  /* data-lx-state="hover|pressed|focus" freezes a state for the preview page; real use never needs it. */
+  .lx-btn {
+    display: inline-flex;
+    min-height: 3rem; /* 48 px: a comfortable touch target */
+    align-items: center;
+    justify-content: center;
+    gap: var(--lx-space-3);
+    padding: 0 var(--lx-space-5);
+    border: 1px solid transparent;
+    border-radius: var(--lx-radius-control);
+    font-size: var(--lx-size-label);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: var(--lx-tracking-label);
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    user-select: none;
+    cursor: pointer;
+    transition:
+      background-color var(--lx-dur-quick) var(--lx-ease-out),
+      border-color var(--lx-dur-quick) var(--lx-ease-out),
+      color var(--lx-dur-quick) var(--lx-ease-out),
+      box-shadow var(--lx-dur-quick) var(--lx-ease-out),
+      transform var(--lx-dur-quick) var(--lx-ease-out);
+  }
+  .lx-btn-lg {
+    min-height: 3.5rem;
+    padding: 0 var(--lx-space-6);
+    font-size: var(--lx-size-small);
+  }
+  .lx-btn[data-lx-state="focus"] {
+    outline: 2px solid var(--lx-focus);
+    outline-offset: 4px;
+  }
+
+  /* Main button: Garnet lacquer with a lit top edge. No glow, no halo. */
+  .lx-btn-primary {
+    background-color: var(--lx-accent);
+    color: var(--lx-on-accent);
+    box-shadow: inset 0 1px 0 var(--lx-garnet-lit);
+  }
+  .lx-btn-primary:is(:hover, [data-lx-state="hover"]) {
+    background-color: var(--lx-accent-hover);
+    box-shadow: inset 0 1px 0 var(--lx-garnet-light);
+  }
+  .lx-btn-primary:is(:active, [data-lx-state="pressed"]) {
+    background-color: var(--lx-accent-pressed);
+    box-shadow: none;
+    transform: translateY(1px);
+  }
+
+  /* Second button: a solid Ash Rose outline on the bare ground. The outline is
+     what shows where the button is, so it keeps 3:1 or more against every
+     ground it may sit on (4.0:1 on Obsidian, 3.3:1 on Surface 3). Not on Garnet. */
+  .lx-btn-secondary {
+    border-color: var(--lx-line-control);
+    background-color: transparent;
+    color: var(--lx-fg-strong);
+  }
+  .lx-btn-secondary:is(:hover, [data-lx-state="hover"]) {
+    border-color: var(--lx-smoke);
+    background-color: var(--lx-surface-2);
+  }
+  .lx-btn-secondary:is(:active, [data-lx-state="pressed"]) {
+    background-color: var(--lx-surface-1);
+    transform: translateY(1px);
+  }
+
+  /* Switched off (for example, a link that does not exist yet). */
+  .lx-btn:is(:disabled, [aria-disabled="true"]) {
+    border-color: var(--lx-line);
+    background-color: var(--lx-surface-1);
+    box-shadow: none;
+    color: var(--lx-ash-rose);
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* A link that stands alone (navigation, "View case study"): a Copper line draws in under it. */
+  .lx-link {
+    padding-bottom: 0.2em;
+    background-image: linear-gradient(var(--lx-copper), var(--lx-copper));
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 1px;
+    color: var(--lx-fg-strong);
+    text-decoration: none;
+    transition: background-size var(--lx-dur-base) var(--lx-ease-out);
+  }
+  .lx-link:is(:hover, :focus-visible, [data-lx-state="hover"]) {
+    background-size: 100% 1px;
+  }
+
+  /* A link inside a sentence: always underlined, because colour alone must not mark a link. */
+  .lx-link-inline {
+    color: var(--lx-fg-strong);
+    text-decoration: underline;
+    text-decoration-color: var(--lx-ash-rose);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    transition: text-decoration-color var(--lx-dur-quick) var(--lx-ease-out);
+  }
+  .lx-link-inline:is(:hover, :focus-visible, [data-lx-state="hover"]) {
+    text-decoration-color: var(--lx-copper);
+  }
+
+  /* ---- 9.6 Surfaces --------------------------------------------------- */
+  /* A panel is solid, like lacquered board. It is never frosted glass. */
+  .lx-panel {
+    border: 1px solid var(--lx-line);
+    border-radius: var(--lx-radius-panel);
+    background-color: var(--lx-surface-1);
+  }
+  .lx-panel-raised {
+    background-color: var(--lx-surface-2);
+    box-shadow: var(--lx-shadow-raised);
+  }
+
+  /* A technology or topic tag. */
+  .lx-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--lx-line);
+    border-radius: var(--lx-radius-chip);
+    font-size: var(--lx-size-micro);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--lx-fg-quiet);
+  }
+
+  /* Project status: words and a small mark, no box. The mark differs in SHAPE, not only in colour. */
+  .lx-status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--lx-space-2);
+    font-size: var(--lx-size-label);
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: var(--lx-tracking-label);
+    text-transform: uppercase;
+    color: var(--lx-fg-quiet);
+  }
+  .lx-status::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: none;
+    border-radius: 999px;
+  }
+  .lx-status-live {
+    color: var(--lx-fg-strong);
+  }
+  .lx-status-live::before {
+    background-color: var(--lx-mark); /* a filled Copper dot */
+  }
+  .lx-status-development::before {
+    border: 1.5px solid var(--lx-smoke); /* an open ring */
+  }
+  .lx-status-concept::before {
+    border: 1.5px dashed var(--lx-ash-rose); /* a dashed ring */
+  }
+
+  /* Hairlines. */
+  .lx-rule {
+    height: 1px;
+    border: 0;
+    background-color: var(--lx-line);
+  }
+  /* A short Copper inlay line: one per heading group at most. */
+  .lx-inlay {
+    width: 2.5rem;
+    height: 1px;
+    border: 0;
+    background-color: var(--lx-copper);
+  }
+
+  /* The one soft Garnet wall-wash a section may have: a hidden lamp, top left. Drawn once, never animated. */
+  .lx-wash {
+    background-image: radial-gradient(60% 70% at 12% 0%, var(--lx-wash-garnet), transparent 72%);
+    background-repeat: no-repeat;
+  }
+
+  /* Behind text laid over a picture or a 3D view, so words never sit on a bright screen. */
+  .lx-plate {
+    background-image: var(--lx-plate);
+    color: var(--lx-fg-strong);
+  }
+
+  /* ---- 9.7 Case-study parts ------------------------------------------- */
+  /* The top of a chapter: a hairline, an index number, a label, then the title. */
+  .lx-chapter-head {
+    display: grid;
+    gap: var(--lx-space-4);
+    padding-top: var(--lx-space-5);
+    border-top: 1px solid var(--lx-line);
+  }
+
+  /* A picture in its frame, with its caption and its credit line below. */
+  .lx-figure-frame {
+    overflow: hidden;
+    border: 1px solid var(--lx-line);
+    border-radius: var(--lx-radius-panel);
+    background-color: var(--lx-surface-1);
+  }
+  .lx-caption {
+    margin-top: var(--lx-space-3);
+    font-size: var(--lx-size-small);
+    line-height: 1.55;
+    color: var(--lx-fg-quiet);
+  }
+  /* The credit a licence requires, right beside its picture. 11.5 px, still 9.6:1. */
+  .lx-credit {
+    margin-top: var(--lx-space-2);
+    font-size: var(--lx-size-micro);
+    line-height: 1.6;
+    color: var(--lx-fg-quiet);
+    overflow-wrap: anywhere;
+  }
+  .lx-credit a {
+    text-decoration: underline;
+    text-decoration-color: var(--lx-ash-rose);
+    text-underline-offset: 0.2em;
+  }
+  .lx-credit a:is(:hover, :focus-visible) {
+    color: var(--lx-fg-strong);
+    text-decoration-color: var(--lx-copper);
+  }
+
+  /* A row of short facts (category, status, tools): a <dl> whose children are <div><dt><dd>. */
+  .lx-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    column-gap: var(--lx-space-6);
+    border-top: 1px solid var(--lx-line);
+  }
+  .lx-facts > div {
+    padding: var(--lx-space-4) 0;
+    border-bottom: 1px solid var(--lx-line-faint);
+  }
+  .lx-facts dt {
+    font-size: var(--lx-size-label);
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: var(--lx-tracking-label);
+    text-transform: uppercase;
+    color: var(--lx-fg-quiet);
+  }
+  .lx-facts dd {
+    margin-top: var(--lx-space-2);
+    color: var(--lx-fg-strong);
+  }
+
+  /* Reading progress: an Ash Rose track, Garnet for the part read, a Copper dot at the reader's place.
+     Set how far with style="--lx-progress: 40%". */
+  .lx-progress {
+    position: relative;
+    height: 2px;
+    background-color: var(--lx-line-strong);
+  }
+  .lx-progress::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--lx-progress, 0%);
+    background-color: var(--lx-accent);
+  }
+  .lx-progress::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: var(--lx-progress, 0%);
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 999px;
+    background-color: var(--lx-mark);
+    transform: translate(-50%, -50%);
   }
 }
