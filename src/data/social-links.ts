@@ -10,7 +10,7 @@
 import type { SocialLink } from "@/types";
 
 /** The address visitors write to (used by the Contact Me button and the line under it). */
-export const contactEmail = "afnanramz3579@gmail.com";
+export const contactEmail = "work@afnanramz.com";
 
 /** One entry per profile. Shown in the Contact section and the footer. */
 export const socialLinks: SocialLink[] = [

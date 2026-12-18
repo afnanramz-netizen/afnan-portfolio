@@ -36,7 +36,7 @@ function Burst() {
 
 /**
  * The Contact form: name, email and message, sent to Afnan through the site's own route
- * (/api/contact, which emails it with Resend). Nothing is stored. A hidden field and the time taken to fill it in keep
+ * (/api/contact, which emails it from Afnan's Hostinger mailbox). Nothing is stored. A hidden field and the time taken to fill it in keep
  * simple bots out. If sending is not set up or fails, the visitor is offered the email address instead, so no
  * message is lost without them knowing.
  */

@@ -1,16 +1,16 @@
+import nodemailer from "nodemailer";
 import { contactEmail } from "@/data/social-links";
 
 /**
- * The Contact form's sending route: checks the message and emails it to Afnan through Resend (https://resend.com),
- * using Resend's web address directly (no extra package). Nothing is stored: the details go into one email and
- * nowhere else.
+ * The Contact form's sending route: checks the message and emails it to Afnan from Afnan's own Hostinger mailbox
+ * (SMTP, with the nodemailer package). Nothing is stored: the details go into one email and nowhere else.
  *
  * Settings (Vercel → Settings → Environment Variables, and .env.local to try it on this computer):
- *   RESEND_API_KEY      the key from Resend (required; without it the route answers "not-configured" and the form
- *                       offers the email address instead)
- *   CONTACT_TO_EMAIL    where messages go (default: the address shown on the site)
- *   CONTACT_FROM_EMAIL  who they come from (default: Resend's test sender, which may only send to the address the
- *                       Resend account was made with; use an address on your own domain once it is verified there)
+ *   SMTP_PASSWORD     the mailbox's password (required; without it the route answers "not-configured" and the form
+ *                     offers the email address instead). Never commit it.
+ *   SMTP_USER         the mailbox that sends (default: the address shown on the site)
+ *   CONTACT_TO_EMAIL  where messages go (default: the address shown on the site)
+ *   SMTP_HOST, SMTP_PORT   the mail server (default: Hostinger, smtp.hostinger.com, port 465, encrypted)
  */
 
 const LIMITS = { name: 100, email: 200, message: 5000 } as const;
@@ -52,21 +52,37 @@ export async function POST(request: Request) {
   times.push(now);
   recent.set(ip, times);
 
-  const key = process.env.RESEND_API_KEY;
-  if (!key) return Response.json({ ok: false, error: "not-configured" }, { status: 503 });
+  const password = process.env.SMTP_PASSWORD;
+  if (!password) return Response.json({ ok: false, error: "not-configured" }, { status: 503 });
 
+  const user = process.env.SMTP_USER || contactEmail;
   const to = process.env.CONTACT_TO_EMAIL || contactEmail;
-  const from = process.env.CONTACT_FROM_EMAIL || "Portfolio contact <onboarding@resend.dev>";
+  const port = Number(process.env.SMTP_PORT) || 465;
   const text = [`Name: ${name}`, `Email: ${email}`, "", message, "", "Sent from the Contact form on the portfolio."].join("\n");
 
   try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [to], reply_to: email, subject: `Portfolio message from ${name}`, text }),
+    const mailer = nodemailer.createTransport({
+      host: process.env.SMTP_HOST || "smtp.hostinger.com",
+      port,
+      secure: port === 465, // encrypted from the first byte
+      auth: { user, pass: password },
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 20_000,
     });
-    if (!res.ok) return Response.json({ ok: false, error: "send-failed" }, { status: 502 });
-  } catch {
+    // the mailbox sends to itself; "reply" in the mail app answers the visitor (names are passed as data, never
+    // pasted into an address line)
+    await mailer.sendMail({
+      from: { name: "Portfolio contact", address: user },
+      to,
+      replyTo: { name, address: email },
+      subject: `Portfolio message from ${name}`,
+      text,
+    });
+  } catch (error) {
+    // the reason, for Vercel's logs: codes only, never the password or the visitor's details
+    const { code, responseCode } = (error ?? {}) as { code?: string; responseCode?: number };
+    console.error("contact form: sending failed", code ?? "unknown", responseCode ?? "");
     return Response.json({ ok: false, error: "send-failed" }, { status: 502 });
   }
   return Response.json({ ok: true });
