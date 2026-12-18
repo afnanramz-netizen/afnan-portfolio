@@ -23,7 +23,7 @@
  * without a picture is simply skipped, as the engine always did), the positions of his eyes, nose, mouth, cheeks and
  * brow in the picture (zoneAt, SPOT, the gaze centre, the jolts), one more idle act, "smoke" (his two cigarette pictures),
  * the chin and the big "Hi, I'm Afnan" heading answering a hover with the cigarette (held 1.5 s: the smoke),
- * and an up-left gaze picture of its own (nw: 'upleft').
+ * and an up-left gaze picture of its own (nw: 'upleft'), and a click or tap on the line under his name blows a bubble.
  */
 import { PORTRAIT_NAMES } from "@/lib/creator/portrait-names";
 import { PORTRAIT_VERSION } from "@/lib/creator/portrait-markup";
@@ -237,6 +237,7 @@ export function startLivingPortrait() {
       actI = -1; actT = now; advance(now);
     }
     function endAct() {
+      asked = false;
       act = null; fly.style.opacity = 0; hand.style.opacity = 0; lookAt = null;
       if (handHeld) { handHeld = false; brush = null; pullNow[0] = pullNow[1] = 0; }
     }
@@ -253,6 +254,8 @@ export function startLivingPortrait() {
         if (x.call) x.call(now);
       } else wantLean = [0, 0];
     }
+    // AFNAN: true while he does a trick the visitor asked for, so that moving the mouse doesn't cut it short
+    let asked = false;
     let wantEyes = null, handHeld = false, handFrom = [1.4, .9], handTo = [1.4, .9], flyFrom = [1.4, 0], flyTo = [1.4, 0], moveT = 0, moveMs = 1;
     const place = (el, u, v) => { el.style.left = ((u - .5) * 100 + 50) + '%'; el.style.top = ((v - .5) * 100 + 50) + '%'; };
     const moveHand = (u, v, ms) => (now) => { handFrom = handTo; handTo = [u, v]; moveT = now; moveMs = ms; };
@@ -299,7 +302,7 @@ export function startLivingPortrait() {
       const nowOver = overHeading(mx, my); if (nowOver && !onHeading) headingSince = now; onHeading = nowOver;
       speed += Math.hypot(dx, dy) * .004;
       wake(now);
-      if (act && !pressed && act !== ACTS.doze) endAct(); else if (act === ACTS.doze) { actI = act.length - 2; advance(now); }
+      if (act && !pressed && act !== ACTS.doze && !asked) endAct(); else if (act === ACTS.doze) { actI = act.length - 2; advance(now); }
       onHead = solid(pu, pv);
       const z = onHead ? zoneAt(pu, pv) : null;
       if (z !== zone) { zone = z; zoneSince = now; }
@@ -336,9 +339,15 @@ export function startLivingPortrait() {
     on(window, 'pointerup', release); on(window, 'pointercancel', release);
     on(window, 'pointerleave', () => { zone = null; onHeading = false; });
     document.querySelectorAll('.contact-btn').forEach(b => {
-      on(b, 'pointerenter', () => { moodFace = 'hearts'; moodUntil = performance.now() + 1e7; });
+      on(b, 'pointerenter', () => { if (asked) endAct(); moodFace = 'hearts'; moodUntil = performance.now() + 1e7; });
       on(b, 'pointerleave', () => { moodFace = 'grin'; moodUntil = performance.now() + 700; });
     });
+    // AFNAN: a click (or tap) on the line under his name: he blows a bubble until it pops
+    document.querySelectorAll('[data-portrait-gum]').forEach(b => on(b, 'click', () => {
+      if (!ready) return;
+      const now = performance.now();
+      wake(now); moodFace = null; startAct('gum', now); asked = true;
+    }));
     let lastScroll = scrollY, scrollUntil = 0;
     on(window, 'scroll', () => { const n = performance.now(); if (Math.abs(scrollY - lastScroll) > 2) { scrollUntil = n + 500; lastScroll = scrollY; } wake(n); }, {passive: true});
 

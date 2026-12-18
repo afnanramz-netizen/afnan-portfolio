@@ -45,7 +45,10 @@ export function CreatorHero({ name, line }: { name: string; line: string }) {
       <div className="relative z-20 mt-auto flex items-end justify-between px-6 pb-7 sm:pb-8 md:px-10 md:pb-10">
         <FadeIn delay={0.35} y={20}>
           <p className="max-w-[160px] font-light uppercase leading-snug tracking-wide text-[#D7E2EA] sm:max-w-[220px] md:max-w-[260px]" style={{ fontSize: "clamp(0.75rem, 1.4vw, 1.5rem)" }}>
-            {line}
+            {/* data-portrait-gum: a click or tap makes the portrait blow a bubble (lib/creator/living-portrait.ts) */}
+            <button type="button" data-portrait-gum className="cursor-pointer text-left uppercase transition-opacity duration-200 hover:opacity-70">
+              {line}
+            </button>
           </p>
         </FadeIn>
         <FadeIn delay={0.5} y={20}>
