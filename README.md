@@ -92,7 +92,7 @@ Each project has a page at `/projects/<slug>`, opened from its card. The words c
 - **Nothing is invented.** A feature is marked **Checked live** (seen working), **Built** (written and tested on a developer machine, not yet used by a second real person) or **Planned** (not built). Keep it that way when you edit.
 - **ORBIT is a film, not an app.** It has its own page layout and a video player. The film is played from its GitHub Pages copy (`links.live` and `video.src`); nothing downloads until you press play.
 - **SONORA has no screenshots yet.** Its gallery shows a labelled empty state. Add real pictures to `public/images/projects/sonora/` and to its `images` in `src/data/projects.ts` and the gallery appears by itself.
-- **Roles.** The "My role" text says the code was written with an AI coding assistant. It is in `src/data/case-studies.ts` (`AI_ROLE_NOTE`): read it and change it if it is not how you want to say it.
+- **Roles.** Each case study's "What I did" text names the languages and tools the project is made with, and lists the owner's part. It is in `src/data/case-studies.ts`.
 
 ## Interaction system (Phase 5)
 

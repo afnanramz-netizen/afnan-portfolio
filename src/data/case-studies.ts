@@ -9,18 +9,14 @@
  *
  * The short card text lives in src/data/projects.ts.
  *
- * ABOUT "ROLE": the role text below says plainly that these projects were
- * built together with an AI coding assistant. It is the honest version of the
- * story. Read it and change it if it is not how you want to say it.
+ * ABOUT "ROLE": the summary names the languages and tools each project is made with, taken from the project's own
+ * code and package list; the points under it say what Afnan did.
  */
 
 import { lumiFilm, lumiScreens, lumiStoryboard } from "@/data/lumi";
 import { projectImage } from "@/lib/utils";
 import type { ImageAsset, ProjectCredit } from "@/types";
 import type { CaseStudy, ConceptCaseStudy, FilmCaseStudy, SoftwareCaseStudy } from "@/types/case-study";
-
-const AI_ROLE_NOTE =
-  "The code was written with Claude Code, an AI coding assistant, working from my briefs and under my review.";
 
 function shot(slug: string, file: string, alt: string): ImageAsset {
   return { src: projectImage(slug, file), alt, width: 1600, height: 1000 };
@@ -182,7 +178,7 @@ const aerotrack: SoftwareCaseStudy = {
     "Keep working when an integration is missing: without an OpenSky client, a Mapbox token or Supabase, each part falls back on its own.",
   ],
   role: {
-    summary: `I set the direction, reviewed each build and tested it in the browser. ${AI_ROLE_NOTE}`,
+    summary: "AEROTRACK is written in TypeScript, SQL and CSS, and built with Next.js, React, Tailwind CSS, Mapbox GL JS, the OpenSky Network API, Supabase, Framer Motion, Resend and Web Push. It is hosted on Render.",
     points: [
       "Product direction: a live map first, with honest data states.",
       "Reviewing each build and testing it in the browser.",
@@ -468,7 +464,7 @@ const autovera: SoftwareCaseStudy = {
     "Audit the finished site for search, sharing, phone layouts, accessibility and security.",
   ],
   role: {
-    summary: `I set the brief for each phase, reviewed the results and approved them. ${AI_ROLE_NOTE}`,
+    summary: "AUTOVÉRA is written in TypeScript, SQL and CSS, and built with Next.js, React, Tailwind CSS, Three.js (React Three Fiber and Drei), GSAP, Motion, Lenis, React Hook Form, Zod, Zustand and Supabase. The car models were prepared in Blender, and the site is hosted on Vercel.",
     points: [
       "Briefing the build phase by phase and approving each one.",
       "Running the database migrations in Supabase and setting up the project’s accounts and keys.",
@@ -717,7 +713,7 @@ const sonora: SoftwareCaseStudy = {
     "Say plainly what is built, what was checked live and what is planned.",
   ],
   role: {
-    summary: `I wrote the brief for every phase, tested features live with another person where I could, and approved each phase. ${AI_ROLE_NOTE}`,
+    summary: "SONORA is written in TypeScript, SQL and CSS, and built with Next.js, React, Tailwind CSS, Motion, Three.js (React Three Fiber and Drei), Supabase, WebRTC, the Spotify and YouTube players and Zod. It is tested with Vitest, pglite and Playwright, and hosted on Vercel.",
     points: [
       "Briefing the product phase by phase and approving each phase.",
       "Running the database migrations in Supabase and setting up accounts, keys and deployment.",
@@ -906,7 +902,7 @@ const orbit: FilmCaseStudy = {
     "Keep anything illustrative honestly labelled.",
   ],
   role: {
-    summary: `I set the creative direction and reviewed every scene. ${AI_ROLE_NOTE}`,
+    summary: "ORBIT is written in TypeScript and GLSL, and made with Remotion, React, Three.js (React Three Fiber), GSAP, Node.js and FFmpeg.",
     points: [
       "Creative direction: the brief, the palette, the tone and the story of the film.",
       "Reviewing each scene and deciding what to change.",
@@ -1131,7 +1127,7 @@ const lumi: ConceptCaseStudy = {
     points: [
       "Set the fictional brand: its personality, tagline, colours and type direction.",
       "Specified the six screens, what each one holds, and the six-scene storyboard.",
-      "The design and code were produced with Claude Code, an AI coding assistant, working from my brief.",
+      "The film is written in TypeScript and made with React and Remotion.",
     ],
   },
   features: [
