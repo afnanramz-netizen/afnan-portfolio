@@ -136,6 +136,9 @@ export function startLivingPortrait() {
         vy[k] += ((v0 + brush.py * w - uy[k]) * K - vy[k] * D) * dt;
       }
       for (let k = 0; k < count; k++) { ux[k] += vx[k] * dt; uy[k] += vy[k] * dt; }
+      // AFNAN: the sheet's border is held still. Nothing pulled it back, so every jolt (a sneeze, a popped bubble)
+      // left it sliding for good, and after a few minutes it dragged the face apart into jagged strips.
+      for (let i = 0; i < M; i++) for (const k of [i, N * M + i, i * M, i * M + N]) ux[k] = uy[k] = vx[k] = vy[k] = 0;
     }
     // a shove from nowhere: sneezes, jolts, a fly landing
     function poke(u, v, dx, dy, radius = .09) {
