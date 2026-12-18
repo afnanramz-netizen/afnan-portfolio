@@ -403,7 +403,12 @@ html:has(.creator-root) {
 .gsphere__side span { display: block; padding-bottom: 0.12em; transform: translateY(100%); }
 .gsphere__side--l { left: 4.5%; }
 .gsphere__side--r { right: 4.5%; text-align: right; }
-@media (max-width: 1024px) { .gsphere__side { display: none; } }
+/* phones and tablets: the name and job title stay, smaller and higher so the screens don't run into them */
+@media (max-width: 1024px) {
+  .gsphere__side { top: 4.5%; font-size: clamp(15px, 4.2vw, 22px); }
+  .gsphere__side--l { left: 5%; }
+  .gsphere__side--r { right: 5%; }
+}
 .gsphere__counter {
   position: absolute;
   bottom: 64px;
