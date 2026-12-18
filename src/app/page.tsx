@@ -122,7 +122,7 @@ export default function Home() {
           <main id="main" tabIndex={-1} className="outline-none">
             <CreatorHero name={profile.brand} line={profile.tagline} />
             <GallerySphere items={sphereItems()} wordmark={profile.brand} left={profile.name} right={profile.title} />
-            <CreatorAbout story={profile.story.join(" ")} avatar={{ ...profile.heroAvatar }} />
+            <CreatorAbout story={profile.story} avatar={{ src: "/images/portrait/rest-1024.webp", width: 1024, height: 1024, alt: "Stylized 3D cartoon portrait of Afnan: dark curly hair and a calm smile" }} />
             <CreatorSkills groups={skillCategories.map((category) => ({ title: category.title, skills: category.skills }))} />
             <CreatorProjects projects={projectCards()} />
             <CreatorContact email={contactEmail} />

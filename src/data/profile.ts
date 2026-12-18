@@ -20,10 +20,10 @@ export const profile: Profile = {
   availability: "Available for creative projects",
 
   story: [
-    "I started my journey in aircraft engineering, with an original dream of becoming an aerospace engineer. But as I explored aircraft maintenance, I realized my interests were taking me somewhere different.",
-    "I became curious about how websites and applications are built. I started learning web development through YouTube, experimented with app development, and gradually discovered a new direction in software engineering.",
-    "Today, I enjoy turning ideas into digital experiences, combining development, design, APIs, databases, and interactive technologies.",
-    "I’m still learning, experimenting, and building — one project at a time.",
+    "I didn’t start out in software engineering. My journey began with aircraft engineering, where I originally dreamed of becoming an aerospace engineer. But somewhere along the way, I found myself becoming more curious about something entirely different — how websites, applications and digital products are built.",
+    "What started with watching YouTube tutorials slowly turned into something much bigger. I began experimenting with web development, exploring app development and building things of my own. The more I learned, the more I wanted to create.",
+    "Today, I’m a software developer who enjoys bringing ideas to life through code, design and technology. From building applications and working with APIs and databases to exploring 3D and interactive experiences, I enjoy the process of figuring things out and turning concepts into something real.",
+    "I’m still learning, still experimenting and still building. And honestly, that’s what I enjoy most about this journey.",
   ],
 
   siteDescription:

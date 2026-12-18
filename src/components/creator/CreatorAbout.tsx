@@ -27,7 +27,7 @@ const CORNER_ICONS = [
  * the section's top and bottom padding is a little more than the tallest icon at each screen size, so they never cover
  * the text (with the avatar, the content is taller than in the design, so the corners alone would land on the heading).
  */
-export function CreatorAbout({ story, avatar }: { story: string; avatar: { src: string; alt: string; width: number; height: number } }) {
+export function CreatorAbout({ story, avatar }: { story: string[]; avatar: { src: string; alt: string; width: number; height: number } }) {
   return (
     <section id="about" className="relative flex min-h-screen items-center justify-center px-5 pt-[220px] pb-[270px] sm:px-8 sm:pt-[275px] sm:pb-[310px] md:px-10 md:pt-[345px] md:pb-[370px]">
       {CORNER_ICONS.map((icon) => (
@@ -48,12 +48,11 @@ export function CreatorAbout({ story, avatar }: { story: string; avatar: { src: 
               alt={avatar.alt}
               width={avatar.width}
               height={avatar.height}
-              sizes="(min-width: 768px) 220px, 170px"
-              className="h-auto w-[170px] md:w-[220px]"
-              style={{ WebkitMaskImage: "linear-gradient(to bottom, #000 72%, transparent 98%)", maskImage: "linear-gradient(to bottom, #000 72%, transparent 98%)" }}
+              sizes="(min-width: 768px) 250px, 190px"
+              className="h-auto w-[190px] md:w-[250px]"
             />
           </FadeIn>
-          <AnimatedText text={story} className="max-w-[640px] text-center font-medium leading-relaxed text-[#D7E2EA]" style={{ fontSize: "clamp(1rem, 2vw, 1.35rem)" }} />
+          <AnimatedText paragraphs={story} className="max-w-[640px] text-center font-medium leading-relaxed text-[#D7E2EA]" style={{ fontSize: "clamp(1rem, 2vw, 1.35rem)" }} />
         </div>
         <ContactButton />
       </div>

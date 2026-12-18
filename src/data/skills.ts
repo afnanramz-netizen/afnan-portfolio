@@ -31,6 +31,6 @@ export const skillCategories: SkillCategory[] = [
   {
     id: "workflow",
     title: "Tools & Workflow",
-    skills: ["Git", "GitHub", "VS Code", "Figma", "AI-assisted development", "Debugging", "Deployment"],
+    skills: ["Git", "GitHub", "VS Code", "Figma", "Supabase", "AI-assisted development", "Debugging", "Deployment"],
   },
 ];

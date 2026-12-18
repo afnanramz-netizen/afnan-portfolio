@@ -17,28 +17,36 @@ function Letter({ char, progress, from, to }: { char: string; progress: MotionVa
 }
 
 /**
- * AnimatedText: a paragraph whose letters brighten one after another, from 20% to full, as it is scrolled through
- * (from when its top reaches 80% of the window's height to when its bottom reaches 20%).
- * Screen readers get the plain sentence.
+ * AnimatedText: paragraphs whose letters brighten one after another, from 20% to full, as they are scrolled through
+ * (one sweep from the top of the first reaching 80% of the window's height to the bottom of the last reaching 20%).
+ * Screen readers get the plain sentences.
  */
-export function AnimatedText({ text, className, style }: { text: string; className?: string; style?: React.CSSProperties }) {
-  const ref = useRef<HTMLParagraphElement>(null);
+export function AnimatedText({ paragraphs, className, style }: { paragraphs: string[]; className?: string; style?: React.CSSProperties }) {
+  const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.8", "end 0.2"] });
-  const words = text.split(" ");
-  const total = text.length;
-  const pieces = words.map((word, w) => ({ word, start: words.slice(0, w).reduce((sum, earlier) => sum + earlier.length + 1, 0) }));
+  const total = paragraphs.reduce((sum, text) => sum + text.length, 0);
+  // where each paragraph, and each word in it, starts within the whole run of letters
+  const blocks = paragraphs.map((text, p) => {
+    const first = paragraphs.slice(0, p).reduce((sum, earlier) => sum + earlier.length, 0);
+    const words = text.split(" ");
+    return { text, pieces: words.map((word, w) => ({ word, start: first + words.slice(0, w).reduce((sum, earlier) => sum + earlier.length + 1, 0) })) };
+  });
   return (
-    <p ref={ref} className={className} style={style} aria-label={text}>
-      {pieces.map(({ word, start }, w) => (
-        <span key={w} aria-hidden="true">
-          <span className="inline-block whitespace-nowrap">
-            {[...word].map((char, c) => (
-              <Letter key={c} char={char} progress={scrollYProgress} from={(start + c) / total} to={(start + c + 1) / total} />
-            ))}
-          </span>
-          {w < pieces.length - 1 ? " " : ""}
-        </span>
+    <div ref={ref} className={`flex flex-col gap-5 ${className ?? ""}`} style={style}>
+      {blocks.map(({ text, pieces }, p) => (
+        <p key={p} aria-label={text}>
+          {pieces.map(({ word, start }, w) => (
+            <span key={w} aria-hidden="true">
+              <span className="inline-block whitespace-nowrap">
+                {[...word].map((char, c) => (
+                  <Letter key={c} char={char} progress={scrollYProgress} from={(start + c) / total} to={(start + c + 1) / total} />
+                ))}
+              </span>
+              {w < pieces.length - 1 ? " " : ""}
+            </span>
+          ))}
+        </p>
       ))}
-    </p>
+    </div>
   );
 }
