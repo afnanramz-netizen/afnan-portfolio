@@ -1,8 +1,8 @@
 import { CreatorAbout } from "@/components/creator/CreatorAbout";
 import { CreatorContact } from "@/components/creator/CreatorContact";
 import { CreatorHero } from "@/components/creator/CreatorHero";
+import { GallerySphere, type SphereItem } from "@/components/creator/GallerySphere";
 import { IntroCurtain } from "@/components/creator/IntroCurtain";
-import { CreatorMarquee, type MarqueeTile } from "@/components/creator/CreatorMarquee";
 import { CreatorMotion } from "@/components/creator/CreatorMotion";
 import { CreatorProjects, type CreatorProject } from "@/components/creator/CreatorProjects";
 import { CreatorSkills } from "@/components/creator/CreatorSkills";
@@ -30,17 +30,36 @@ const photoCredit = (pictures: ImageAsset[]) => {
   return authors.length ? `Photos, CC BY: ${authors.join(", ")}. Titles and sources in the case study and the footer.` : null;
 };
 
-/** Every project picture, alternating between projects, split into the two rows. */
-function marqueeRows(): [MarqueeTile[], MarqueeTile[]] {
-  const lists = projects.map((project) =>
-    [project.images.cover, ...project.images.gallery]
-      .filter((picture): picture is ImageAsset => Boolean(picture) && (picture as ImageAsset).width > (picture as ImageAsset).height)
-      .map((picture) => ({ src: picture.src, alt: picture.alt, href: projectPath(project.slug), credit: names(picture) ? `Photo, CC BY: ${names(picture)}` : null })),
-  );
-  const all: MarqueeTile[] = [];
+/**
+ * The screens of the Gallery sphere: every wide project picture (cover first), alternating between projects, at most
+ * twenty (the brief's sphere holds twenty; the first ten form the intro's circle). The overview's second line is the
+ * category and the project's status (the projects carry no year).
+ */
+function sphereItems(): SphereItem[] {
+  const lists = projects.map((project) => {
+    const pictures = [project.images.cover, ...project.images.gallery].filter(
+      (picture): picture is ImageAsset => Boolean(picture) && (picture as ImageAsset).width > (picture as ImageAsset).height,
+    );
+    const unique = pictures.filter((picture, i) => pictures.findIndex((other) => other.src === picture.src) === i);
+    const status = project.status ? STATUS[project.status] : null;
+    return unique.map((picture) => ({
+      src: picture.src,
+      alt: picture.alt,
+      width: picture.width,
+      height: picture.height,
+      title: project.title,
+      label: picture.label ?? project.category,
+      meta: status ? `${project.category}, ${status}` : project.category,
+      description: project.description,
+      tags: project.technologies.slice(0, 3),
+      href: projectPath(project.slug),
+      live: project.links?.live ?? null,
+      credit: names(picture) ? `Photo, CC BY: ${names(picture)}` : null,
+    }));
+  });
+  const all: SphereItem[] = [];
   for (let i = 0; lists.some((list) => i < list.length); i++) for (const list of lists) if (i < list.length) all.push(list[i]);
-  const half = Math.ceil(all.length / 2);
-  return [all.slice(0, half), all.slice(half)];
+  return all.slice(0, 20);
 }
 
 /** One card per project: two of its pictures on the left, its cover on the right. */
@@ -102,7 +121,7 @@ export default function Home() {
           <IntroCurtain />
           <main id="main" tabIndex={-1} className="outline-none">
             <CreatorHero name={profile.brand} line={profile.tagline} />
-            <CreatorMarquee rows={marqueeRows()} />
+            <GallerySphere items={sphereItems()} wordmark={profile.brand} left={profile.name} right={profile.title} />
             <CreatorAbout story={profile.story.join(" ")} avatar={{ ...profile.heroAvatar }} />
             <CreatorSkills groups={skillCategories.map((category) => ({ title: category.title, skills: category.skills }))} />
             <CreatorProjects projects={projectCards()} />

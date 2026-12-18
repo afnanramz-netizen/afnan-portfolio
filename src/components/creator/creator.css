@@ -204,3 +204,299 @@ html:has(.creator-root) {
     scroll-behavior: auto;
   }
 }
+
+/* ---- The framed project strip (FramedStrip.tsx; a PREVIEW on /strip-preview, not on the home page yet) ----
+   Each picture whole, inside a dark browser window with the project's address; a glow in the project's colour under
+   it; a label below. One row, edges fading into the page. On a mouse the screen tilts toward the pointer with a shine. */
+.strip {
+  overflow: hidden;
+  padding: 1rem 0 3rem;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+}
+.strip__row {
+  display: flex;
+  gap: clamp(28px, 3vw, 48px);
+  width: max-content;
+  padding: 48px 0 12px;
+  will-change: transform;
+}
+.strip__tile {
+  --rx: 0deg;
+  --ry: 0deg;
+  --sx: 50%;
+  position: relative;
+  display: block;
+  flex: none;
+  width: clamp(280px, 38vw, 540px);
+  perspective: 1100px;
+  color: inherit;
+  text-decoration: none;
+}
+/* the glow: the project's colour, soft, under the screen; stronger on hover */
+.strip__tile::before {
+  content: "";
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  top: 22%;
+  bottom: 2%;
+  z-index: 0;
+  background: radial-gradient(closest-side, var(--glow), transparent);
+  filter: blur(46px);
+  opacity: 0.5;
+  transition: opacity 0.5s ease;
+}
+.strip__tile:hover::before,
+.strip__tile:focus-visible::before { opacity: 0.85; }
+.strip__frame {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #141416;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 34px 60px -24px rgba(0, 0, 0, 0.85);
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.strip__bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 30px;
+  padding: 0 12px;
+  background: linear-gradient(180deg, #1e1e22, #151518);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.strip__dots { display: flex; gap: 6px; }
+.strip__dots i { display: block; width: 9px; height: 9px; border-radius: 50%; background: #3a3a41; }
+.strip__address {
+  flex: 1;
+  max-width: 68%;
+  height: 18px;
+  margin: 0 auto;
+  padding: 0 10px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(215, 226, 234, 0.6);
+  font-size: 11px;
+  line-height: 18px;
+  letter-spacing: 0.02em;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.strip__screen { position: relative; background: #0c0c0c; }
+.strip__screen img { object-fit: cover; }
+.strip__shine {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent calc(var(--sx) - 28%), rgba(255, 255, 255, 0.12) var(--sx), transparent calc(var(--sx) + 28%));
+  transition: opacity 0.35s ease;
+}
+.strip__tile:hover .strip__shine { opacity: 1; }
+.strip__caption {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 0 4px;
+}
+.strip__name {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.strip__name::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: var(--glow);
+  box-shadow: 0 0 10px var(--glow);
+  transform: translateY(-1px);
+}
+.strip__label { color: rgba(215, 226, 234, 0.62); font-size: 13px; font-weight: 300; }
+.strip__credit {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin-top: 4px;
+  padding: 0 4px;
+  color: rgba(215, 226, 234, 0.45);
+  font-size: 10.5px;
+  font-weight: 300;
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip__frame { transform: none; transition: none; }
+  .strip__shine { display: none; }
+}
+
+/* ---- The Gallery sphere (GallerySphere.tsx): in place of the old screenshot strip on the home page ----
+   The brief's tokens: ink #ededeb, mute #8a8a88, pill #1c1c1e, line #232325; Geist for labels, Newsreader for serif. */
+.gsphere {
+  --ink: #ededeb;
+  --mute: #8a8a88;
+  --pill: #1c1c1e;
+  --pill-h: #262628;
+  --line: #232325;
+  position: relative;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  background: #0c0c0c;
+  color: var(--ink);
+  font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+}
+/* the background video: its black is added as light onto the page's own black (so it never shows as a box), and it
+   fades out at the top and bottom of the section; dimmed so the screens stay the brightest thing */
+.gsphere__backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.7;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 84%, transparent 100%);
+}
+.gsphere__stage { position: absolute; inset: 0; }
+.gsphere__stage canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+.gsphere__mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  font-family: var(--font-kanit), "Kanit", sans-serif;
+  font-weight: 800;
+  font-size: clamp(30px, 3vw, 52px);
+  letter-spacing: -0.01em;
+  opacity: 0;
+  pointer-events: none;
+}
+/* your name and title sit in the top corners, out of the way of the wide oval of screens */
+.gsphere__side {
+  position: absolute;
+  top: 7%;
+  overflow: hidden;
+  font-family: var(--font-newsreader), ui-serif, Georgia, serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(20px, 1.8vw, 34px);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+.gsphere__side span { display: block; padding-bottom: 0.12em; transform: translateY(100%); }
+.gsphere__side--l { left: 4.5%; }
+.gsphere__side--r { right: 4.5%; text-align: right; }
+@media (max-width: 1024px) { .gsphere__side { display: none; } }
+.gsphere__counter {
+  position: absolute;
+  bottom: 64px;
+  left: 50%;
+  translate: -50% 0;
+  overflow: hidden;
+  font-family: var(--font-newsreader), ui-serif, Georgia, serif;
+  font-size: 18px;
+  pointer-events: none;
+}
+.gsphere__counter span { display: block; transform: translateY(100%); }
+.gsphere__caption-mask {
+  position: absolute;
+  bottom: 64px;
+  left: 50%;
+  translate: -50% 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.gsphere__caption { display: flex; align-items: baseline; gap: 9px; padding-bottom: 0.15em; white-space: nowrap; transform: translateY(110%); }
+.gsphere__caption-title { font-size: 17px; font-weight: 500; letter-spacing: 0.01em; }
+.gsphere__caption-sub { color: var(--mute); font-family: var(--font-newsreader), ui-serif, Georgia, serif; font-style: italic; font-size: 19px; }
+.gsphere__hint {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  translate: -50% 0;
+  margin: 0;
+  color: var(--mute);
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0;
+  pointer-events: none;
+}
+.gsphere__cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  padding: 7px 11px;
+  border-radius: 5px;
+  background: rgba(237, 237, 235, 0.92);
+  color: #0c0c0d;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  scale: 0.6;
+  pointer-events: none;
+  transition: opacity 0.6s cubic-bezier(.16, 1, .3, 1), scale 0.6s cubic-bezier(.165, .84, .44, 1);
+}
+.gsphere__cursor.is-on { opacity: 1; scale: 1; }
+.gsphere__overview {
+  position: absolute;
+  bottom: 78px;
+  left: 50%;
+  z-index: 2;
+  width: min(660px, calc(100% - 32px));
+  translate: -50% 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.gsphere__overview-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.gsphere__overview-head p { margin: 0; }
+.gsphere__overview-title { font-size: 22px; font-weight: 500; letter-spacing: -0.01em; }
+.gsphere__overview-meta { color: var(--mute); font-family: var(--font-newsreader), ui-serif, Georgia, serif; font-style: italic; font-size: 19px; }
+.gsphere__close {
+  flex: none;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--pill);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+.gsphere__close:hover { background: var(--pill-h); }
+.gsphere__overview-text {
+  max-width: 54ch;
+  margin: 12px 0 0;
+  color: #cfcfcc;
+  font-family: var(--font-newsreader), ui-serif, Georgia, serif;
+  font-size: 20px;
+  line-height: 1.35;
+}
+.gsphere__tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+.gsphere__tag { padding: 5px 10px; border-radius: 5px; background: var(--pill); color: var(--ink); font-size: 12.5px; text-decoration: none; }
+.gsphere__tag--link { transition: background 0.3s; }
+.gsphere__tag--link:hover { background: var(--pill-h); }
+.gsphere__credit { margin: 10px 0 0; color: var(--mute); font-size: 12px; }
+/* touch screens have no pointer to follow: no floating "Overview" / "Close" label there */
+@media (hover: none) { .gsphere__cursor { display: none; } }

@@ -42,8 +42,7 @@ export function startLivingPortrait() {
     // sixteen gaze directions plus half and closed lids: each is a whole picture of her, swapped like any other face
     const RING = ['e', 'ene', 'ne', 'nne', 'n', 'nnw', 'nw', 'wnw', 'w', 'wsw', 'sw', 'ssw', 's', 'sse', 'se', 'ese'];
     const EYEFILE = {e: 'right', ene: 'ene', ne: 'upright', nne: 'nne', n: 'up', nnw: 'nnw', nw: 'upleft', wnw: 'wnw', w: 'left', wsw: 'wsw', sw: 'downleft', ssw: 'ssw', s: 'down', sse: 'sse', se: 'downright', ese: 'ese', half: 'half', closed: 'closed'};
-    // AFNAN: tapping the hair changes the haircut (his own pictures: long and shaggy, side-swept, short crop), not the colour
-    const HAIRS = ['cutlong', 'cutswept', 'cutcrop'];
+    const HAIRS = ['pink', 'blue', 'blonde'];
 
     const OVER = 1.7, N = 72, M = N + 1, SPAN = OVER / N, ORIGIN = .5 - OVER / 2;
     const WOBBLE = 2.3 * 2 * Math.PI, REACH = .085 / SPAN, C = REACH * WOBBLE, GAMMA = 2 * .14 * WOBBLE, NU = .2 * C;
@@ -206,7 +205,7 @@ export function startLivingPortrait() {
     let logical = 'rest', logicalMs = 70, eyeNow = 'rest', eyeNowMs = 40;
     let nextBlink = 0, blinkStep = -1, blinkT = 0;
     let leanX = 0, leanY = 0, lvX = 0, lvY = 0, wantLean = [0, 0];
-    let hairI = -1;   // -1 is his own hair, then each haircut in turn
+    let hairI = -1;   // -1 is her own hair, then each colour in turn
     const pullNow = [0, 0];
 
     const fileOf = cell => cell === 'rest' ? 'rest' : EYEFILE[cell];
@@ -218,11 +217,8 @@ export function startLivingPortrait() {
       faceA = (now - fadeT) / fadeMs > .5 ? faceB : faceA; faceB = n; fadeT = now; fadeMs = Math.min(70, Math.max(1, ms));
     }
     function compose(now) {
-      // AFNAN: with a haircut on, it stays on screen (Afnan's choice, "keep the cut steady"): every other picture has his
-      // own curls, so expressions, acts, blinks and glances wait until the hair is tapped back to his own. The face
-      // still moves, wobbles and stretches as usual.
-      if (hairI >= 0) show(HAIRS[hairI], 70, now);
-      else if (logical !== 'rest') show(logical, logicalMs, now);
+      if (logical !== 'rest') show(logical, logicalMs, now);
+      else if (hairI >= 0) show(HAIRS[hairI], 70, now);   // no gaze pictures exist in colour, so she faces front
       else show(fileOf(eyeNow), eyeNowMs, now);
     }
     const ringFor = (dx, dy) => RING[Math.round(((Math.atan2(-dy, dx) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 8)) % 16];
@@ -272,7 +268,7 @@ export function startLivingPortrait() {
         g(1.4, .22, 1000, 'dizzy', 'off'), ['angry', 120, 620]];
     }
     let handGrip = false;
-    function hairAct() { return [['cutlong', 70, 950], ['cutswept', 70, 850], ['cutcrop', 70, 950], ['rest', 70, 200]]; }
+    function hairAct() { return [['pink', 70, 950], ['blue', 70, 850], ['blonde', 70, 950], ['rest', 70, 200]]; }
 
     // ---- input ----
     const toUv = (x, y) => { const r = canvas.getBoundingClientRect(); return [((x - r.left) / r.width - .5) * OVER + .5, ((y - r.top) / r.height - .5) * OVER + .5]; };
