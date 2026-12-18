@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { FadeIn } from "@/components/creator/FadeIn";
 import { LiveProjectButton } from "@/components/creator/LiveProjectButton";
+import { PROJECT_CLIPS, type ProjectClip } from "@/lib/creator/project-clips";
 
 type Picture = { src: string; alt: string };
 /** One project as a card shows it. Everything comes from the site's own project data. */
@@ -12,11 +13,44 @@ export type CreatorProject = { slug: string; title: string; category: string; st
 
 const ROUND = "rounded-[40px] sm:rounded-[50px] md:rounded-[60px]";
 
+/**
+ * A project's short clip in the card's big slot. It loads nothing until it is first needed, then plays only while its
+ * middle can really be seen: when the next card slides over it, or it leaves the screen, it pauses. With reduced
+ * motion it stays on its still picture.
+ */
+function ClipSlot({ clip }: { clip: ProjectClip }) {
+  const video = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = video.current;
+    if (!v || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let near = false;
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const r = v.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const seen = near && y > 0 && y < innerHeight && x > 0 && x < innerWidth && v.contains(document.elementFromPoint(x, y));
+      if (seen && v.paused) v.play().catch(() => {});
+      else if (!seen && !v.paused) v.pause();
+    };
+    const soon = () => { if (!frame) frame = requestAnimationFrame(check); };
+    const io = new IntersectionObserver(([entry]) => { near = entry.isIntersecting; soon(); }, { threshold: 0.2 });
+    io.observe(v);
+    addEventListener("scroll", soon, { passive: true });
+    addEventListener("resize", soon);
+    return () => { io.disconnect(); removeEventListener("scroll", soon); removeEventListener("resize", soon); if (frame) cancelAnimationFrame(frame); };
+  }, []);
+  return (
+    <video ref={video} className="absolute inset-0 h-full w-full object-cover" src={clip.src} poster={clip.poster} muted loop playsInline preload="none" disablePictureInPicture disableRemotePlayback aria-label={clip.label} />
+  );
+}
+
 function Card({ project, index, total, progress }: { project: CreatorProject; index: number; total: number; progress: MotionValue<number> }) {
   // each card shrinks a little as the ones after it slide over it, so the pile looks stacked
   const targetScale = 1 - (total - 1 - index) * 0.03;
   const scale = useTransform(progress, [index / total, 1], [1, targetScale]);
   const [top, bottom, tall] = project.pictures;
+  const clip = PROJECT_CLIPS[project.slug];
   return (
     <div className="sticky top-24 h-[85vh] md:top-32">
       <motion.article style={{ scale, top: `${index * 28}px`, transformOrigin: "top center" }} className={`relative border-2 border-[#D7E2EA] bg-[#0C0C0C] p-4 sm:p-6 md:p-8 ${ROUND}`}>
@@ -52,7 +86,7 @@ function Card({ project, index, total, progress }: { project: CreatorProject; in
             </div>
           </div>
           <div className={`relative w-[60%] overflow-hidden ${ROUND}`}>
-            <Image src={tall.src} alt={tall.alt} fill sizes="(min-width: 1024px) 54vw, 60vw" className="object-cover" />
+            {clip ? <ClipSlot clip={clip} /> : <Image src={tall.src} alt={tall.alt} fill sizes="(min-width: 1024px) 54vw, 60vw" className="object-cover" />}
           </div>
         </div>
         {project.credit && <p className="mt-3 px-2 text-[11px] font-light leading-relaxed text-[#D7E2EA]/60 sm:text-xs">{project.credit}</p>}
