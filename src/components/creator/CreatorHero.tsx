@@ -24,7 +24,10 @@ export function CreatorHero({ name, line }: { name: string; line: string }) {
         ))}
       </FadeIn>
 
-      <div className="overflow-hidden">
+      {/* the name is in front of the portrait (layer 15; the portrait is 10, the links and bottom row 20), so his hair
+          never hides "AFNAN" on a big screen (Afnan, 2026-12-18). It takes no clicks: they go through to the portrait,
+          so tapping the hair still changes the haircut. */}
+      <div className="pointer-events-none relative z-[15] overflow-hidden">
         <FadeIn delay={0.15} y={40}>
           {/* its size is set in creator.css */}
           {/* data-portrait-cig: pointing at these letters puts the portrait's cigarette in (lib/creator/living-portrait.ts) */}
