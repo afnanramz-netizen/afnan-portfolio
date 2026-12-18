@@ -500,3 +500,100 @@ html:has(.creator-root) {
 .gsphere__credit { margin: 10px 0 0; color: var(--mute); font-size: 12px; }
 /* touch screens have no pointer to follow: no floating "Overview" / "Close" label there */
 @media (hover: none) { .gsphere__cursor { display: none; } }
+
+/* ---- Contact (CreatorContact.tsx, ContactForm.tsx): headline, a form that emails Afnan, a red telephone ---- */
+.ccontact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(80px, 10vw, 140px) 20px clamp(40px, 6vw, 80px);
+  text-align: center;
+  color: #fff;
+}
+.ccontact__title {
+  margin: 0;
+  font-size: clamp(2.1rem, 4.6vw, 4.4rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+.ccontact__lede {
+  max-width: 34ch;
+  margin: 18px auto 0;
+  color: #f2f2f2;
+  font-size: clamp(1rem, 1.6vw, 1.4rem);
+  font-weight: 400;
+  line-height: 1.35;
+}
+.ccontact__body { width: 100%; max-width: 720px; margin-top: clamp(36px, 5vw, 60px); }
+.ccontact__form { position: relative; display: flex; flex-direction: column; gap: 30px; }
+.ccontact__row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px; }
+@media (max-width: 640px) { .ccontact__row { grid-template-columns: 1fr; gap: 22px; } }
+.ccontact__field { position: relative; text-align: left; }
+.ccontact__field input,
+.ccontact__field textarea {
+  display: block;
+  width: 100%;
+  padding: 24px 8px 9px;
+  border: 0;
+  border-bottom: 2px solid #fff;
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 500;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  transition: border-color 0.25s;
+}
+.ccontact__field input:focus,
+.ccontact__field textarea:focus { border-bottom-color: #b600a8; }
+.ccontact__field label {
+  position: absolute;
+  left: 8px;
+  bottom: 10px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  pointer-events: none;
+  transform-origin: left bottom;
+  transition: transform 0.25s cubic-bezier(.16, 1, .3, 1), opacity 0.25s;
+}
+.ccontact__field textarea + label { bottom: auto; top: 24px; transform-origin: left top; }
+.ccontact__field input:focus + label,
+.ccontact__field input:not(:placeholder-shown) + label { transform: translateY(-24px) scale(0.76); opacity: 0.7; }
+.ccontact__field textarea:focus + label,
+.ccontact__field textarea:not(:placeholder-shown) + label { transform: translateY(-22px) scale(0.76); opacity: 0.7; }
+.ccontact__field[data-bad] input,
+.ccontact__field[data-bad] textarea { border-bottom-color: #ff5a5f; }
+.ccontact__trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.ccontact__status { position: relative; z-index: 3; min-height: 1.4em; margin: -12px 0 0; color: #ffb4b7; font-size: 15px; }
+.ccontact__status a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.ccontact__thanks { margin: 10px 0 0; font-size: clamp(1.1rem, 2vw, 1.5rem); font-weight: 500; }
+/* the telephone, its comic burst behind it, and the button sitting on the handset as in the design */
+.ccontact__stage { position: relative; width: min(100%, 440px); margin: clamp(-78px, -9vw, -44px) auto 0; aspect-ratio: 400 / 430; pointer-events: none; }
+.ccontact__burst { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ccontact__phone { position: absolute; left: 50%; top: 20%; width: 74%; height: auto; translate: -50% 0; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.55)); }
+.ccontact__send {
+  position: absolute;
+  top: 36.5%;
+  left: 50%;
+  translate: -50% -50%;
+  z-index: 2;
+  pointer-events: auto;
+  padding: 11px 22px;
+  border: 3px solid #fff;
+  border-radius: 999px;
+  background: #0c0c0c;
+  color: #fff;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s, scale 0.25s;
+}
+.ccontact__send:hover:not(:disabled) { background: #fff; color: #0c0c0c; scale: 1.04; }
+.ccontact__send:disabled { opacity: 0.7; cursor: progress; }

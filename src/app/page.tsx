@@ -125,7 +125,7 @@ export default function Home() {
             <CreatorAbout story={profile.story.join(" ")} avatar={{ ...profile.heroAvatar }} />
             <CreatorSkills groups={skillCategories.map((category) => ({ title: category.title, skills: category.skills }))} />
             <CreatorProjects projects={projectCards()} />
-            <CreatorContact line={profile.availability} email={contactEmail} links={socialLinks.map((link) => ({ label: link.label, url: link.url }))} />
+            <CreatorContact email={contactEmail} />
           </main>
           <Footer />
         </div>
