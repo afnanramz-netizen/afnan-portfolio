@@ -92,8 +92,11 @@ export function startLivingPortrait() {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
 
     // a handful of skin: nodes near the point follow the hand, fully at the centre
-    let brush = null;
+    // AFNAN: the skin's physics sleeps while nothing is moving it (it is most of the work, on phones above all);
+    // a touch, a shove or a jolt wakes it.
+    let brush = null, asleep = false;
     function takeHold(u, v, radius = .22) {
+      asleep = false;
       const list = [];
       for (let k = 0; k < count; k++) {
         const dx = rest[k * 2] + ux[k] - u, dy = rest[k * 2 + 1] + uy[k] - v, w = Math.exp(-(dx * dx + dy * dy) / (radius * radius));
@@ -142,6 +145,7 @@ export function startLivingPortrait() {
     }
     // a shove from nowhere: sneezes, jolts, a fly landing
     function poke(u, v, dx, dy, radius = .09) {
+      asleep = false;
       for (let k = 0; k < count; k++) {
         const ax = rest[k * 2] - u, ay = rest[k * 2 + 1] - v, w = Math.exp(-(ax * ax + ay * ay) / (radius * radius));
         vx[k] += dx * w; vy[k] += dy * w;
@@ -342,6 +346,8 @@ export function startLivingPortrait() {
     new IntersectionObserver(es => { visible = es[0].isIntersecting; }, {threshold: 0}).observe(canvas);
     new ResizeObserver(() => { const r = Math.min(devicePixelRatio || 1, 2), b = canvas.getBoundingClientRect(); canvas.width = b.width * r; canvas.height = b.height * r; gl.viewport(0, 0, canvas.width, canvas.height); }).observe(canvas);
 
+    const calm = () => { for (let k = 0; k < count; k++) if (Math.abs(ux[k]) > 1e-4 || Math.abs(uy[k]) > 1e-4 || Math.abs(vx[k]) > 1e-3 || Math.abs(vy[k]) > 1e-3) return false; return true; };
+
     // ---- frame ----
     function frame(now) {
       if (!alive) return;
@@ -363,9 +369,9 @@ export function startLivingPortrait() {
       // moving props
       const mk = Math.min(1, (now - moveT) / moveMs), me = mk * mk * (3 - 2 * mk);
       flyPos = [flyFrom[0] + (flyTo[0] - flyFrom[0]) * me + Math.sin(now * .02) * .012 * (1 - (mk >= 1 ? .85 : 0)), flyFrom[1] + (flyTo[1] - flyFrom[1]) * me + Math.cos(now * .027) * .012 * (1 - (mk >= 1 ? .85 : 0))];
-      place(fly, flyPos[0], flyPos[1]);
+      if (act) place(fly, flyPos[0], flyPos[1]);
       const hp = [handFrom[0] + (handTo[0] - handFrom[0]) * me, handFrom[1] + (handTo[1] - handFrom[1]) * me];
-      place(hand, hp[0], hp[1]);
+      if (act || handHeld) place(hand, hp[0], hp[1]);
       if (handGrip === 'on' && !handHeld) { takeHold(hp[0], hp[1], .22); handHeld = true; hand.classList.add('shut'); handGrip = 'pull'; }
       if (handHeld && brush) { brush.px = hp[0] - brush.u; brush.py = hp[1] - brush.v; }
       if (handGrip === 'off' && handHeld) { handHeld = false; brush = null; hand.classList.remove('shut'); handGrip = false; }
@@ -408,6 +414,7 @@ export function startLivingPortrait() {
       leanX += lvX * dt; leanY += lvY * dt;
 
       // skin
+      if (!asleep || brush) {
       simLeft += dt;
       let steps = 0;
       while (simLeft >= H && steps < 9) { step(H); simLeft -= H; steps++; }
@@ -426,6 +433,15 @@ export function startLivingPortrait() {
         dyn[o++] = sh;
       }
       gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, dyn);
+
+      // settled (moves under a tenth of a pixel): put it exactly at rest and stop working on it
+      if (!brush && calm()) {
+        ux.fill(0); uy.fill(0); vx.fill(0); vy.fill(0); sx.fill(0); sy.fill(0);
+        for (let k = 0, o = 0; k < count; k++) { dyn[o++] = 0; dyn[o++] = 0; dyn[o++] = 1; }
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, dyn);
+        asleep = true; simLeft = 0;
+      }
+      }
 
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[faceA] || tex.rest);

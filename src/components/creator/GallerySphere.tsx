@@ -99,7 +99,7 @@ export function GallerySphere({ items, wordmark, left, right }: { items: SphereI
     // ---------- scene ----------
     let W = host.clientWidth, H = host.clientHeight;
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !touch });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, touch ? 1.5 : 2));
     renderer.setSize(W, H);
     renderer.setClearColor(0x000000, 0);
     host.appendChild(renderer.domElement);
@@ -372,6 +372,7 @@ export function GallerySphere({ items, wordmark, left, right }: { items: SphereI
     // ---------- each frame ----------
     const worldTarget = new THREE.Vector3();
     let frame = 0, running = false, last = performance.now();
+    let sidesAt = -1;
     const draw = () => {
       if (!running) return;
       frame = requestAnimationFrame(draw);
@@ -432,7 +433,7 @@ export function GallerySphere({ items, wordmark, left, right }: { items: SphereI
       }
 
       // the side labels step aside while a screen is zoomed (it would run under them)
-      if (phase === "sphere") for (const el of [sideL.current?.parentElement, sideR.current?.parentElement]) if (el) el.style.opacity = String(1 - expand);
+      if (phase === "sphere" && expand !== sidesAt) { sidesAt = expand; for (const el of [sideL.current?.parentElement, sideR.current?.parentElement]) if (el) el.style.opacity = String(1 - expand); }
 
       // apply (every screen faces the viewer: the camera looks straight down the z axis)
       for (const p of planes) {
@@ -453,12 +454,14 @@ export function GallerySphere({ items, wordmark, left, right }: { items: SphereI
           cursorOn = onZoomed;
           cursor.current?.classList.toggle("is-on", onZoomed);
         }
-        if (cursor.current) cursor.current.textContent = overviewOpen ? "Close" : "Overview";
+        const word = overviewOpen ? "Close" : "Overview";
+        if (cursor.current && cursor.current.textContent !== word) cursor.current.textContent = word;
       } else if (!pointer && hovered) { hovered = null; setCaption(null); }
       if (down && phase === "sphere") cvs.style.cursor = "grabbing";
       if (!pointer && cursorOn) { cursorOn = false; cursor.current?.classList.remove("is-on"); }
       cur = { x: cur.x + (curTarget.x - cur.x) * 0.18, y: cur.y + (curTarget.y - cur.y) * 0.18 };
-      if (cursor.current) cursor.current.style.translate = `${cur.x + 14}px ${cur.y + 14}px`;
+      // the label that follows the mouse: phones have none
+      if (cursor.current && !touch && cursorOn) cursor.current.style.translate = `${cur.x + 14}px ${cur.y + 14}px`;
 
       renderer.render(scene, camera);
     };
@@ -514,8 +517,8 @@ export function GallerySphere({ items, wordmark, left, right }: { items: SphereI
       <video
         ref={backdrop}
         className="gsphere__backdrop"
-        src="/video/gallery/background-1600.mp4"
-        poster="/images/gallery/background-poster.jpg"
+        src="/video/gallery/background-lit-1600.mp4"
+        poster="/images/gallery/background-lit-poster.jpg"
         muted
         loop
         playsInline
@@ -523,6 +526,7 @@ export function GallerySphere({ items, wordmark, left, right }: { items: SphereI
         aria-hidden="true"
         tabIndex={-1}
       />
+      <div className="gsphere__fade" aria-hidden="true" />
       <div ref={stage} className="gsphere__stage" />
       <div ref={mark} className="gsphere__mark" aria-hidden="true">{wordmark}</div>
       <div className="gsphere__side gsphere__side--l" aria-hidden="true"><span ref={sideL}>{left}</span></div>

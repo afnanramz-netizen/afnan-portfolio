@@ -27,9 +27,11 @@ function ClipSlot({ clip }: { clip: ProjectClip }) {
     let frame = 0;
     const check = () => {
       frame = 0;
+      // far from the screen: nothing to measure (measuring every card on every scroll is wasted work)
+      if (!near) { if (!v.paused) v.pause(); return; }
       const r = v.getBoundingClientRect();
       const x = r.left + r.width / 2, y = r.top + r.height / 2;
-      const seen = near && y > 0 && y < innerHeight && x > 0 && x < innerWidth && v.contains(document.elementFromPoint(x, y));
+      const seen = y > 0 && y < innerHeight && x > 0 && x < innerWidth && v.contains(document.elementFromPoint(x, y));
       if (seen && v.paused) v.play().catch(() => {});
       else if (!seen && !v.paused) v.pause();
     };

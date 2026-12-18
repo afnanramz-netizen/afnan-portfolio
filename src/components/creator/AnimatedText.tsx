@@ -1,25 +1,15 @@
 "use client";
 
-import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
-import { useRef } from "react";
-
-/** One letter: a see-through copy keeps its place, and a second copy on top brightens as the page scrolls. */
-function Letter({ char, progress, from, to }: { char: string; progress: MotionValue<number>; from: number; to: number }) {
-  const opacity = useTransform(progress, [from, to], [0.2, 1]);
-  return (
-    <span className="relative inline-block">
-      <span className="invisible">{char}</span>
-      <motion.span aria-hidden="true" className="absolute left-0 top-0" style={{ opacity }}>
-        {char}
-      </motion.span>
-    </span>
-  );
-}
+import { useScroll } from "motion/react";
+import { useEffect, useRef } from "react";
 
 /**
  * AnimatedText: paragraphs whose letters brighten one after another, from 20% to full, as they are scrolled through
  * (one sweep from the top of the first reaching 80% of the window's height to the bottom of the last reaching 20%).
  * Screen readers get the plain sentences.
+ *
+ * One element per letter, and only the letters whose brightness changes are touched: with hundreds of letters, giving
+ * each its own scroll-linked animation made scrolling heavy on phones.
  */
 export function AnimatedText({ paragraphs, className, style }: { paragraphs: string[]; className?: string; style?: React.CSSProperties }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -31,6 +21,23 @@ export function AnimatedText({ paragraphs, className, style }: { paragraphs: str
     const words = text.split(" ");
     return { text, pieces: words.map((word, w) => ({ word, start: first + words.slice(0, w).reduce((sum, earlier) => sum + earlier.length + 1, 0) })) };
   });
+
+  useEffect(() => {
+    const letters = Array.from(ref.current?.querySelectorAll<HTMLElement>("[data-at]") ?? [], (el) => ({ el, at: Number(el.dataset.at), shown: 0.2 }));
+    const paint = (progress: number) => {
+      const front = progress * total;
+      for (const letter of letters) {
+        const opacity = 0.2 + 0.8 * Math.min(1, Math.max(0, front - letter.at));
+        if (opacity !== letter.shown) {
+          letter.shown = opacity;
+          letter.el.style.opacity = String(opacity);
+        }
+      }
+    };
+    paint(scrollYProgress.get());
+    return scrollYProgress.on("change", paint);
+  }, [paragraphs, scrollYProgress, total]);
+
   return (
     <div ref={ref} className={`flex flex-col gap-5 ${className ?? ""}`} style={style}>
       {blocks.map(({ text, pieces }, p) => (
@@ -39,7 +46,9 @@ export function AnimatedText({ paragraphs, className, style }: { paragraphs: str
             <span key={w} aria-hidden="true">
               <span className="inline-block whitespace-nowrap">
                 {[...word].map((char, c) => (
-                  <Letter key={c} char={char} progress={scrollYProgress} from={(start + c) / total} to={(start + c + 1) / total} />
+                  <span key={c} data-at={start + c} className="inline-block" style={{ opacity: 0.2 }}>
+                    {char}
+                  </span>
                 ))}
               </span>
               {w < pieces.length - 1 ? " " : ""}

@@ -358,19 +358,22 @@ html:has(.creator-root) {
   color: var(--ink);
   font-family: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
 }
-/* the background video: its black is added as light onto the page's own black (so it never shows as a box), and it
-   fades out at the top and bottom of the section; dimmed so the screens stay the brightest thing */
+/* the background video. Its look (dimmed, its black matching the page's) is baked into the file, so the browser only
+   has to show it: blending and masking a moving video made scrolling stutter on phones. A still shade over it fades
+   the top and bottom of the section into the page. */
 .gsphere__backdrop {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.7;
-  mix-blend-mode: screen;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 84%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0, #000 16%, #000 84%, transparent 100%);
+}
+.gsphere__fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #0c0c0c 0, rgba(12, 12, 12, 0) 16%, rgba(12, 12, 12, 0) 84%, #0c0c0c 100%);
 }
 .gsphere__stage { position: absolute; inset: 0; }
 .gsphere__stage canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
