@@ -1,6 +1,8 @@
+import { CopyEmail } from "@/components/motion/CopyEmail";
 import { Button } from "@/components/ui/Button";
 import { ScrollLink } from "@/components/ui/ScrollLink";
-import { socialLinks } from "@/data/social-links";
+import { contactEmail, socialLinks } from "@/data/social-links";
+import { newsreader } from "@/lib/creator/gallery-fonts";
 import { NAV_LINKS, SECTION_IDS } from "@/lib/constants";
 import styles from "./FooterLinks.module.css";
 
@@ -12,12 +14,26 @@ const HINTS: Record<string, string> = {
 };
 
 /**
- * The footer's links: a card for each profile in src/data/social-links.ts (add one there and it appears here), then
+ * The footer's links: the work email as a signature line, a card for each profile in src/data/social-links.ts (add one there and it appears here), then
  * the sections of the page and "Back to top".
  */
 export function FooterLinks() {
   return (
     <div className="relative mx-auto mt-10 max-w-[1500px] md:mt-14">
+      {contactEmail && (
+        <div className={styles.signature}>
+          <p className={styles.eyebrow}>Write to me</p>
+          <div className={styles.signatureLine}>
+            {/* the id is what CopyEmail selects if the browser won't let it copy */}
+            <a id="contact-email" href={`mailto:${contactEmail}`} className={`${styles.address} ${newsreader.className}`}>
+              {contactEmail.split("@")[0]}
+              <span className={styles.at}>@</span>
+              {contactEmail.split("@")[1]}
+            </a>
+            <CopyEmail email={contactEmail} />
+          </div>
+        </div>
+      )}
       {socialLinks.length > 0 && (
         <>
           <p className={styles.eyebrow}>Work with me</p>

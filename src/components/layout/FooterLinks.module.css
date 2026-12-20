@@ -1,4 +1,4 @@
-/* The footer's links: three profile cards with a champagne-gold glow, then the page's sections underneath.
+/* The footer's links: the work email as a signature, three profile cards with a champagne-gold glow, then the sections.
    The same gold as the top menu and the footer's name, on the home page and the project pages alike. */
 .eyebrow {
   margin: 0 0 18px;
@@ -124,3 +124,45 @@
   .card:hover, .card:focus-visible { transform: none; }
   .card::before { display: none; }
 }
+
+/* the work email, written large in an italic serif, between two hairlines */
+.signature {
+  margin-bottom: 40px;
+  padding: 28px 0 30px;
+  border-top: 1px solid rgba(244, 207, 152, 0.18);
+  border-bottom: 1px solid rgba(244, 207, 152, 0.18);
+  text-align: center;
+}
+.signature .eyebrow { margin-bottom: 12px; }
+.signatureLine { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 30px; }
+.address {
+  position: relative;
+  max-width: 100%;
+  padding: 0 0.08em 0.08em;
+  background: linear-gradient(180deg, #ffffff 8%, #f6e3c6 52%, #d9b27f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: clamp(1.7rem, 5.2vw, 4rem);
+  font-style: italic;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.address::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(244, 207, 152, 0), #f4cf98, rgba(244, 207, 152, 0));
+  transform: scaleX(0.28);
+  transition: transform 0.6s cubic-bezier(.16, 1, .3, 1);
+}
+.address:hover::after,
+.address:focus-visible::after { transform: scaleX(1); }
+.at { padding: 0 0.04em; font-weight: 400; }
+@media (prefers-reduced-motion: reduce) { .address::after { transition: none; } }
