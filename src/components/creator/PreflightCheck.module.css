@@ -1,0 +1,107 @@
+/* The Pre-flight check: choices on the left, a charcoal boarding pass on the right. */
+/* Afnan's "Charcoal Study" palette, used by the choices and the boarding pass alike */
+.section {
+  --graphite: #1a1a1a;
+  --charcoal: #2e2e2e;
+  --mid: #484848;
+  --warm-gray: #787878;
+  --ash: #a8a8a8;
+  --silver: #d0d0d0;
+  padding: clamp(70px, 9vw, 130px) 20px clamp(30px, 4vw, 50px);
+  color: #e6edf2;
+}
+.head { text-align: center; }
+.title { margin: 0; font-size: clamp(2.6rem, 8.6vw, 124px); font-weight: 900; line-height: 1; letter-spacing: -0.02em; text-transform: uppercase; }
+.lede { max-width: 40ch; margin: 18px auto 0; color: #c9d3da; font-size: clamp(1rem, 1.5vw, 1.3rem); font-weight: 300; line-height: 1.4; }
+.board { display: grid; gap: 34px; max-width: 1150px; margin: clamp(40px, 5vw, 68px) auto 0; }
+@media (min-width: 920px) { .board { grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); align-items: start; gap: 48px; } }
+
+.step { min-width: 0; margin: 0 0 30px; padding: 0; border: 0; }
+.legend { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; padding: 0; font-size: 1.02rem; font-weight: 600; letter-spacing: 0.02em; }
+.num { color: var(--ash); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.2em; }
+.options { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.classes { display: grid; gap: 10px; }
+@media (min-width: 560px) { .classes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.option { position: relative; display: block; cursor: pointer; }
+.option input { position: absolute; opacity: 0; pointer-events: none; }
+.box { display: flex; height: 100%; flex-direction: column; gap: 3px; padding: 14px 16px; border: 1px solid var(--charcoal); border-radius: 16px; background: var(--graphite); transition: border-color 0.25s, background 0.25s, box-shadow 0.35s; }
+.option:hover .box { border-color: var(--warm-gray); }
+.option input:checked + .box { border-color: var(--silver); background: var(--charcoal); box-shadow: 0 12px 28px -18px #000, inset 0 0 0 1px rgba(208, 208, 208, 0.18); }
+.option input:focus-visible + .box { outline: 2px solid #d7e2ea; outline-offset: 3px; }
+.name { font-size: 1rem; font-weight: 600; }
+.hint { color: var(--ash); font-size: 0.8rem; font-weight: 300; line-height: 1.35; }
+.cabin { color: var(--ash); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; }
+.price { margin-top: 4px; font-size: 1.05rem; font-weight: 700; }
+.note { margin: 0; padding: 16px; border: 1px dashed var(--mid); border-radius: 16px; color: var(--silver); font-size: 0.92rem; font-weight: 300; line-height: 1.45; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip .box { flex-direction: row; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; font-size: 0.86rem; }
+.tick { display: inline-block; width: 8px; height: 8px; border: 1px solid var(--ash); border-radius: 50%; }
+.chip input:checked + .box .tick { border-color: var(--silver); background: var(--silver); }
+
+/* the boarding pass, in Afnan's "Charcoal Study" palette with his pick of backgrounds, black marble (2026-12-21).
+   The marble is a ready-made picture (not a live filter), so it costs nothing while scrolling. */
+.pass {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #5a5a5a;
+  border-radius: 26px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(130% 75% at 88% -4%, rgba(208, 208, 208, 0.22), rgba(208, 208, 208, 0) 56%),
+    radial-gradient(90% 60% at -10% 104%, rgba(168, 168, 168, 0.14), rgba(168, 168, 168, 0) 60%),
+    linear-gradient(rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.34)),
+    url("/images/estimator/marble.webp") center / cover no-repeat,
+    #222222;
+  color: var(--silver);
+  box-shadow: 0 34px 70px -36px #000, inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 6px rgba(208, 208, 208, 0.035);
+}
+/* the words sit above; a soft band of light crosses the card now and then, like foil catching it */
+.stub, .route, .tear, .body { z-index: 1; }
+.stub, .route { position: relative; }
+.pass::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 46%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.075) 50%, rgba(255, 255, 255, 0));
+  transform: translateX(-160%) skewX(-18deg);
+  animation: sheen 7.5s cubic-bezier(.4, 0, .2, 1) 1.2s infinite;
+  pointer-events: none;
+}
+@keyframes sheen { 0% { transform: translateX(-160%) skewX(-18deg); } 34%, 100% { transform: translateX(330%) skewX(-18deg); } }
+@media (min-width: 920px) { .pass { position: sticky; top: 24px; } }
+.stub { display: flex; justify-content: space-between; gap: 12px; padding: 18px 26px 0; color: var(--ash); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; }
+.route { display: flex; align-items: center; gap: 14px; padding: 14px 26px 22px; }
+.place { display: flex; flex-direction: column; gap: 2px; }
+.place small { color: var(--ash); font-size: 0.64rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; }
+.place strong { font-size: clamp(1.15rem, 2.2vw, 1.6rem); font-weight: 800; line-height: 1.1; text-transform: uppercase; }
+.place:last-child { text-align: right; }
+.line { position: relative; flex: 1; min-width: 40px; border-top: 2px dashed var(--warm-gray); }
+.plane { position: absolute; top: -11px; left: calc(50% - 10px); width: 20px; height: 20px; animation: fly 0.7s cubic-bezier(.16, 1, .3, 1); }
+@keyframes fly { from { translate: -34px 0; opacity: 0; } }
+.tear { position: relative; border-top: 2px dashed var(--mid); }
+.tear::before, .tear::after { content: ""; position: absolute; top: -13px; width: 24px; height: 24px; border: 1px solid var(--mid); border-radius: 50%; background: #0c0c0c; }
+.tear::before { left: -13px; }
+.tear::after { right: -13px; }
+.body { padding: 22px 26px 24px; animation: settle 0.45s cubic-bezier(.16, 1, .3, 1); }
+@keyframes settle { from { opacity: 0.2; translate: 0 8px; } }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; margin: 0; }
+.facts dt { color: var(--ash); font-size: 0.62rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; }
+.facts dd { margin: 3px 0 0; font-size: 1.02rem; font-weight: 700; }
+.facts dd.big { font-size: clamp(2.1rem, 4vw, 2.9rem); font-weight: 900; line-height: 1.05; }
+.facts dd.big span { display: block; color: var(--ash); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.includes { margin: 18px 0 0; padding: 14px 0 0; border-top: 1px solid var(--mid); list-style: none; }
+.includes li { position: relative; padding: 4px 0 4px 20px; font-size: 0.9rem; font-weight: 400; line-height: 1.35; }
+.includes li::before { content: "✓"; position: absolute; left: 0; color: var(--ash); font-weight: 800; }
+.book { display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px; margin-top: 20px; padding: 15px 20px; border: 0; border-radius: 999px; background: var(--silver); color: var(--graphite); font: inherit; font-size: 0.95rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: transform 0.35s cubic-bezier(.16, 1, .3, 1), background 0.25s; }
+.book:hover { background: #ececec; transform: translateY(-2px); }
+.book:focus-visible { outline: 2px solid var(--silver) !important; outline-offset: 3px !important; }
+.small { margin: 12px 0 0; color: var(--ash); text-align: center; font-size: 0.74rem; line-height: 1.4; }
+
+@media (prefers-reduced-motion: reduce) {
+  .plane, .body { animation: none; }
+  .pass::after { display: none; }
+  .book { transition: none; }
+  .book:hover { transform: none; }
+}

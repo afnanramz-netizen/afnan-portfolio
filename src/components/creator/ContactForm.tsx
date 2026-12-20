@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { PLAN_EVENT, PLAN_HEADING, PLAN_PROMPT } from "@/data/estimator";
 
 type Status =
   | { kind: "idle" }
@@ -47,6 +48,28 @@ export function ContactForm({ email }: { email: string }) {
   useEffect(() => { started.current = Date.now(); }, []);
 
   const grow = (el: HTMLTextAreaElement) => { el.style.height = "auto"; el.style.height = `${el.scrollHeight}px`; };
+
+  // "Book this flight" (PreflightCheck.tsx): write the chosen plan into the message, keeping what was already typed
+  const [plan, setPlan] = useState<{ text: string; n: number } | null>(null);
+  const applied = useRef(0);
+  useEffect(() => {
+    const take = (event: Event) => {
+      const text = (event as CustomEvent<string>).detail;
+      setStatus((now) => (now.kind === "sending" ? now : { kind: "idle" })); // after "Thanks", show the fields again
+      setPlan((before) => ({ text, n: (before?.n ?? 0) + 1 }));
+    };
+    window.addEventListener(PLAN_EVENT, take);
+    return () => window.removeEventListener(PLAN_EVENT, take);
+  }, []);
+  useEffect(() => {
+    const box = form.current?.querySelector<HTMLTextAreaElement>("#cf-message");
+    if (!plan || !box || applied.current === plan.n) return;
+    applied.current = plan.n;
+    // an earlier plan is replaced, not stacked: only what was typed about the project is carried over
+    const typed = box.value.startsWith(PLAN_HEADING) ? (box.value.split(PLAN_PROMPT)[1] ?? "") : box.value;
+    box.value = plan.text + typed;
+    grow(box);
+  }, [plan, status.kind]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

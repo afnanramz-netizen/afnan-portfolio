@@ -6,6 +6,7 @@ import { IntroCurtain } from "@/components/creator/IntroCurtain";
 import { CreatorMotion } from "@/components/creator/CreatorMotion";
 import { CreatorProjects, type CreatorProject } from "@/components/creator/CreatorProjects";
 import { CreatorSkills } from "@/components/creator/CreatorSkills";
+import { PreflightCheck } from "@/components/creator/PreflightCheck";
 import "@/components/creator/creator.css";
 import { Footer } from "@/components/layout/Footer";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -125,6 +126,7 @@ export default function Home() {
             <CreatorAbout story={profile.story} avatar={{ src: "/images/portrait/rest-1024.webp", width: 1024, height: 1024, alt: "Stylized 3D cartoon portrait of Afnan: dark curly hair and a calm smile" }} />
             <CreatorSkills groups={skillCategories.map((category) => ({ title: category.title, skills: category.skills }))} />
             <CreatorProjects projects={projectCards()} />
+            <PreflightCheck />
             <CreatorContact email={contactEmail} />
           </main>
           <Footer />
