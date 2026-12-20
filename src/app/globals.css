@@ -1070,6 +1070,82 @@ html.has-custom-cursor * {
   transform: scale(2.8);
 }
 
+/* Three projects have their own cursor (src/lib/project-cursors.ts). On the case study the dot, the ring and its
+   words give way to the picture, its tip on the pointer; it grows and glows over anything clickable. */
+.cursor-layer[data-skin] .cursor-ring {
+  display: none;
+}
+.cursor-layer[data-skin] .cursor-dot {
+  width: 0;
+  height: 0;
+  margin: 0;
+  background: none;
+  opacity: 1;
+  scale: 1;
+}
+.cursor-layer[data-skin] .cursor-dot::after {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--tip-x));
+  top: calc(-1 * var(--tip-y));
+  width: 44px;
+  height: 44px;
+  background: var(--picture) center / contain no-repeat;
+  filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.35));
+  transform-origin: var(--tip-x) var(--tip-y);
+  transition:
+    scale 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.25s ease;
+}
+.cursor-layer[data-skin]:not([data-kind="default"]) .cursor-dot::after {
+  scale: 1.18;
+  filter: drop-shadow(0 0 3px var(--glow)) drop-shadow(0 0 8px var(--glow));
+}
+.cursor-layer[data-skin][data-pressed="true"] .cursor-dot::after {
+  scale: 0.9;
+}
+.cursor-layer[data-skin="aircraft"] {
+  --picture: url("/images/cursor/aircraft.webp");
+  --tip-x: 3px;
+  --tip-y: 3px;
+  --glow: var(--copper);
+}
+.cursor-layer[data-skin="car"] {
+  --picture: url("/images/cursor/car.webp");
+  --tip-x: 8px;
+  --tip-y: 5px;
+  --glow: #ff4242;
+}
+.cursor-layer[data-skin="cable"] {
+  --picture: url("/images/cursor/cable.webp");
+  --tip-x: 3px;
+  --tip-y: 4px;
+  --glow: #50deff;
+}
+
+/* The home page keeps the browser's own cursor; over those projects' "Case study" and "Live project" buttons it is
+   the same picture. */
+[data-cursor-picture="aircraft"] a {
+  cursor: url("/images/cursor/aircraft-32.png") 3 2, pointer;
+}
+[data-cursor-picture="car"] a {
+  cursor: url("/images/cursor/car-32.png") 7 3, pointer;
+}
+[data-cursor-picture="cable"] a {
+  cursor: url("/images/cursor/cable-32.png") 4 4, pointer;
+}
+@supports (cursor: image-set(url("a.png") 2x) 0 0, pointer) {
+  [data-cursor-picture="aircraft"] a {
+    cursor: image-set(url("/images/cursor/aircraft-32.png") 1x, url("/images/cursor/aircraft-32@2x.png") 2x) 3 2, pointer;
+  }
+  [data-cursor-picture="car"] a {
+    cursor: image-set(url("/images/cursor/car-32.png") 1x, url("/images/cursor/car-32@2x.png") 2x) 7 3, pointer;
+  }
+  [data-cursor-picture="cable"] a {
+    cursor: image-set(url("/images/cursor/cable-32.png") 1x, url("/images/cursor/cable-32@2x.png") 2x) 4 4, pointer;
+  }
+}
+
 /* ---- 6h. The 3D hall behind the home page -------------------------------- */
 /* The hall (src/components/backdrops/HallBackdrop.tsx) marks <html> with data-hall="on" while it is showing:
    that is, once it has drawn and the engine landing is off the screen. It brings its own Garnet light, so

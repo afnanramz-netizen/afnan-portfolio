@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react";
 import { FadeIn } from "@/components/creator/FadeIn";
 import { LiveProjectButton } from "@/components/creator/LiveProjectButton";
 import { PROJECT_CLIPS, type ProjectClip } from "@/lib/creator/project-clips";
+import { PROJECT_CURSORS } from "@/lib/project-cursors";
 
 type Picture = { src: string; alt: string };
 /** One project as a card shows it. Everything comes from the site's own project data. */
@@ -72,7 +73,7 @@ function Card({ project, index, total, progress }: { project: CreatorProject; in
               </h3>
             </div>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-3" data-cursor-picture={PROJECT_CURSORS[project.slug]}>
             <LiveProjectButton href={project.caseStudy} label={`Case study: ${project.title}`}>
               Case Study
             </LiveProjectButton>

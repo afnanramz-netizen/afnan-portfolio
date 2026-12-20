@@ -1,7 +1,9 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useCursorPreference } from "@/lib/cursor-preference";
+import { PROJECT_CURSORS } from "@/lib/project-cursors";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { subscribePointer } from "@/lib/pointer";
@@ -17,6 +19,9 @@ const INTERACTIVE = "a[href], button, [role='button'], [role='switch'], summary,
  * (VIEW PROJECT, OPEN, DRAG ...) taken from the element's `data-cursor` and
  * `data-cursor-label` attributes.
  *
+ * On the case studies of the projects in lib/project-cursors.ts all of that gives way to the project's own picture
+ * (data-skin, styled in globals.css).
+ *
  * It exists only for a mouse or trackpad. On touch screens, with "reduce
  * motion" on, or when the visitor turns it off in the footer, the normal
  * cursor stays. It gives the real cursor back whenever a full-screen dialog
@@ -30,6 +35,7 @@ export function CustomCursor() {
   const reducedMotion = useReducedMotion();
   const highContrast = useMediaQuery("(forced-colors: active)");
   const [preferred] = useCursorPreference();
+  const skin = PROJECT_CURSORS[usePathname().replace(/^\/projects\//, "")];
   const enabled = fine && !reducedMotion && !highContrast && preferred;
 
   const layerRef = useRef<HTMLDivElement>(null);
@@ -76,7 +82,8 @@ export function CustomCursor() {
       }
       targetX = pointer.x;
       targetY = pointer.y;
-      dot.style.transform = `translate3d(${pointer.x}px, ${pointer.y}px, 0)`;
+      // `translate`, not `transform`: the dot's `scale` (over links) would otherwise scale its position too
+      dot.style.translate = `${pointer.x}px ${pointer.y}px`;
       if (!seen) {
         seen = true;
         ringX = targetX;
@@ -131,7 +138,7 @@ export function CustomCursor() {
   if (!enabled) return null;
 
   return (
-    <div ref={layerRef} aria-hidden="true" data-kind="default" data-visible="false" className="cursor-layer">
+    <div ref={layerRef} aria-hidden="true" data-kind="default" data-visible="false" data-skin={skin} className="cursor-layer">
       <div ref={ringRef} className="cursor-ring">
         <span ref={labelRef} className="cursor-label" />
       </div>
