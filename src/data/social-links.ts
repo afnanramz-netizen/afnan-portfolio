@@ -12,7 +12,9 @@ import type { SocialLink } from "@/types";
 /** The address visitors write to (used by the Contact Me button and the line under it). */
 export const contactEmail = "work@afnanramz.com";
 
-/** One entry per profile. Shown in the Contact section and the footer. */
+/** One entry per profile. Each gets a card in the footer. */
 export const socialLinks: SocialLink[] = [
   { platform: "github", label: "GitHub", url: "https://github.com/afnanramz-netizen" },
+  { platform: "other", label: "Upwork", url: "https://www.upwork.com/freelancers/~01a565d400f7bd9f96" },
+  { platform: "other", label: "Fiverr", url: "https://www.fiverr.com/afnan_359" },
 ];
