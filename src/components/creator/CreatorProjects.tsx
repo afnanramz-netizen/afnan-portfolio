@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useEffect, useRef } from "react";
 import { FadeIn } from "@/components/creator/FadeIn";
@@ -91,7 +92,14 @@ function Card({ project, index, total, progress }: { project: CreatorProject; in
             {clip ? <ClipSlot clip={clip} /> : <Image src={tall.src} alt={tall.alt} fill sizes="(min-width: 1024px) 54vw, 60vw" className="object-cover" />}
           </div>
         </div>
-        {project.credit && <p className="mt-3 px-2 text-[11px] font-light leading-relaxed text-[#D7E2EA]/60 sm:text-xs">{project.credit}</p>}
+        {project.credit && (
+          <p className="mt-3 px-2 text-[11px] font-light leading-relaxed text-[#D7E2EA]/60 sm:text-xs">
+            {project.credit}{" "}
+            <Link href={`${project.caseStudy}#credits`} className="underline underline-offset-2 hover:text-[#D7E2EA]">
+              Image &amp; Asset Credits
+            </Link>
+          </p>
+        )}
       </motion.article>
     </div>
   );

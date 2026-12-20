@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { FadeIn } from "@/components/animations/FadeIn";
 import { CaseHero } from "@/components/case-study/CaseHero";
+import { AssetCredits, CREDITS_SECTION, CreditsLink } from "@/components/case-study/AssetCredits";
 import { CaseIndex } from "@/components/case-study/CaseIndex";
 import { CaseSection, GlassPanel } from "@/components/case-study/CaseSection";
 import { Gallery, type GalleryShot } from "@/components/case-study/Gallery";
@@ -34,6 +35,7 @@ const SECTIONS = [
  * film itself and what was learned. It never uses the software template.
  */
 export function FilmCaseStudyView({ project, study }: { project: Project; study: FilmCaseStudy }) {
+  const sections = project.credits?.length ? [...SECTIONS, CREDITS_SECTION] : SECTIONS;
   const screens: GalleryShot[] = study.interfaces.map((item) => ({
     image: item.image,
     caption: `${item.title}. ${item.text}`,
@@ -41,9 +43,9 @@ export function FilmCaseStudyView({ project, study }: { project: Project; study:
 
   return (
     <>
-      <CaseIndex items={SECTIONS} />
+      <CaseIndex items={sections} />
       <CaseHero project={project} study={study} position={getPosition(project.slug)} jumpTo={{ id: "film", label: "Jump to the film" }} />
-      <SectionJump items={SECTIONS} />
+      <SectionJump items={sections} />
 
       <div className="px-5 sm:px-8 md:px-12 lg:px-16">
         <div className="mx-auto max-w-[1500px]">
@@ -238,20 +240,7 @@ export function FilmCaseStudyView({ project, study }: { project: Project; study:
 
             <CaseSection id="film" number="09" label="Final video" title="Watch the film">
               <FilmPlayer video={study.video} name={project.title} />
-              {project.credits && project.credits.length > 0 && (
-                <ul className="mt-12 space-y-1 text-[12px] leading-relaxed text-muted" aria-label="Credits">
-                  {project.credits.map((credit) => (
-                    <li key={credit.work}>
-                      {credit.kind ?? "3D model"} “{credit.work}” by {credit.author} ({credit.license}
-                      {credit.modified ? ", modified" : ""}),{" "}
-                      <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-secondary">
-                        source
-                      </a>
-                      . Deep-space imagery otherwise from NASA and ESA.
-                    </li>
-                  ))}
-                </ul>
-              )}
+              {project.credits && project.credits.length > 0 && <CreditsLink className="mt-8 text-[13px] leading-relaxed text-muted" />}
             </CaseSection>
 
             <CaseSection id="challenges" number="10" label="Challenges and solutions" title="What went wrong, and what was done">
@@ -274,6 +263,8 @@ export function FilmCaseStudyView({ project, study }: { project: Project; study:
                 ))}
               </ul>
             </CaseSection>
+
+            <AssetCredits number="12" project={project.title} credits={project.credits ?? []} note="Deep-space imagery otherwise from NASA and ESA." />
 
             <NextProject current={project.slug} />
           </div>

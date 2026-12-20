@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import type { ProjectCredit } from "@/types";
 
@@ -28,13 +29,24 @@ export function PhotoCredit({ credits, className }: { credits?: ProjectCredit[];
   );
 }
 
-/** A one-line form for small tiles that are links themselves, where full credits would not fit. */
-export function PhotoCreditLine({ credits, className }: { credits?: ProjectCredit[]; className?: string }) {
+/** A one-line form for small tiles that are links themselves, with a link to the full credits where there is room for one. */
+export function PhotoCreditLine({ credits, href, className }: { credits?: ProjectCredit[]; href?: string; className?: string }) {
   if (!credits || credits.length === 0) return null;
+  const kinds = [...new Set(credits.map((credit) => (credit.kind === "Photograph" ? "Photos" : (credit.kind ?? "3D model"))))].join(" and ");
   return (
     <p className={cn("text-[12px] leading-relaxed text-muted", className)}>
-      Photos, CC BY: {credits.map((credit) => credit.author.split(" / ")[0]).join(", ")}. Titles and sources in the case
-      study and the footer.
+      {kinds}, CC BY: {[...new Set(credits.map((credit) => credit.author.split(" / ")[0]))].join(", ")}. Titles, licences and sources{" "}
+      {href ? (
+        <>
+          under{" "}
+          <Link href={href} className={LINK}>
+            Image &amp; Asset Credits
+          </Link>
+        </>
+      ) : (
+        "in the case study"
+      )}
+      .
     </p>
   );
 }

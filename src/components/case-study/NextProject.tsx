@@ -66,7 +66,8 @@ export function NextProject({ current }: { current: string }) {
           </div>
         </ViewTransition>
       </Link>
-      <PhotoCreditLine credits={cover?.credits} className="mt-3" />
+      {/* a project credited as a whole (3D models, textures) has no credits on the picture itself */}
+      <PhotoCreditLine credits={cover?.credits ?? next.credits} href={`${projectPath(next.slug)}#credits`} className="mt-3" />
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-6">
         <Link

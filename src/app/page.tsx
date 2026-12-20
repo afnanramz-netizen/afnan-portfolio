@@ -17,18 +17,24 @@ import { contactEmail, socialLinks } from "@/data/social-links";
 import { SITE } from "@/lib/constants";
 import { projectPath } from "@/lib/projects";
 import { absoluteUrl, PERSON_ID, WEBSITE_ID } from "@/lib/seo";
-import type { ImageAsset } from "@/types";
+import type { ImageAsset, ProjectCredit } from "@/types";
 
 /**
  * The home page, in the "3D Creator" design: hero with the living portrait, two rows of project pictures that slide
  * with the scroll, About, Skills, the stacked project cards, and Contact. All words and pictures about Afnan and the
- * projects come from src/data/. The footer is the site's existing one: it carries the credits that picture licences require.
+ * projects come from src/data/. The footer is the site's existing one; picture credits are in each case study.
  */
 const STATUS: Record<string, string> = { live: "Live", "in-development": "In development", concept: "Concept" };
 const names = (picture: ImageAsset) => [...new Set((picture.credits ?? []).map((credit) => credit.author.split(" / ")[0]))].join(", ");
 const photoCredit = (pictures: ImageAsset[]) => {
   const authors = [...new Set(pictures.flatMap((picture) => (picture.credits ?? []).map((credit) => credit.author.split(" / ")[0])))];
-  return authors.length ? `Photos, CC BY: ${authors.join(", ")}. Titles and sources in the case study and the footer.` : null;
+  return authors.length ? `Photos, CC BY: ${authors.join(", ")}. Titles, licences and sources:` : null;
+};
+
+const projectCredit = (credits: ProjectCredit[]) => {
+  const kinds = [...new Set(credits.map((credit) => credit.kind ?? "3D model"))].join(" and ");
+  const authors = [...new Set(credits.map((credit) => credit.author.split(" / ")[0]))].join(", ");
+  return `${kinds}, CC BY: ${authors}`;
 };
 
 /**
@@ -42,6 +48,8 @@ function sphereItems(): SphereItem[] {
       (picture): picture is ImageAsset => Boolean(picture) && (picture as ImageAsset).width > (picture as ImageAsset).height,
     );
     const unique = pictures.filter((picture, i) => pictures.findIndex((other) => other.src === picture.src) === i);
+    // credited as a whole (3D models, textures): no picture of it carries its own credit, so every one shows the makers
+    const whole = !unique.some((picture) => picture.credits?.length) && project.credits?.length ? projectCredit(project.credits) : null;
     const status = project.status ? STATUS[project.status] : null;
     return unique.map((picture) => ({
       src: picture.src,
@@ -55,7 +63,7 @@ function sphereItems(): SphereItem[] {
       tags: project.technologies.slice(0, 3),
       href: projectPath(project.slug),
       live: project.links?.live ?? null,
-      credit: names(picture) ? `Photo, CC BY: ${names(picture)}` : null,
+      credit: names(picture) ? `Photo, CC BY: ${names(picture)}` : whole,
     }));
   });
   const all: SphereItem[] = [];
@@ -71,8 +79,6 @@ function projectCards(): CreatorProject[] {
     const left = wide.filter((picture) => picture.src !== cover?.src).slice(0, 2);
     while (left.length < 2 && cover) left.push(cover);
     const pictures = [left[0], left[1], cover] as [ImageAsset, ImageAsset, ImageAsset];
-    const kinds = [...new Set((project.credits ?? []).map((credit) => credit.kind ?? "3D model"))].join(" and ");
-    const authors = [...new Set((project.credits ?? []).map((credit) => credit.author.split(" / ")[0]))].join(", ");
     return {
       slug: project.slug,
       title: project.title,
@@ -81,7 +87,7 @@ function projectCards(): CreatorProject[] {
       caseStudy: projectPath(project.slug),
       live: project.links?.live ?? null,
       pictures: pictures.map((picture) => ({ src: picture.src, alt: picture.alt })) as CreatorProject["pictures"],
-      credit: photoCredit(pictures) ?? (authors ? `${kinds}, CC BY: ${authors}. Titles and sources in the case study and the footer.` : null),
+      credit: photoCredit(pictures) ?? (project.credits?.length ? `${projectCredit(project.credits)}. Titles, licences and sources:` : null),
     };
   });
 }

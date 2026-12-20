@@ -1,5 +1,6 @@
 import { FadeIn } from "@/components/animations/FadeIn";
 import { CaseHero } from "@/components/case-study/CaseHero";
+import { AssetCredits, CREDITS_SECTION } from "@/components/case-study/AssetCredits";
 import { CaseIndex } from "@/components/case-study/CaseIndex";
 import { CaseSection, GlassPanel } from "@/components/case-study/CaseSection";
 import { Gallery, GalleryPlaceholder, type GalleryShot } from "@/components/case-study/Gallery";
@@ -42,6 +43,7 @@ export function SoftwareCaseStudyView({ project, study }: { project: Project; st
   ];
   // The project's own credits, then those for pictures that only this page shows.
   const credits = [...(project.credits ?? []), ...(project.caseStudyCredits ?? [])];
+  const sections = credits.length > 0 ? [...SECTIONS, CREDITS_SECTION] : SECTIONS;
   // A project with one real picture shows it once, large, under Features, and says plainly under Screens why there are no more.
   const onePicture = shots.length === 1;
   // Labels are only shown when features really differ in how real they are.
@@ -49,9 +51,9 @@ export function SoftwareCaseStudyView({ project, study }: { project: Project; st
 
   return (
     <>
-      <CaseIndex items={SECTIONS} />
+      <CaseIndex items={sections} />
       <CaseHero project={project} study={study} position={getPosition(project.slug)} jumpTo={{ id: "features", label: "Jump to the features" }} />
-      <SectionJump items={SECTIONS} />
+      <SectionJump items={sections} />
 
       <div className="px-5 sm:px-8 md:px-12 lg:px-16">
         <div className="mx-auto max-w-[1500px]">
@@ -246,21 +248,9 @@ export function SoftwareCaseStudyView({ project, study }: { project: Project; st
                 )}
               </div>
             </div>
-            {credits.length > 0 && (
-              <ul className="mt-12 space-y-1 text-[12px] leading-relaxed text-muted" aria-label="Image credits">
-                {credits.map((credit) => (
-                  <li key={credit.work}>
-                    {credit.kind ?? "3D model"} “{credit.work}” by {credit.author} ({credit.license}
-                    {credit.modified ? ", modified" : ""}),{" "}
-                    <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-secondary">
-                      source
-                    </a>
-                    .
-                  </li>
-                ))}
-              </ul>
-            )}
           </CaseSection>
+
+          <AssetCredits number="11" project={project.title} credits={credits} />
 
           <NextProject current={project.slug} />
         </div>

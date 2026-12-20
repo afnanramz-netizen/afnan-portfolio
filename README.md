@@ -83,7 +83,7 @@ It is a flat picture, not a real 3D model. The hero makes it feel alive with a g
 2. Add them to that project's `images` in `src/data/projects.ts`, with alt text.
 3. The marquee and the project card pick them up automatically. A project with no pictures shows a clearly labelled "Preview coming soon" placeholder, never a fake screenshot.
 
-AUTOVÉRA's pictures show a 3D model licensed CC BY 4.0, so its credit line must stay visible next to them (it is shown on the project card and in the footer, from `credits` in `src/data/projects.ts`).
+AUTOVÉRA's pictures show a 3D model licensed CC BY 4.0, so its credit line must stay visible next to them (it is shown on the project card and in the case study's "Image & Asset Credits" section, from `credits` in `src/data/projects.ts`).
 
 ## Case studies
 

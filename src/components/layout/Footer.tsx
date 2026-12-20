@@ -1,18 +1,13 @@
 import { CursorToggle } from "@/components/motion/CursorToggle";
 import { FooterLinks } from "@/components/layout/FooterLinks";
 import { profile } from "@/data/profile";
-import { projects } from "@/data/projects";
 import { COPYRIGHT_YEAR } from "@/lib/constants";
 
 /**
- * Closing strip: wordmark, links, back to top, copyright and the image
- * credits that licences require (read from src/data/projects.ts).
+ * Closing strip: wordmark, links, back to top and copyright. The image credits that licences require are in each
+ * project's case study, under "Image & Asset Credits" (components/case-study/AssetCredits.tsx).
  */
 export function Footer() {
-  const credits = projects.flatMap((project) =>
-    [...(project.credits ?? []), ...(project.caseStudyCredits ?? [])].map((credit) => ({ project: project.title, credit })),
-  );
-
   return (
     <footer className="relative z-10 overflow-hidden border-t border-line px-5 pb-10 pt-16 sm:px-8 md:px-12 md:pt-24 lg:px-16">
       <p
@@ -31,19 +26,6 @@ export function Footer() {
           </p>
           <CursorToggle />
         </div>
-        {credits.map(({ project, credit }) => (
-          <p key={`${project}-${credit.work}`}>
-            {project} image credits: {credit.kind ?? "3D model"} “{credit.work}” by {credit.author} (
-            <a href={credit.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-secondary">
-              {credit.license}
-            </a>
-            {credit.modified ? ", modified" : ""}),{" "}
-            <a href={credit.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-line-strong underline-offset-2 hover:text-secondary">
-              source
-            </a>
-            .
-          </p>
-        ))}
       </div>
     </footer>
   );

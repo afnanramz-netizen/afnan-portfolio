@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { FadeIn } from "@/components/animations/FadeIn";
 import { CaseHero } from "@/components/case-study/CaseHero";
+import { AssetCredits, CREDITS_SECTION, CreditsLink } from "@/components/case-study/AssetCredits";
 import { CaseIndex } from "@/components/case-study/CaseIndex";
 import { CaseSection, GlassPanel } from "@/components/case-study/CaseSection";
 import { FilmPlayer } from "@/components/case-study/FilmPlayer";
@@ -33,9 +34,10 @@ const SECTIONS = [
  * anything else, and never uses the software template.
  */
 export function ConceptCaseStudyView({ project, study }: { project: Project; study: ConceptCaseStudy }) {
+  const sections = project.credits?.length ? [...SECTIONS, CREDITS_SECTION] : SECTIONS;
   return (
     <div className="editorial">
-      <CaseIndex items={SECTIONS} />
+      <CaseIndex items={sections} />
       <CaseHero
         project={project}
         study={study}
@@ -44,7 +46,7 @@ export function ConceptCaseStudyView({ project, study }: { project: Project; stu
         mark={<LumiMark className="size-16 md:size-20" />}
         coverNote={study.coverNote}
       />
-      <SectionJump items={SECTIONS} />
+      <SectionJump items={sections} />
 
       <div className="px-5 sm:px-8 md:px-12 lg:px-16">
         <div className="mx-auto max-w-[1500px]">
@@ -175,7 +177,7 @@ export function ConceptCaseStudyView({ project, study }: { project: Project; stu
           <CaseSection id="film" number="06" label="The film" title="Watch the film">
             <FilmPlayer video={study.video} name={project.title} />
             <div className="mt-8 max-w-3xl">
-              <PhotoCredit credits={project.credits} />
+              {project.credits && project.credits.length > 0 && <CreditsLink />}
               <p className="mt-2 text-[12px] leading-relaxed text-muted">Other photographs in the film are public domain (CC0), by Saumesh Kumar and Xandrium.</p>
             </div>
           </CaseSection>
@@ -230,6 +232,8 @@ export function ConceptCaseStudyView({ project, study }: { project: Project; stu
             </ul>
             <p className="mt-8 max-w-2xl text-lg font-light leading-relaxed text-secondary">{study.outcome}</p>
           </CaseSection>
+
+          <AssetCredits number="11" project={project.title} credits={project.credits ?? []} note="Other photographs in the film and screens are public domain (CC0), by Saumesh Kumar and Xandrium." />
 
           <NextProject current={project.slug} />
         </div>
