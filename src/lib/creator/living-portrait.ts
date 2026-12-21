@@ -11,7 +11,8 @@
  * Only this was added, because here the page can be left and come back to without a reload:
  *   - every listener it adds is remembered (`on`), so it can be taken off again;
  *   - its drawing loop checks `alive`, so it can be stopped;
- *   - it is a function that returns the way to stop it.
+ *   - it is a function that returns the way to stop it;
+ *   - if the browser takes its 3D surface away, it says so (`onLost`) so the page can start it again on a new canvas.
  * Nothing in how she looks or behaves was changed.
  *
  * It needs these elements on the page: #magnetWrap, #faceGl, #faceProps, #faceFly, #faceHand, #faceFallback,
@@ -28,7 +29,7 @@
 import { PORTRAIT_NAMES } from "@/lib/creator/portrait-names";
 import { PORTRAIT_VERSION } from "@/lib/creator/portrait-markup";
 
-export function startLivingPortrait() {
+export function startLivingPortrait(onLost) {
     let alive = true;
     const offs = [];
     const on = (target, type, handler, options) => { target.addEventListener(type, handler, options); offs.push(() => target.removeEventListener(type, handler, options)); };
@@ -51,6 +52,7 @@ export function startLivingPortrait() {
     const fly = document.getElementById('faceFly'), hand = document.getElementById('faceHand');
     const gl = canvas.getContext('webgl', {alpha: true, premultipliedAlpha: true, antialias: true});
     if (!gl) return () => {};
+    on(canvas, 'webglcontextlost', (e) => { e.preventDefault(); if (alive && onLost) onLost(); });
     window.__faceEngine = true;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
