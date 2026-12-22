@@ -13,7 +13,7 @@ const LINKS = [
  * The hero: one full screen. A row of four links, the huge name, the living portrait in the middle,
  * and along the bottom a short line on the left and the Contact button on the right.
  */
-export function CreatorHero({ name, line }: { name: string; line: string }) {
+export function CreatorHero({ name, line, identity }: { name: string; line: string; identity?: string }) {
   return (
     <section id="home" className="relative flex h-screen min-h-[560px] flex-col" style={{ overflowX: "clip" }}>
       {/* the menu: a gold number, the word in a silver shine that rolls up into champagne gold on hover, and a gold
@@ -35,9 +35,13 @@ export function CreatorHero({ name, line }: { name: string; line: string }) {
       <div className="pointer-events-none relative z-[15] overflow-hidden">
         <FadeIn delay={0.15} y={40}>
           {/* its size is set in creator.css */}
-          {/* data-portrait-cig: pointing at these letters puts the portrait's cigarette in (lib/creator/living-portrait.ts) */}
-          <h1 data-portrait-cig className="hero-heading mt-6 w-full whitespace-nowrap text-center font-black uppercase leading-none tracking-tight sm:mt-4 md:-mt-5">
-            Hi, i&apos;m {name}
+          <h1 className="hero-heading mt-6 w-full whitespace-nowrap text-center font-black uppercase leading-none tracking-tight sm:mt-4 md:-mt-5">
+            {/* data-portrait-cig: pointing at these letters puts the portrait's cigarette in (lib/creator/living-portrait.ts).
+                It measures everything inside the element it finds, so it sits on the visible words only, not on the
+                hidden text below. */}
+            <span data-portrait-cig>Hi, i&apos;m {name}</span>
+            {/* the full name and role, for screen readers and search engines (the heading looks exactly as before) */}
+            {identity ? <span className="sr-only">: {identity}</span> : null}
           </h1>
         </FadeIn>
       </div>

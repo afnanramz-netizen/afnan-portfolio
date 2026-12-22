@@ -13,7 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: PALETTE.obsidian,
     theme_color: PALETTE.obsidian,
     icons: [
-      { src: "/icon", sizes: "32x32", type: "image/png" },
+      { src: "/icon", sizes: "48x48", type: "image/png" },
       { src: "/apple-icon", sizes: "180x180", type: "image/png" },
     ],
   };

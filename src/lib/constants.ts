@@ -7,21 +7,22 @@
 
 import type { NavLink } from "@/types";
 
+/**
+ * The real address of the published site: the "www" form. afnanramz.com (no www) redirects to it, and the canonical
+ * links, the sitemap, robots.txt, the share pictures and the structured data all use it. It is written out here, rather
+ * than read from Vercel, so that a change of the main domain in Vercel can never silently change every canonical link.
+ */
+export const PRODUCTION_URL = "https://www.afnanramz.com";
+
 export const SITE = {
   /**
    * Public address of the site, used for link previews and the canonical link.
    * In order of preference:
-   *   1. NEXT_PUBLIC_SITE_URL, if you set one (use it for a custom domain,
-   *      see .env.example)
-   *   2. the production address Vercel sets automatically
-   *      (VERCEL_PROJECT_PRODUCTION_URL, no setup needed)
+   *   1. NEXT_PUBLIC_SITE_URL, if you set one (see .env.example)
+   *   2. on any Vercel deployment (production, preview or branch), PRODUCTION_URL above
    *   3. the local address, while developing
    */
-  url:
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : "http://localhost:3000"),
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_ENV ? PRODUCTION_URL : "http://localhost:3000"),
   /** The name of the person the site is about (used in titles and structured data). */
   name: "Afnan Ramz",
   /**

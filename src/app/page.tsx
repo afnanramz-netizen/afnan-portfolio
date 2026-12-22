@@ -13,10 +13,9 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { profile } from "@/data/profile";
 import { projects } from "@/data/projects";
 import { skillCategories } from "@/data/skills";
-import { contactEmail, socialLinks } from "@/data/social-links";
-import { SITE } from "@/lib/constants";
+import { contactEmail } from "@/data/social-links";
 import { projectPath } from "@/lib/projects";
-import { absoluteUrl, PERSON_ID, WEBSITE_ID } from "@/lib/seo";
+import { profilePageNode, ROLE, websiteNode } from "@/lib/seo";
 import type { ImageAsset, ProjectCredit } from "@/types";
 
 /**
@@ -95,39 +94,14 @@ function projectCards(): CreatorProject[] {
 export default function Home() {
   return (
     <>
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@graph": [
-            {
-              "@type": "WebSite",
-              "@id": WEBSITE_ID,
-              url: SITE.url,
-              name: `${SITE.name}: portfolio`,
-              description: profile.siteDescription,
-              inLanguage: "en",
-              publisher: { "@id": PERSON_ID },
-            },
-            {
-              "@type": "Person",
-              "@id": PERSON_ID,
-              name: SITE.name,
-              url: SITE.url,
-              image: absoluteUrl(profile.avatar.src),
-              jobTitle: profile.title,
-              description: profile.siteDescription,
-              sameAs: socialLinks.map((link) => link.url),
-              knowsAbout: skillCategories.flatMap((category) => category.skills),
-            },
-          ],
-        }}
-      />
+      {/* the website, and this page as a profile page whose main subject is Afnan (lib/seo.ts) */}
+      <JsonLd data={{ "@context": "https://schema.org", "@graph": [websiteNode(), profilePageNode()] }} />
       <CreatorMotion>
         <div className="creator-root">
           {/* the opening: the page opens behind red velvet curtains that draw apart */}
           <IntroCurtain />
           <main id="main" tabIndex={-1} className="outline-none">
-            <CreatorHero name={profile.brand} line={profile.tagline} />
+            <CreatorHero name={profile.brand} line={profile.tagline} identity={`${profile.name}, ${ROLE.toLowerCase().replace("&", "and")}`} />
             <GallerySphere items={sphereItems()} wordmark={profile.brand} left={profile.name} right={profile.title} />
             <CreatorAbout story={profile.story} avatar={{ src: "/images/portrait/rest-1024.webp", width: 1024, height: 1024, alt: "Stylized 3D cartoon portrait of Afnan: dark curly hair and a calm smile" }} />
             <CreatorSkills groups={skillCategories.map((category) => ({ title: category.title, skills: category.skills }))} />

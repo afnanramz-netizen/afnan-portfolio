@@ -59,8 +59,16 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    // Friendly addresses people may type; the site is one page with sections.
     return [
+      // The first address the site had. It still answers with the whole site, so send it, and every page on it, to the
+      // real address instead of leaving a second copy for search engines to compare. Only this exact host matches.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "afnan-portfolio-ten.vercel.app" }],
+        destination: "https://www.afnanramz.com/:path*",
+        permanent: true,
+      },
+      // Friendly addresses people may type; the site is one page with sections.
       { source: "/projects", destination: "/#projects", permanent: true },
       { source: "/about", destination: "/#about", permanent: true },
       { source: "/skills", destination: "/#skills", permanent: true },

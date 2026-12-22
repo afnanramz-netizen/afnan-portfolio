@@ -6,6 +6,7 @@ import { profile } from "@/data/profile";
 import { SITE } from "@/lib/constants";
 import { kanit } from "@/lib/creator/fonts";
 import { displaySerif } from "@/lib/design/fonts";
+import { ROLE } from "@/lib/seo";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -14,7 +15,7 @@ const manrope = Manrope({
   display: "swap",
 });
 
-const pageTitle = `${SITE.name} | Software Engineer & Creative Developer`;
+const pageTitle = `${SITE.name} | ${ROLE}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -23,7 +24,8 @@ export const metadata: Metadata = {
     template: `%s | ${SITE.name}`,
   },
   description: profile.siteDescription,
-  applicationName: `${SITE.name}: portfolio`,
+  // The same plain name as og:site_name and the structured data, so search engines read one site name, not two.
+  applicationName: SITE.name,
   authors: [{ name: SITE.name, url: SITE.url }],
   creator: SITE.name,
   keywords: [

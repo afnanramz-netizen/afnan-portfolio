@@ -51,7 +51,7 @@ export function LivingPortrait() {
       <FadeIn delay={0.6} y={30}>
         <div className="hero-portrait-inner" id="magnetInner" key={run}>
           {/* eslint-disable-next-line @next/next/no-img-element -- the engine hides this exact element once it has drawn */}
-          <img id="faceFallback" src={PORTRAIT_FALLBACK} alt="Portrait" />
+          <img id="faceFallback" src={PORTRAIT_FALLBACK} alt="Stylized 3D cartoon portrait of Afnan Ramz" />
           <canvas id="faceGl" aria-hidden="true" />
           <div id="faceProps" aria-hidden="true" dangerouslySetInnerHTML={{ __html: PORTRAIT_PROPS }} />
         </div>

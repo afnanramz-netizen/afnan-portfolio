@@ -11,7 +11,7 @@ import { getCaseStudy } from "@/data/case-studies";
 import { projects } from "@/data/projects";
 import { SITE } from "@/lib/constants";
 import { getProject, projectPath } from "@/lib/projects";
-import { absoluteUrl, PERSON_ID, WEBSITE_ID } from "@/lib/seo";
+import { absoluteUrl, PERSON_ID, personSummaryNode, WEBSITE_ID, websiteNode } from "@/lib/seo";
 import type { CaseTheme } from "@/types/case-study";
 
 /** The case studies are built ahead of time, one per project. */
@@ -75,6 +75,9 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           data={{
             "@context": "https://schema.org",
             "@graph": [
+              // the website and the author are named here too, so every @id below is defined on this very page
+              websiteNode(),
+              personSummaryNode(),
               {
                 "@type": "CreativeWork",
                 "@id": `${url}#work`,
@@ -89,6 +92,8 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                 creator: { "@id": PERSON_ID },
                 isPartOf: { "@id": WEBSITE_ID },
                 ...(cover ? { image: absoluteUrl(cover.src) } : {}),
+                // the project's own live address, when it has one (the same work, seen running)
+                ...(project.links?.live ? { sameAs: [project.links.live] } : {}),
               },
               {
                 "@type": "BreadcrumbList",
