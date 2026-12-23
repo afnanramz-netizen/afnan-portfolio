@@ -11,7 +11,7 @@ import { getCaseStudy } from "@/data/case-studies";
 import { projects } from "@/data/projects";
 import { SITE } from "@/lib/constants";
 import { getProject, projectPath } from "@/lib/projects";
-import { absoluteUrl, PERSON_ID, personSummaryNode, WEBSITE_ID, websiteNode } from "@/lib/seo";
+import { absoluteUrl, PERSON_ID, personSummaryNode, WEBSITE_ID, webApplicationNode, websiteNode } from "@/lib/seo";
 import type { CaseTheme } from "@/types/case-study";
 
 /** The case studies are built ahead of time, one per project. */
@@ -25,7 +25,8 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   const study = getCaseStudy(slug);
   if (!project || !study) return { title: "Project not found" };
 
-  const title = `${project.title}: ${project.category} case study`;
+  // The title names the project and says what it is in the words people search (set per project in src/data/case-studies.ts).
+  const title = study.seoTitle ?? `${project.title}: ${project.category} case study`;
   const description = study.metaDescription;
   // The share picture for each page comes from opengraph-image.tsx / twitter-image.tsx next to this file.
   return {
@@ -68,6 +69,8 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
 
   const url = absoluteUrl(projectPath(slug));
   const cover = project.images.cover;
+  // A project that runs as a live web app is also described as one (only when its case study sets appCategory).
+  const app = study.appCategory ? webApplicationNode(project, url, study.appCategory) : null;
   return (
     <ViewTransition enter={slideBetweenProjects} exit={slideBetweenProjects} default="none">
       <article style={themeVariables(study.theme)}>
@@ -92,9 +95,10 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
                 creator: { "@id": PERSON_ID },
                 isPartOf: { "@id": WEBSITE_ID },
                 ...(cover ? { image: absoluteUrl(cover.src) } : {}),
-                // the project's own live address, when it has one (the same work, seen running)
-                ...(project.links?.live ? { sameAs: [project.links.live] } : {}),
+                // a live web app is described by its own node below; any other live address (the ORBIT film) is this same work
+                ...(app ? { about: { "@id": `${url}#app` } } : project.links?.live ? { sameAs: [project.links.live] } : {}),
               },
+              ...(app ? [app] : []),
               {
                 "@type": "BreadcrumbList",
                 itemListElement: [

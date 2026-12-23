@@ -80,6 +80,16 @@ type CaseStudyBase = {
   slug: string;
   /** For search engines and link previews: one plain sentence, 160 characters at most. */
   metaDescription: string;
+  /**
+   * The page title search engines show, without the site name (that is added after it). Name the project and say what
+   * it is in the words people search, about 50 characters or fewer. Without it the title is "<project>: <category> case study".
+   */
+  seoTitle?: string;
+  /**
+   * Live web apps only: the schema.org category of the app (for example "TravelApplication"). When it is set, the page's
+   * structured data also describes the project as a WebApplication, pointing at its live address.
+   */
+  appCategory?: string;
   /** One line under the title in the hero. */
   tagline: string;
   theme: CaseTheme;

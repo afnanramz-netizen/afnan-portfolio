@@ -4,9 +4,12 @@
  */
 
 import { profile } from "@/data/profile";
+import { projects } from "@/data/projects";
 import { skillCategories } from "@/data/skills";
 import { socialLinks } from "@/data/social-links";
 import { SITE } from "@/lib/constants";
+import { projectPath } from "@/lib/projects";
+import type { Project } from "@/types";
 
 /** The positioning line, as written by the site's owner. */
 export const POSITIONING =
@@ -25,6 +28,7 @@ export function absoluteUrl(path = "/"): string {
 export const PERSON_ID = `${SITE.url}/#person`;
 export const WEBSITE_ID = `${SITE.url}/#website`;
 export const PROFILE_PAGE_ID = `${SITE.url}/#profile`;
+export const PROJECT_LIST_ID = `${SITE.url}/#projects`;
 
 type JsonLdNode = Record<string, unknown>;
 
@@ -78,5 +82,49 @@ export function profilePageNode(): JsonLdNode {
     inLanguage: "en",
     isPartOf: { "@id": WEBSITE_ID },
     mainEntity: personNode(),
+  };
+}
+
+/**
+ * The portfolio's projects as one list, for the home page: each item is the project's name and the address of its case
+ * study. Nothing is said about a project here that its own page does not say.
+ */
+export function projectListNode(): JsonLdNode {
+  return {
+    "@type": "ItemList",
+    "@id": PROJECT_LIST_ID,
+    name: `Projects by ${SITE.name}`,
+    numberOfItems: projects.length,
+    itemListElement: projects.map((project, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      url: absoluteUrl(projectPath(project.slug)),
+      name: project.title,
+    })),
+  };
+}
+
+/**
+ * A project that runs as a web app, described as one (case-study pages of live apps only). It repeats facts the case
+ * study already states: the name, the card description (which says when a project is still in development or uses demo
+ * content), the live address and the built features. There is deliberately no rating, price, review or date: none is
+ * recorded for these projects.
+ */
+export function webApplicationNode(project: Project, caseStudyUrl: string, category: string): JsonLdNode | null {
+  const live = project.links?.live;
+  if (!live) return null;
+  return {
+    "@type": "WebApplication",
+    "@id": `${caseStudyUrl}#app`,
+    name: project.title,
+    url: live,
+    description: project.description,
+    applicationCategory: category,
+    operatingSystem: "Web browser",
+    inLanguage: "en",
+    featureList: project.highlights,
+    author: { "@id": PERSON_ID },
+    creator: { "@id": PERSON_ID },
+    ...(project.images.cover ? { image: absoluteUrl(project.images.cover.src) } : {}),
   };
 }

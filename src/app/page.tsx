@@ -15,7 +15,7 @@ import { projects } from "@/data/projects";
 import { skillCategories } from "@/data/skills";
 import { contactEmail } from "@/data/social-links";
 import { projectPath } from "@/lib/projects";
-import { profilePageNode, ROLE, websiteNode } from "@/lib/seo";
+import { profilePageNode, projectListNode, ROLE, websiteNode } from "@/lib/seo";
 import type { ImageAsset, ProjectCredit } from "@/types";
 
 /**
@@ -94,8 +94,8 @@ function projectCards(): CreatorProject[] {
 export default function Home() {
   return (
     <>
-      {/* the website, and this page as a profile page whose main subject is Afnan (lib/seo.ts) */}
-      <JsonLd data={{ "@context": "https://schema.org", "@graph": [websiteNode(), profilePageNode()] }} />
+      {/* the website, this page as a profile page whose main subject is Afnan, and the list of the five projects (lib/seo.ts) */}
+      <JsonLd data={{ "@context": "https://schema.org", "@graph": [websiteNode(), profilePageNode(), projectListNode()] }} />
       <CreatorMotion>
         <div className="creator-root">
           {/* the opening: the page opens behind red velvet curtains that draw apart */}

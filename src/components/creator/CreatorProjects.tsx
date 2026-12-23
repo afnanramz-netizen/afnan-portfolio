@@ -74,8 +74,11 @@ function Card({ project, index, total, progress }: { project: CreatorProject; in
             </div>
           </div>
           <div className="flex flex-wrap gap-3" data-cursor-picture={PROJECT_CURSORS[project.slug]}>
-            <LiveProjectButton href={project.caseStudy} label={`Case study: ${project.title}`}>
+            {/* the project's name is part of the link's own text (hidden from the eye), so screen readers and search engines
+                read "Case Study: AeroTrack, Flight Tracking Platform", not just "Case Study" */}
+            <LiveProjectButton href={project.caseStudy}>
               Case Study
+              <span className="sr-only">: {project.title}, {project.category}</span>
             </LiveProjectButton>
             {project.live && <LiveProjectButton href={project.live} label={`Live project: ${project.title} (opens in a new tab)`} />}
           </div>

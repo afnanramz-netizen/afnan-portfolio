@@ -46,8 +46,10 @@ function orbitBoard(file: string, alt: string): ImageAsset {
 const aerotrack: SoftwareCaseStudy = {
   kind: "software",
   slug: "aerotrack",
+  seoTitle: "AeroTrack: Next.js Flight Tracker (OpenSky)",
+  appCategory: "TravelApplication",
   metaDescription:
-    "Case study: a live flight-tracking web app on OpenSky data, with a 3D globe, flight-deck style instruments and honest live or stale data states.",
+    "Case study by Afnan Ramz: AeroTrack, a live flight-tracking web app on OpenSky data, built with Next.js, TypeScript, Mapbox GL JS and Supabase, with a 3D globe.",
   techRoles: [
     { name: "Next.js 16", role: "The pages, and the API routes that stand between the browser and OpenSky." },
     { name: "React 19 and TypeScript", role: "The interface: map, panels, charts and tables, with typed data from the API routes." },
@@ -317,8 +319,10 @@ const aerotrack: SoftwareCaseStudy = {
 const autovera: SoftwareCaseStudy = {
   kind: "software",
   slug: "autovera",
+  seoTitle: "AUTOVÉRA: Next.js 3D Car Marketplace Case Study",
+  appCategory: "ShoppingApplication",
   metaDescription:
-    "Case study: a luxury car marketplace concept with real-time 3D, a configurator, a car finder and a back office. All listings are demonstration content.",
+    "Case study by Afnan Ramz: AUTOVÉRA, a luxury car marketplace built with Next.js, Three.js, React Three Fiber and Supabase, with a 3D configurator. Demo data.",
   techRoles: [
     { name: "Next.js, React, TypeScript", role: "Every page of the shop and the back office. The audit build generated 204 pages." },
     { name: "Tailwind CSS", role: "The design tokens: colours, type and spacing." },
@@ -549,8 +553,10 @@ const autovera: SoftwareCaseStudy = {
 const sonora: SoftwareCaseStudy = {
   kind: "software",
   slug: "sonora",
+  seoTitle: "SONORA: Real-Time Music Rooms with WebRTC",
+  appCategory: "SocialNetworkingApplication",
   metaDescription:
-    "Case study: a social music platform in development, with listening rooms, voice, screen sharing and chat. Every feature is labelled built, checked or planned.",
+    "Case study by Afnan Ramz: SONORA, a social music platform in development (Next.js, Supabase, WebRTC) with listening rooms, voice chat and a 3D home page.",
   techRoles: [
     { name: "Next.js, React, TypeScript", role: "The website and the signed-in app, with strict type checking." },
     { name: "Tailwind CSS and Motion", role: "The design tokens and the interface animation." },
@@ -818,8 +824,9 @@ const sonora: SoftwareCaseStudy = {
 const orbit: FilmCaseStudy = {
   kind: "film",
   slug: "orbit",
+  seoTitle: "ORBIT: UI Motion Design Film with Remotion",
   metaDescription:
-    "Case study: a 90-second UI/UX and motion-design film about space exploration, composed entirely in code. A design piece, not an application.",
+    "Case study by Afnan Ramz: ORBIT, a 90-second space-exploration UI and motion-design film composed in code with Remotion, React and Three.js. A film, not an app.",
   techRoles: [
     { name: "Remotion", role: "Turns React compositions into frames: the film, the three design boards and the preview." },
     { name: "React and TypeScript", role: "Every scene and every interface component on screen." },
@@ -1041,8 +1048,9 @@ const orbit: FilmCaseStudy = {
 const lumi: ConceptCaseStudy = {
   kind: "concept",
   slug: "lumi",
+  seoTitle: "LUMI: Travel App UI Concept and Product Film",
   metaDescription:
-    "Case study: a design concept for a fictional premium travel app, from discovering a destination to a confirmed booking, told as a product film.",
+    "Case study by Afnan Ramz: LUMI, a UI/UX concept for a fictional premium travel app, as a 45-second product film built with Remotion and React. Not a real app.",
   techRoles: [
     { name: "Remotion 4", role: "Turns the React scenes into the film, and previews it while working." },
     { name: "React and TypeScript", role: "The six screens, built as components that every scene shares." },

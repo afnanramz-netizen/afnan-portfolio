@@ -38,6 +38,8 @@ export function PreflightCheck() {
         <div className={styles.head}>
           <h2 id="preflight-title" className={`hero-heading ${styles.title}`}>
             Pre-flight check
+            {/* what the section is, in plain words, for screen readers and search engines (the heading looks exactly as before) */}
+            <span className="sr-only">: estimate a website, 3D website, Figma to code or web app project</span>
           </h2>
           <p className={styles.lede}>Pick your destination and see the price and time before we take off.</p>
         </div>
